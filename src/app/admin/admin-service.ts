@@ -186,6 +186,14 @@ export class AdminService {
     );
   }
 
+  getReservationAcceptedDays(serviceId: number): Observable<string[]> {
+    return this.http.get<string[]>(`${this.apiUrl}/bike-services-registered/${serviceId}/reservation-days`);
+  }
+
+  updateReservationAcceptedDays(serviceId: number, days: string[]): Observable<string[]> {
+    return this.http.put<string[]>(`${this.apiUrl}/bike-services-registered/${serviceId}/reservation-days`, days);
+  }
+
   /**
    * Usuwa serwis (używa standardowej metody deleteBikeService)
    * BikeServiceRegistered dziedziczy po BikeService więc używamy tej samej metody

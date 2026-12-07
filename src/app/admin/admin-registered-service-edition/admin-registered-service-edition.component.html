@@ -78,7 +78,7 @@
         <div class="form-row">
           <div class="form-group">
             <label for="city">Miasto</label>
-            <input type="text" id="city" [(ngModel)]="editForm.city" name="city">
+            <input type="text" id="city" [(ngModel)]="editForm.city" name="city" (ngModelChange)="onCityChange()">
           </div>
           <div class="form-group">
             <label for="postalCode">Kod pocztowy</label>
@@ -94,6 +94,54 @@
           <div class="form-group">
             <label for="longitude">Długość geograficzna</label>
             <input type="number" id="longitude" [(ngModel)]="editForm.longitude" name="longitude" step="0.000001" placeholder="19.936944">
+          </div>
+        </div>
+      </div>
+
+      <div class="form-section">
+        <h2 class="section-title">Dzielnica, logo i rezerwacje</h2>
+
+        <div class="form-row">
+          <div class="form-group full-width">
+            <label for="district">Dzielnica</label>
+            <input type="text" id="district" [(ngModel)]="editForm.district" name="district" maxlength="100" list="districtOptions" placeholder="np. Krowodrza">
+            <datalist id="districtOptions">
+              <option *ngFor="let d of districts" [value]="d"></option>
+            </datalist>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group full-width">
+            <label>Logo serwisu (JPG, PNG, WEBP, GIF, do 1 MB)</label>
+            <img *ngIf="logoPreviewUrl || currentLogoUrl" [src]="logoPreviewUrl || currentLogoUrl" alt="Logo serwisu" style="max-height:80px;max-width:200px;object-fit:contain;display:block;margin-bottom:8px">
+            <input #logoInput type="file" accept="image/jpeg,image/png,image/webp,image/gif" (change)="onLogoSelected($event)">
+            <div style="margin-top:6px">
+              <button type="button" class="btn-cancel" *ngIf="logoFile" (click)="clearNewLogo(logoInput)">Anuluj nowe logo</button>
+              <button type="button" class="btn-cancel" *ngIf="!logoFile && currentLogoUrl" (click)="markRemoveLogo()">Usuń logo</button>
+            </div>
+            <small *ngIf="logoError" style="color:#c0392b">{{ logoError }}</small>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group checkbox-group">
+            <label>
+              <input type="checkbox" [(ngModel)]="editForm.reservationAvailable" name="reservationAvailable">
+              Rezerwacje online włączone
+            </label>
+          </div>
+        </div>
+
+        <div class="form-row" *ngIf="editForm.reservationAvailable">
+          <div class="form-group full-width">
+            <label>Dni przyjmowania rezerwacji (dni otwarcia serwisu)</label>
+            <div style="display:flex;gap:12px;flex-wrap:wrap">
+              <label *ngFor="let d of weekDays" style="display:flex;align-items:center;gap:4px">
+                <input type="checkbox" [checked]="acceptedDays.has(d.key)" (change)="toggleDay(d.key)" [name]="'day-' + d.key">
+                {{ d.label }}
+              </label>
+            </div>
           </div>
         </div>
       </div>

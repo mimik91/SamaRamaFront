@@ -452,18 +452,25 @@ export class ServiceProfilePageComponent implements OnInit, OnDestroy {
   }
 
   // Pomocnicze metody dla wyświetlania danych
+  // Slug strony miasta (/serwisy/{slug}) — tylko dla miast z listy seoCities
+  private findCitySlug(cityName: string | undefined | null): string | undefined {
+    if (!cityName) return undefined;
+    return environment.settings.seoCities.find(
+      c => c.name.toLowerCase() === cityName.trim().toLowerCase()
+    )?.slug;
+  }
+
   get breadcrumbItems(): { label: string; url?: string }[] {
-    const items: { label: string; url?: string }[] = [
-      { label: 'Strona główna', url: '/' },
-      { label: 'Serwisy rowerowe', url: '/serwisy' }
-    ];
+    const items: { label: string; url?: string }[] = [{ label: 'Strona główna', url: '/' }];
 
     const cityName = this.publicInfo?.city;
-    if (cityName) {
-      const citySlug = environment.settings.seoCities.find(
-        c => c.name.toLowerCase() === cityName.trim().toLowerCase()
-      )?.slug;
-      items.push(citySlug ? { label: cityName, url: `/serwisy/${citySlug}` } : { label: cityName });
+    const citySlug = this.findCitySlug(cityName);
+    if (cityName && citySlug) {
+      // SEO: anchor z frazą "Serwis rowerowy {miasto}" wzmacnia stronę miasta
+      items.push({ label: `Serwis rowerowy ${cityName.trim()}`, url: `/serwisy/${citySlug}` });
+    } else {
+      items.push({ label: 'Serwisy rowerowe', url: '/serwisy' });
+      if (cityName) items.push({ label: cityName });
     }
 
     if (this.publicInfo) {
@@ -652,14 +659,15 @@ export class ServiceProfilePageComponent implements OnInit, OnDestroy {
     const bikeShopSchema = SchemaOrgHelper.generateBikeRepairShop(bikeShopData, bookingUrl);
 
     if (bikeShopSchema) {
-      const citySlug = environment.settings.seoCities.find((c: { name: string; slug: string }) => c.name === city)?.slug;
-      const cityUrl = citySlug
-        ? `https://www.cyclopick.pl/serwisy/${citySlug}`
-        : 'https://www.cyclopick.pl';
+      // Ten sam układ co widoczny breadcrumb (breadcrumbItems)
+      const citySlug = this.findCitySlug(city);
+      const cityCrumb = citySlug
+        ? { name: `Serwis rowerowy ${city.trim()}`, url: `https://www.cyclopick.pl/serwisy/${citySlug}` }
+        : { name: 'Serwisy rowerowe', url: 'https://www.cyclopick.pl/serwisy' };
 
       const breadcrumb = SchemaOrgHelper.generateBreadcrumb([
-        { name: 'CycloPick', url: 'https://www.cyclopick.pl' },
-        { name: city, url: cityUrl },
+        { name: 'Strona główna', url: 'https://www.cyclopick.pl/' },
+        cityCrumb,
         { name: serviceName, url: serviceUrl }
       ]);
 

@@ -25,11 +25,54 @@ const csrIndexHtml = existsSync(join(browserDistFolder, 'index.csr.html'))
   : indexHtml;
 
 const app = express();
-const commonEngine = new CommonEngine();
+/**
+ * Hosty, dla których wolno renderować serwerowo (ochrona Angulara przed SSRF / fałszowaniem nagłówka Host).
+ * Nieznany host = tylko renderowanie w przeglądarce (CSR), a SEO traci SSR - dlatego produkcyjne domeny
+ * MUSZĄ tu być. Dodatkowe hosty (np. domena testowa hostingu) można dopisać w zmiennej środowiskowej
+ * SSR_ALLOWED_HOSTS (lista po przecinku).
+ */
+const allowedHosts = [
+  'www.cyclopick.pl',
+  'cyclopick.pl',
+  'localhost',
+  '127.0.0.1',
+  ...(process.env['SSR_ALLOWED_HOSTS'] ?? '').split(',').map((h) => h.trim()).filter(Boolean),
+];
+const commonEngine = new CommonEngine({ allowedHosts });
 
 app.set('trust proxy', true);
 
 app.use(compression());
+
+/**
+ * Nagłówki bezpieczeństwa (HTML renderowany przez SSR nie miał żadnych).
+ * CSP w wersji wymuszanej obejmuje tylko dyrektywy, które nie ryzykują zepsucia strony; pełna polityka
+ * (skrypty, style, połączenia) działa na razie w trybie Report-Only - naruszenia widać w konsoli
+ * przeglądarki, a po sprawdzeniu, że nic prawowitego nie jest blokowane, można ją wymusić.
+ */
+const CSP_REPORT_ONLY = [
+  "default-src 'self'",
+  "script-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://consent.cookiebot.com https://consentcdn.cookiebot.com https://connect.facebook.net https://unpkg.com",
+  "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://unpkg.com",
+  "font-src 'self' data: https://fonts.gstatic.com",
+  "img-src 'self' data: blob: https:",
+  "connect-src 'self' https://*.r2.cloudflarestorage.com https://*.r2.dev https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com https://consent.cookiebot.com https://consentcdn.cookiebot.com https://www.facebook.com",
+  "frame-src https://www.youtube.com https://www.google.com https://consentcdn.cookiebot.com https://www.facebook.com",
+  "worker-src 'self' blob:",
+].join('; ');
+
+app.use((req, res, next) => {
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('X-Frame-Options', 'SAMEORIGIN');
+  res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+  res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=(self), payment=(self)');
+  res.setHeader('Content-Security-Policy', "base-uri 'self'; object-src 'none'; frame-ancestors 'self'");
+  res.setHeader('Content-Security-Policy-Report-Only', CSP_REPORT_ONLY);
+  if (req.secure) {
+    res.setHeader('Strict-Transport-Security', 'max-age=31536000');
+  }
+  next();
+});
 
 /**
  * Canonical URL redirect (301) - only non-www to www
@@ -220,10 +263,7 @@ app.use('/**', (req, res, next) => {
       documentFilePath: indexHtml,
       url: `${protocol}://${headers.host}${originalUrl}`,
       publicPath: browserDistFolder,
-      providers: [
-        { provide: 'REQUEST', useValue: req },
-        { provide: SSR_RESPONSE, useValue: res },
-      ],
+      providers: [{ provide: 'REQUEST', useValue: req }, { provide: SSR_RESPONSE, useValue: res }],
     })
     .then((html) => {
       const schema = ROUTE_JSONLD[path];
@@ -233,6 +273,12 @@ app.use('/**', (req, res, next) => {
       res.send(html);
     })
     .catch((err) => {
+      // Host spoza allowedHosts: zamiast błędu 500 oddajemy zwykły shell CSR (strona działa, tylko bez SSR)
+      if (String(err?.message ?? '').includes('is not allowed')) {
+        console.warn(`SSR pominięty - host spoza allowedHosts: ${headers.host}`);
+        res.sendFile(csrIndexHtml);
+        return;
+      }
       console.error('Angular SSR Error:', err);
       next(err);
     });

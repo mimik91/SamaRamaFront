@@ -1,11 +1,21 @@
-import { Component, Input, Output, EventEmitter, OnChanges, HostListener, ElementRef, inject } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import {
+  Component,
+  Input,
+  Output,
+  EventEmitter,
+  OnChanges,
+  HostListener,
+  ElementRef,
+  inject,
+  ChangeDetectionStrategy,
+} from '@angular/core';
+
 import { FormsModule } from '@angular/forms';
 import {
   CalendarOrder,
   OrderSearchFilter,
   EMPTY_ORDER_SEARCH_FILTER,
-  hasActiveFilter
+  hasActiveFilter,
 } from '../../models/service-calendar.models';
 
 type FilterField = keyof OrderSearchFilter;
@@ -16,20 +26,21 @@ interface SearchField {
 }
 
 const SEARCH_FIELDS: SearchField[] = [
-  { key: 'firstName', placeholder: 'Imię'        },
-  { key: 'lastName',  placeholder: 'Nazwisko'     },
+  { key: 'firstName', placeholder: 'Imię' },
+  { key: 'lastName', placeholder: 'Nazwisko' },
   { key: 'bikeBrand', placeholder: 'Marka roweru' },
   { key: 'bikeModel', placeholder: 'Model roweru' },
-  { key: 'email',     placeholder: 'Email'        },
-  { key: 'phone',     placeholder: 'Telefon'      },
+  { key: 'email', placeholder: 'Email' },
+  { key: 'phone', placeholder: 'Telefon' },
 ];
 
 @Component({
   selector: 'app-order-search',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [FormsModule],
   templateUrl: './order-search.component.html',
-  styleUrls: ['./order-search.component.css']
+  changeDetection: ChangeDetectionStrategy.Eager,
+  styleUrls: ['./order-search.component.css'],
 })
 export class OrderSearchComponent implements OnChanges {
   private el = inject(ElementRef);
@@ -43,13 +54,21 @@ export class OrderSearchComponent implements OnChanges {
 
   filter: OrderSearchFilter = { ...EMPTY_ORDER_SEARCH_FILTER };
   suggestions: Record<FilterField, string[]> = {
-    firstName: [], lastName: [], bikeBrand: [], bikeModel: [], email: [], phone: []
+    firstName: [],
+    lastName: [],
+    bikeBrand: [],
+    bikeModel: [],
+    email: [],
+    phone: [],
   };
   openField: FilterField | null = null;
 
   ngOnChanges(): void {
     if (this.openField) {
-      this.suggestions[this.openField] = this.buildSuggestions(this.openField, this.filter[this.openField]);
+      this.suggestions[this.openField] = this.buildSuggestions(
+        this.openField,
+        this.filter[this.openField],
+      );
     }
   }
 
@@ -93,7 +112,14 @@ export class OrderSearchComponent implements OnChanges {
     event.stopPropagation();
     this.filter = { ...EMPTY_ORDER_SEARCH_FILTER };
     this.openField = null;
-    this.suggestions = { firstName: [], lastName: [], bikeBrand: [], bikeModel: [], email: [], phone: [] };
+    this.suggestions = {
+      firstName: [],
+      lastName: [],
+      bikeBrand: [],
+      bikeModel: [],
+      email: [],
+      phone: [],
+    };
     this.filterChange.emit({ ...this.filter });
   }
 
@@ -117,12 +143,18 @@ export class OrderSearchComponent implements OnChanges {
   private extractValue(field: FilterField, order: CalendarOrder): string {
     const nameParts = (order.clientName ?? '').split(' ');
     switch (field) {
-      case 'firstName': return nameParts[0] ?? '';
-      case 'lastName':  return nameParts.slice(1).join(' ');
-      case 'bikeBrand': return order.bicycleBrand ?? '';
-      case 'bikeModel': return order.bicycleModel ?? '';
-      case 'email':     return order.clientEmail ?? '';
-      case 'phone':     return order.clientPhone ?? '';
+      case 'firstName':
+        return nameParts[0] ?? '';
+      case 'lastName':
+        return nameParts.slice(1).join(' ');
+      case 'bikeBrand':
+        return order.bicycleBrand ?? '';
+      case 'bikeModel':
+        return order.bicycleModel ?? '';
+      case 'email':
+        return order.clientEmail ?? '';
+      case 'phone':
+        return order.clientPhone ?? '';
     }
   }
 }

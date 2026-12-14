@@ -1,4 +1,18 @@
-import { Component, Input, Output, EventEmitter, inject, ViewChild, ViewChildren, QueryList, ElementRef, DestroyRef, OnDestroy, HostListener } from '@angular/core';
+import {
+  Component,
+  Input,
+  Output,
+  EventEmitter,
+  inject,
+  ViewChild,
+  ViewChildren,
+  QueryList,
+  ElementRef,
+  DestroyRef,
+  OnDestroy,
+  HostListener,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RepairPlanTabComponent } from './repair-plan-tab/repair-plan-tab.component';
@@ -8,7 +22,13 @@ import { I18nService } from '../../../../core/i18n.service';
 import { NotificationService } from '../../../../core/notification.service';
 import { ImageUtilsService } from '../../../../core/image-utils.service';
 import { EnumerationService } from '../../../../core/enumeration.service';
-import { ServiceCalendarService, OrderMessage, ReturnTransportRequestDto, TransportAddressResponse, BicycleUpdateDto } from '../../services/service-calendar.service';
+import {
+  ServiceCalendarService,
+  OrderMessage,
+  ReturnTransportRequestDto,
+  TransportAddressResponse,
+  BicycleUpdateDto,
+} from '../../services/service-calendar.service';
 import { BicycleHistoryRecordDto } from '../../../../shared/models/bicycle-service-history.models';
 import {
   CalendarOrder,
@@ -19,7 +39,7 @@ import {
   OrderImage,
   getStatusColor,
   getStatusI18nKey,
-  getAvailableStatusTransitions
+  getAvailableStatusTransitions,
 } from '../../../../shared/models/service-calendar.models';
 
 /** Minimalna długość numeru ramy — jak w oknie przyjęcia roweru */
@@ -32,7 +52,8 @@ type FrameCheckState = 'idle' | 'checking' | 'ok' | 'hit' | 'error';
   standalone: true,
   imports: [CommonModule, FormsModule, RepairPlanTabComponent],
   templateUrl: './order-details-modal.component.html',
-  styleUrls: ['./order-details-modal.component.css']
+  changeDetection: ChangeDetectionStrategy.Eager,
+  styleUrls: ['./order-details-modal.component.css'],
 })
 export class OrderDetailsModalComponent implements OnDestroy {
   private i18nService = inject(I18nService);
@@ -43,7 +64,9 @@ export class OrderDetailsModalComponent implements OnDestroy {
   private destroyRef = inject(DestroyRef);
 
   @ViewChild('imageInput') imageInput!: ElementRef<HTMLInputElement>;
-  @ViewChildren('noteTextarea') noteTextareas!: QueryList<ElementRef<HTMLTextAreaElement>>;
+  @ViewChildren('noteTextarea') noteTextareas!: QueryList<
+    ElementRef<HTMLTextAreaElement>
+  >;
 
   @Input() order!: CalendarOrder;
   @Input() serviceId!: number;
@@ -82,8 +105,10 @@ export class OrderDetailsModalComponent implements OnDestroy {
   isSendingMessage = false;
 
   // Tab
-  @Input() initialTab: 'details' | 'messages' | 'return' | 'repair-plan' | 'historia' = 'details';
-  activeTab: 'details' | 'messages' | 'return' | 'repair-plan' | 'historia' = 'details';
+  @Input() initialTab:
+    'details' | 'messages' | 'return' | 'repair-plan' | 'historia' = 'details';
+  activeTab: 'details' | 'messages' | 'return' | 'repair-plan' | 'historia' =
+    'details';
 
   // Opis zlecenia od klienta — domyślnie zwinięty do kilku linii
   descriptionExpanded = false;
@@ -120,7 +145,7 @@ export class OrderDetailsModalComponent implements OnDestroy {
     'WAITING_FOR_PARTS',
     'AWAITING_CLIENT_DECISION',
     'READY_FOR_PICKUP',
-    'COMPLETED'
+    'COMPLETED',
   ];
 
   // Image compression settings
@@ -130,8 +155,23 @@ export class OrderDetailsModalComponent implements OnDestroy {
   // Local copy of order (will be updated with full data from API)
   fullOrder!: CalendarOrder;
 
-  readonly hours: string[] = Array.from({ length: 24 }, (_, i) => String(i).padStart(2, '0'));
-  readonly minutes: string[] = ['00', '05', '10', '15', '20', '25', '30', '35', '40', '45', '50', '55'];
+  readonly hours: string[] = Array.from({ length: 24 }, (_, i) =>
+    String(i).padStart(2, '0'),
+  );
+  readonly minutes: string[] = [
+    '00',
+    '05',
+    '10',
+    '15',
+    '20',
+    '25',
+    '30',
+    '35',
+    '40',
+    '45',
+    '50',
+    '55',
+  ];
 
   // Editable fields (local — saved only on close/save)
   selectedStatus: CalendarOrderStatus = 'CONFIRMED';
@@ -139,16 +179,22 @@ export class OrderDetailsModalComponent implements OnDestroy {
   selectedDate: string = '';
   selectedTime: string = '';
 
-  get selectedHour(): string { return this.selectedTime ? this.selectedTime.split(':')[0] : '00'; }
-  set selectedHour(h: string) { this.selectedTime = `${h}:${this.selectedMinute}`; }
+  get selectedHour(): string {
+    return this.selectedTime ? this.selectedTime.split(':')[0] : '00';
+  }
+  set selectedHour(h: string) {
+    this.selectedTime = `${h}:${this.selectedMinute}`;
+  }
   get selectedMinute(): string {
     if (!this.selectedTime) return '00';
     const m = this.selectedTime.split(':')[1] ?? '00';
     // Zaokrąglij do najbliższego wielokrotności 5
     const num = parseInt(m, 10);
-    return String(Math.round(num / 5) * 5 % 60).padStart(2, '0');
+    return String((Math.round(num / 5) * 5) % 60).padStart(2, '0');
   }
-  set selectedMinute(m: string) { this.selectedTime = `${this.selectedHour}:${m}`; }
+  set selectedMinute(m: string) {
+    this.selectedTime = `${this.selectedHour}:${m}`;
+  }
   notes: string = '';
   maintenanceAdvice: string = '';
 
@@ -184,7 +230,11 @@ export class OrderDetailsModalComponent implements OnDestroy {
    * zastępują cały widok.
    */
   get isMainTab(): boolean {
-    return this.activeTab === 'details' || this.activeTab === 'messages' || this.activeTab === 'repair-plan';
+    return (
+      this.activeTab === 'details' ||
+      this.activeTab === 'messages' ||
+      this.activeTab === 'repair-plan'
+    );
   }
 
   onMainTabClick(): void {
@@ -195,12 +245,18 @@ export class OrderDetailsModalComponent implements OnDestroy {
 
   /** Opis zlecenia (co jest do zrobienia) — z `description` albo `orderNotes`, zależnie od tego, które pole dostaliśmy */
   get orderDescription(): string {
-    return (this.fullOrder?.description || this.fullOrder?.orderNotes || '').trim();
+    return (
+      this.fullOrder?.description ||
+      this.fullOrder?.orderNotes ||
+      ''
+    ).trim();
   }
 
   /** Podtytuł nagłówka: rower + e-mail klienta (np. "Ecobike Freeway · test@test.pl") */
   get headerSubtitle(): string {
-    const bike = [this.fullOrder?.bicycleBrand, this.fullOrder?.bicycleModel].filter(Boolean).join(' ');
+    const bike = [this.fullOrder?.bicycleBrand, this.fullOrder?.bicycleModel]
+      .filter(Boolean)
+      .join(' ');
     return [bike, this.displayEmail].filter(Boolean).join(' · ');
   }
 
@@ -210,16 +266,18 @@ export class OrderDetailsModalComponent implements OnDestroy {
   }
 
   get isDirty(): boolean {
-    return this.notes !== this.originalNotes
-      || this.maintenanceAdvice !== this.originalMaintenanceAdvice
-      || this.selectedDate !== this.originalDate
-      || this.selectedTime !== this.originalTime
-      || this.selectedTechnicianId !== this.originalTechnicianId
-      || this.editBikeBrand.trim() !== this.originalBikeBrand
-      || this.editBikeModel.trim() !== this.originalBikeModel
-      || this.editBikeType !== this.originalBikeType
-      || this.editBikeFrameMaterial !== this.originalBikeFrameMaterial
-      || this.frameNumberChanged;
+    return (
+      this.notes !== this.originalNotes ||
+      this.maintenanceAdvice !== this.originalMaintenanceAdvice ||
+      this.selectedDate !== this.originalDate ||
+      this.selectedTime !== this.originalTime ||
+      this.selectedTechnicianId !== this.originalTechnicianId ||
+      this.editBikeBrand.trim() !== this.originalBikeBrand ||
+      this.editBikeModel.trim() !== this.originalBikeModel ||
+      this.editBikeType !== this.originalBikeType ||
+      this.editBikeFrameMaterial !== this.originalBikeFrameMaterial ||
+      this.frameNumberChanged
+    );
   }
 
   // ============================================
@@ -232,23 +290,32 @@ export class OrderDetailsModalComponent implements OnDestroy {
   }
 
   get frameNumberChanged(): boolean {
-    return this.canEditFrameNumber && this.editBikeFrameNumber.trim().length > 0;
+    return (
+      this.canEditFrameNumber && this.editBikeFrameNumber.trim().length > 0
+    );
   }
 
   get frameNumberTooShort(): boolean {
     const length = this.editBikeFrameNumber.trim().length;
-    return this.canEditFrameNumber && length > 0 && length < MIN_FRAME_NUMBER_LENGTH;
+    return (
+      this.canEditFrameNumber && length > 0 && length < MIN_FRAME_NUMBER_LENGTH
+    );
   }
 
   get canCheckFrameNumber(): boolean {
-    return this.canEditFrameNumber
-      && this.editBikeFrameNumber.trim().length >= MIN_FRAME_NUMBER_LENGTH
-      && this.frameCheck !== 'checking';
+    return (
+      this.canEditFrameNumber &&
+      this.editBikeFrameNumber.trim().length >= MIN_FRAME_NUMBER_LENGTH &&
+      this.frameCheck !== 'checking'
+    );
   }
 
   /** Numer przeszedł sprawdzenie i od tego czasu nie był zmieniany */
   get isFrameCheckClean(): boolean {
-    return this.frameCheck === 'ok' && this.frameCheckedKey === this.editBikeFrameNumber.trim().toUpperCase();
+    return (
+      this.frameCheck === 'ok' &&
+      this.frameCheckedKey === this.editBikeFrameNumber.trim().toUpperCase()
+    );
   }
 
   onFrameNumberInput(value: string): void {
@@ -268,11 +335,19 @@ export class OrderDetailsModalComponent implements OnDestroy {
     this.frameCheck = 'checking';
     this.frameCheckHits = 0;
     try {
-      const response = await firstValueFrom(this.calendarService.checkStolenForService(
-        this.serviceId, frame, undefined, undefined, this.fullOrder.clientId ?? null
-      ));
+      const response = await firstValueFrom(
+        this.calendarService.checkStolenForService(
+          this.serviceId,
+          frame,
+          undefined,
+          undefined,
+          this.fullOrder.clientId ?? null,
+        ),
+      );
       // zgłoszenia samego klienta nie blokują — to jego własny rower
-      const foreignHits = response.results.filter(match => !match.ownedByClient);
+      const foreignHits = response.results.filter(
+        (match) => !match.ownedByClient,
+      );
       if (foreignHits.length > 0) {
         this.frameCheck = 'hit';
         this.frameCheckHits = foreignHits.length;
@@ -294,27 +369,33 @@ export class OrderDetailsModalComponent implements OnDestroy {
   private async prepareFrameNumber(): Promise<boolean> {
     if (!this.frameNumberChanged) return true;
     if (this.frameNumberTooShort) {
-      this.notificationService.error(`Numer ramy musi mieć co najmniej ${MIN_FRAME_NUMBER_LENGTH} znaki.`);
+      this.notificationService.error(
+        `Numer ramy musi mieć co najmniej ${MIN_FRAME_NUMBER_LENGTH} znaki.`,
+      );
       return false;
     }
     if (this.isFrameCheckClean) return true;
 
     const clean = await this.runFrameCheck();
     if (!clean) {
-      this.notificationService.error(this.frameCheck === 'hit'
-        ? 'Ten numer ramy figuruje w Bazie skradzionych rowerów — nie można go zapisać.'
-        : 'Nie udało się sprawdzić numeru ramy w bazie skradzionych rowerów. Spróbuj ponownie.');
+      this.notificationService.error(
+        this.frameCheck === 'hit'
+          ? 'Ten numer ramy figuruje w Bazie skradzionych rowerów — nie można go zapisać.'
+          : 'Nie udało się sprawdzić numeru ramy w bazie skradzionych rowerów. Spróbuj ponownie.',
+      );
     }
     return clean;
   }
 
   /** Czy zmieniły się dane roweru (bez numeru ramy — ten ma osobną ścieżkę) */
   private get bikeFieldsChanged(): boolean {
-    return this.editBikeBrand.trim() !== this.originalBikeBrand
-      || this.editBikeModel.trim() !== this.originalBikeModel
-      || this.editBikeType !== this.originalBikeType
-      || this.editBikeFrameMaterial !== this.originalBikeFrameMaterial
-      || this.frameNumberChanged;
+    return (
+      this.editBikeBrand.trim() !== this.originalBikeBrand ||
+      this.editBikeModel.trim() !== this.originalBikeModel ||
+      this.editBikeType !== this.originalBikeType ||
+      this.editBikeFrameMaterial !== this.originalBikeFrameMaterial ||
+      this.frameNumberChanged
+    );
   }
 
   private buildBikeDto(): BicycleUpdateDto {
@@ -324,7 +405,10 @@ export class OrderDetailsModalComponent implements OnDestroy {
       type: this.editBikeType || undefined,
       frameMaterial: this.editBikeFrameMaterial || undefined,
       // numer trafia do zapisu dopiero po przejściu sprawdzenia (patrz prepareFrameNumber)
-      frameNumber: this.frameNumberChanged && this.isFrameCheckClean ? this.editBikeFrameNumber.trim() : undefined
+      frameNumber:
+        this.frameNumberChanged && this.isFrameCheckClean
+          ? this.editBikeFrameNumber.trim()
+          : undefined,
     };
   }
 
@@ -343,7 +427,9 @@ export class OrderDetailsModalComponent implements OnDestroy {
 
   // Available statuses (computed based on current status)
   get statuses(): OrderStatusConfig[] {
-    return getAvailableStatusTransitions(this.fullOrder?.status || this.order.status);
+    return getAvailableStatusTransitions(
+      this.fullOrder?.status || this.order.status,
+    );
   }
 
   /**
@@ -386,13 +472,21 @@ export class OrderDetailsModalComponent implements OnDestroy {
 
     // Load cities for return transport
     this.enumerationService.getCities().subscribe({
-      next: (cities) => { this.cities = cities; },
-      error: (err) => { console.error('Error loading cities:', err); }
+      next: (cities) => {
+        this.cities = cities;
+      },
+      error: (err) => {
+        console.error('Error loading cities:', err);
+      },
     });
 
     // Load bike enumerations
-    this.enumerationService.getEnumeration('BIKE_TYPE').subscribe(types => (this.bikeTypes = types));
-    this.enumerationService.getEnumeration('FRAME_MATERIAL').subscribe(mats => (this.frameMaterials = mats));
+    this.enumerationService
+      .getEnumeration('BIKE_TYPE')
+      .subscribe((types) => (this.bikeTypes = types));
+    this.enumerationService
+      .getEnumeration('FRAME_MATERIAL')
+      .subscribe((mats) => (this.frameMaterials = mats));
 
     // Fetch full order details from API to get all fields (including bicycleBrand, bicycleModel)
     this.loadFullOrderDetails();
@@ -439,7 +533,7 @@ export class OrderDetailsModalComponent implements OnDestroy {
         // Laduj zdjecia jesli status na to pozwala
         this.loadImages();
         this.loadMessages();
-      }
+      },
     });
   }
 
@@ -449,9 +543,12 @@ export class OrderDetailsModalComponent implements OnDestroy {
   private normalizeOrderData(data: any): void {
     if (data.bicycle) {
       this.fullOrder.bicycleId = data.bicycle.id;
-      this.fullOrder.bicycleBrand = this.fullOrder.bicycleBrand || data.bicycle.brand || '';
-      this.fullOrder.bicycleModel = this.fullOrder.bicycleModel || data.bicycle.model || '';
-      this.fullOrder.bicycleFrameNumber = this.fullOrder.bicycleFrameNumber || data.bicycle.frameNumber || '';
+      this.fullOrder.bicycleBrand =
+        this.fullOrder.bicycleBrand || data.bicycle.brand || '';
+      this.fullOrder.bicycleModel =
+        this.fullOrder.bicycleModel || data.bicycle.model || '';
+      this.fullOrder.bicycleFrameNumber =
+        this.fullOrder.bicycleFrameNumber || data.bicycle.frameNumber || '';
       this.fullOrder.bicycleType = data.bicycle.type || '';
       this.fullOrder.bicycleFrameMaterial = data.bicycle.frameMaterial || '';
     }
@@ -459,9 +556,12 @@ export class OrderDetailsModalComponent implements OnDestroy {
       this.fullOrder.clientId = this.fullOrder.clientId ?? data.client.id;
       const firstName = data.client.firstName || '';
       const lastName = data.client.lastName || '';
-      this.fullOrder.clientName = this.fullOrder.clientName || `${firstName} ${lastName}`.trim();
-      this.fullOrder.clientEmail = this.fullOrder.clientEmail || data.client.email || '';
-      this.fullOrder.clientPhone = this.fullOrder.clientPhone || data.client.phone || '';
+      this.fullOrder.clientName =
+        this.fullOrder.clientName || `${firstName} ${lastName}`.trim();
+      this.fullOrder.clientEmail =
+        this.fullOrder.clientEmail || data.client.email || '';
+      this.fullOrder.clientPhone =
+        this.fullOrder.clientPhone || data.client.phone || '';
     }
     if (data.orderNotes && !this.fullOrder.description) {
       this.fullOrder.description = data.orderNotes;
@@ -483,61 +583,79 @@ export class OrderDetailsModalComponent implements OnDestroy {
    * Czy pokazac przycisk "Przyjmij rower"
    */
   get isPendingConfirmation(): boolean {
-    return (this.fullOrder?.status || this.order.status) === 'PENDING_CONFIRMATION';
+    return (
+      (this.fullOrder?.status || this.order.status) === 'PENDING_CONFIRMATION'
+    );
   }
 
   onConfirmOrder(): void {
     this.isUpdating = true;
-    this.calendarService.updateOrderStatus(this.serviceId, this.fullOrder.id, 'CONFIRMED').subscribe({
-      next: () => {
-        this.notificationService.success('Zlecenie zostało potwierdzone.');
-        this.isUpdating = false;
-        this.orderUpdated.emit();
-        // Przeładuj szczegóły zlecenia, aby modal przełączył się na widok potwierdzonego zlecenia
-        this.loadFullOrderDetails();
-      },
-      error: () => {
-        this.notificationService.error(this.t('service_calendar.errors.update_status_failed'));
-        this.isUpdating = false;
-      }
-    });
+    this.calendarService
+      .updateOrderStatus(this.serviceId, this.fullOrder.id, 'CONFIRMED')
+      .subscribe({
+        next: () => {
+          this.notificationService.success('Zlecenie zostało potwierdzone.');
+          this.isUpdating = false;
+          this.orderUpdated.emit();
+          // Przeładuj szczegóły zlecenia, aby modal przełączył się na widok potwierdzonego zlecenia
+          this.loadFullOrderDetails();
+        },
+        error: () => {
+          this.notificationService.error(
+            this.t('service_calendar.errors.update_status_failed'),
+          );
+          this.isUpdating = false;
+        },
+      });
   }
 
   onRejectOrder(): void {
     this.isUpdating = true;
-    this.calendarService.updateOrderStatus(this.serviceId, this.fullOrder.id, 'REJECTED').subscribe({
-      next: () => {
-        this.notificationService.success('Zlecenie zostało odrzucone.');
-        this.isUpdating = false;
-        this.orderUpdated.emit();
-        this.onClose();
-      },
-      error: () => {
-        this.notificationService.error(this.t('service_calendar.errors.update_status_failed'));
-        this.isUpdating = false;
-      }
-    });
+    this.calendarService
+      .updateOrderStatus(this.serviceId, this.fullOrder.id, 'REJECTED')
+      .subscribe({
+        next: () => {
+          this.notificationService.success('Zlecenie zostało odrzucone.');
+          this.isUpdating = false;
+          this.orderUpdated.emit();
+          this.onClose();
+        },
+        error: () => {
+          this.notificationService.error(
+            this.t('service_calendar.errors.update_status_failed'),
+          );
+          this.isUpdating = false;
+        },
+      });
   }
 
   onSubmitProposeDate(): void {
     if (!this.proposedDate || this.isUpdating) return;
     this.isUpdating = true;
-    this.calendarService.proposeDate(this.serviceId, this.fullOrder.id, this.proposedDate).subscribe({
-      next: () => {
-        // Równolegle zapisz proponowaną datę jako plannedDate zlecenia
-        this.calendarService.updateOrder(this.serviceId, this.fullOrder.id, {
-          plannedDate: this.proposedDate
-        }).subscribe();
-        this.notificationService.success('Propozycja daty została wysłana do klienta.');
-        this.isUpdating = false;
-        this.orderUpdated.emit();
-        this.onClose();
-      },
-      error: () => {
-        this.notificationService.error('Nie udało się wysłać propozycji daty.');
-        this.isUpdating = false;
-      }
-    });
+    this.calendarService
+      .proposeDate(this.serviceId, this.fullOrder.id, this.proposedDate)
+      .subscribe({
+        next: () => {
+          // Równolegle zapisz proponowaną datę jako plannedDate zlecenia
+          this.calendarService
+            .updateOrder(this.serviceId, this.fullOrder.id, {
+              plannedDate: this.proposedDate,
+            })
+            .subscribe();
+          this.notificationService.success(
+            'Propozycja daty została wysłana do klienta.',
+          );
+          this.isUpdating = false;
+          this.orderUpdated.emit();
+          this.onClose();
+        },
+        error: () => {
+          this.notificationService.error(
+            'Nie udało się wysłać propozycji daty.',
+          );
+          this.isUpdating = false;
+        },
+      });
   }
 
   get canAcceptBike(): boolean {
@@ -548,11 +666,13 @@ export class OrderDetailsModalComponent implements OnDestroy {
   get showReturnTab(): boolean {
     if (!this.reservationAvailable || !this.transportAvailable) return false;
     const status = this.fullOrder?.status || this.order.status;
-    return status === 'IN_PROGRESS'
-      || status === 'WAITING_FOR_PARTS'
-      || status === 'AWAITING_CLIENT_DECISION'
-      || status === 'READY_FOR_PICKUP'
-      || status === 'COMPLETED';
+    return (
+      status === 'IN_PROGRESS' ||
+      status === 'WAITING_FOR_PARTS' ||
+      status === 'AWAITING_CLIENT_DECISION' ||
+      status === 'READY_FOR_PICKUP' ||
+      status === 'COMPLETED'
+    );
   }
 
   get canStartWork(): boolean {
@@ -622,30 +742,57 @@ export class OrderDetailsModalComponent implements OnDestroy {
     const saves: Promise<unknown>[] = [];
 
     const orderPayload: Record<string, unknown> = {};
-    if (this.notes !== this.originalNotes) orderPayload['serviceNotes'] = this.notes;
-    if (this.maintenanceAdvice !== this.originalMaintenanceAdvice) orderPayload['maintenanceAdvice'] = this.maintenanceAdvice;
-    if (this.selectedDate !== this.originalDate) orderPayload['plannedDate'] = this.selectedDate;
+    if (this.notes !== this.originalNotes)
+      orderPayload['serviceNotes'] = this.notes;
+    if (this.maintenanceAdvice !== this.originalMaintenanceAdvice)
+      orderPayload['maintenanceAdvice'] = this.maintenanceAdvice;
+    if (this.selectedDate !== this.originalDate)
+      orderPayload['plannedDate'] = this.selectedDate;
     if (this.selectedTime !== this.originalTime) {
-      orderPayload['plannedTime'] = this.selectedTime && this.selectedTime !== '00:00' ? this.selectedTime : null;
+      orderPayload['plannedTime'] =
+        this.selectedTime && this.selectedTime !== '00:00'
+          ? this.selectedTime
+          : null;
     }
     if (this.selectedTechnicianId !== this.originalTechnicianId) {
       if (this.selectedTechnicianId == null) {
         // updateOrder ignoruje assignedTechnicianId=null (patrz komentarz w unassignOrder) —
         // jawne odpięcie wymaga osobnego wywołania dedykowanego endpointu.
-        saves.push(firstValueFrom(this.calendarService.unassignOrder(this.serviceId, this.fullOrder.id)));
+        saves.push(
+          firstValueFrom(
+            this.calendarService.unassignOrder(
+              this.serviceId,
+              this.fullOrder.id,
+            ),
+          ),
+        );
       } else {
         orderPayload['assignedTechnicianId'] = this.selectedTechnicianId;
       }
     }
 
     if (Object.keys(orderPayload).length > 0) {
-      saves.push(firstValueFrom(this.calendarService.updateOrder(this.serviceId, this.fullOrder.id, orderPayload)));
+      saves.push(
+        firstValueFrom(
+          this.calendarService.updateOrder(
+            this.serviceId,
+            this.fullOrder.id,
+            orderPayload,
+          ),
+        ),
+      );
     }
 
     if (this.bikeFieldsChanged && this.fullOrder.bicycleId) {
-      saves.push(firstValueFrom(
-        this.calendarService.updateBicycle(this.fullOrder.bicycleId, this.serviceId, this.buildBikeDto())
-      ));
+      saves.push(
+        firstValueFrom(
+          this.calendarService.updateBicycle(
+            this.fullOrder.bicycleId,
+            this.serviceId,
+            this.buildBikeDto(),
+          ),
+        ),
+      );
     }
 
     await Promise.all(saves);
@@ -663,15 +810,24 @@ export class OrderDetailsModalComponent implements OnDestroy {
     if (this.selectedStatus === this.fullOrder.status) return;
 
     // Walidacja — sprawdzamy lokalną wartość (editBikeType), nie tylko zapisaną
-    if (this.selectedStatus === 'READY_FOR_PICKUP' && !this.editBikeType?.trim()) {
-      this.notificationService.error('Nie można ustawić statusu "Gotowe do odbioru" — rower nie ma przypisanego typu roweru.');
-      setTimeout(() => { this.selectedStatus = this.fullOrder.status; });
+    if (
+      this.selectedStatus === 'READY_FOR_PICKUP' &&
+      !this.editBikeType?.trim()
+    ) {
+      this.notificationService.error(
+        'Nie można ustawić statusu "Gotowe do odbioru" — rower nie ma przypisanego typu roweru.',
+      );
+      setTimeout(() => {
+        this.selectedStatus = this.fullOrder.status;
+      });
       return;
     }
 
     // Nowy numer ramy musi przejść sprawdzenie, zanim zapiszemy rower razem ze zmianą statusu
     if (!(await this.prepareFrameNumber())) {
-      setTimeout(() => { this.selectedStatus = this.fullOrder.status; });
+      setTimeout(() => {
+        this.selectedStatus = this.fullOrder.status;
+      });
       return;
     }
 
@@ -681,7 +837,13 @@ export class OrderDetailsModalComponent implements OnDestroy {
     if (this.bikeFieldsChanged && this.fullOrder.bicycleId) {
       try {
         const dto = this.buildBikeDto();
-        await firstValueFrom(this.calendarService.updateBicycle(this.fullOrder.bicycleId, this.serviceId, dto));
+        await firstValueFrom(
+          this.calendarService.updateBicycle(
+            this.fullOrder.bicycleId,
+            this.serviceId,
+            dto,
+          ),
+        );
         this.fullOrder.bicycleType = this.editBikeType;
         if (dto.frameNumber) {
           this.fullOrder.bicycleFrameNumber = dto.frameNumber;
@@ -692,7 +854,9 @@ export class OrderDetailsModalComponent implements OnDestroy {
         this.originalBikeFrameMaterial = this.editBikeFrameMaterial;
         this.originalBikeFrameNumber = this.editBikeFrameNumber.trim();
       } catch {
-        this.notificationService.error('Nie udało się zapisać danych roweru przed zmianą statusu.');
+        this.notificationService.error(
+          'Nie udało się zapisać danych roweru przed zmianą statusu.',
+        );
         this.isUpdating = false;
         this.selectedStatus = this.fullOrder.status;
         return;
@@ -700,58 +864,80 @@ export class OrderDetailsModalComponent implements OnDestroy {
     }
 
     // Specjalna obsluga: PENDING_CONFIRMATION -> WAITING_FOR_BIKE
-    if (this.fullOrder.status === 'PENDING_CONFIRMATION' && this.selectedStatus === 'WAITING_FOR_BIKE') {
+    if (
+      this.fullOrder.status === 'PENDING_CONFIRMATION' &&
+      this.selectedStatus === 'WAITING_FOR_BIKE'
+    ) {
       this.updateStatusWithIntermediate('CONFIRMED', 'WAITING_FOR_BIKE');
       return;
     }
 
-    this.calendarService.updateOrderStatus(this.serviceId, this.fullOrder.id, this.selectedStatus).subscribe({
-      next: () => {
-        this.notificationService.success(this.t('service_calendar.messages.status_updated'));
-        this.fullOrder.status = this.selectedStatus;
-        this.isUpdating = false;
-        this.orderUpdated.emit();
-      },
-      error: (err: any) => {
-        const msg = err?.error?.message ?? this.t('service_calendar.errors.update_status_failed');
-        this.notificationService.error(msg);
-        this.isUpdating = false;
-        this.selectedStatus = this.fullOrder.status;
-        console.error('Error updating status:', err);
-      }
-    });
+    this.calendarService
+      .updateOrderStatus(this.serviceId, this.fullOrder.id, this.selectedStatus)
+      .subscribe({
+        next: () => {
+          this.notificationService.success(
+            this.t('service_calendar.messages.status_updated'),
+          );
+          this.fullOrder.status = this.selectedStatus;
+          this.isUpdating = false;
+          this.orderUpdated.emit();
+        },
+        error: (err: any) => {
+          const msg =
+            err?.error?.message ??
+            this.t('service_calendar.errors.update_status_failed');
+          this.notificationService.error(msg);
+          this.isUpdating = false;
+          this.selectedStatus = this.fullOrder.status;
+          console.error('Error updating status:', err);
+        },
+      });
   }
 
   /**
    * Aktualizuje status przez stan posredni (np. PENDING -> CONFIRMED -> WAITING_FOR_BIKE)
    */
-  private updateStatusWithIntermediate(intermediate: CalendarOrderStatus, final: CalendarOrderStatus): void {
-    this.calendarService.updateOrderStatus(this.serviceId, this.fullOrder.id, intermediate).subscribe({
-      next: () => {
-        // Teraz aktualizuj do docelowego statusu
-        this.calendarService.updateOrderStatus(this.serviceId, this.fullOrder.id, final).subscribe({
-          next: () => {
-            this.notificationService.success(this.t('service_calendar.messages.status_updated'));
-            this.isUpdating = false;
-            this.orderUpdated.emit();
-          },
-          error: (err: any) => {
-            // Pierwszy krok sie udal, ale drugi nie - odswiezamy dane
-            this.notificationService.success(this.t('service_calendar.messages.status_updated'));
-            this.isUpdating = false;
-            this.orderUpdated.emit();
-            console.error('Error updating to final status:', err);
-          }
-        });
-      },
-      error: (err: any) => {
-        const msg = err?.error?.message ?? this.t('service_calendar.errors.update_status_failed');
-        this.notificationService.error(msg);
-        this.isUpdating = false;
-        this.selectedStatus = this.fullOrder.status; // Revert
-        console.error('Error updating intermediate status:', err);
-      }
-    });
+  private updateStatusWithIntermediate(
+    intermediate: CalendarOrderStatus,
+    final: CalendarOrderStatus,
+  ): void {
+    this.calendarService
+      .updateOrderStatus(this.serviceId, this.fullOrder.id, intermediate)
+      .subscribe({
+        next: () => {
+          // Teraz aktualizuj do docelowego statusu
+          this.calendarService
+            .updateOrderStatus(this.serviceId, this.fullOrder.id, final)
+            .subscribe({
+              next: () => {
+                this.notificationService.success(
+                  this.t('service_calendar.messages.status_updated'),
+                );
+                this.isUpdating = false;
+                this.orderUpdated.emit();
+              },
+              error: (err: any) => {
+                // Pierwszy krok sie udal, ale drugi nie - odswiezamy dane
+                this.notificationService.success(
+                  this.t('service_calendar.messages.status_updated'),
+                );
+                this.isUpdating = false;
+                this.orderUpdated.emit();
+                console.error('Error updating to final status:', err);
+              },
+            });
+        },
+        error: (err: any) => {
+          const msg =
+            err?.error?.message ??
+            this.t('service_calendar.errors.update_status_failed');
+          this.notificationService.error(msg);
+          this.isUpdating = false;
+          this.selectedStatus = this.fullOrder.status; // Revert
+          console.error('Error updating intermediate status:', err);
+        },
+      });
   }
 
   autoResize(event: Event): void {
@@ -762,14 +948,13 @@ export class OrderDetailsModalComponent implements OnDestroy {
 
   private resizeAllNoteTextareas(): void {
     setTimeout(() => {
-      this.noteTextareas?.forEach(ref => {
+      this.noteTextareas?.forEach((ref) => {
         const el = ref.nativeElement;
         el.style.height = 'auto';
         el.style.height = el.scrollHeight + 'px';
       });
     }, 0);
   }
-
 
   // ============================================
   // IMAGE FUNCTIONALITY
@@ -790,7 +975,8 @@ export class OrderDetailsModalComponent implements OnDestroy {
     if (!this.canShowImages) return;
 
     this.isLoadingImages = true;
-    this.calendarService.getOrderImages(this.serviceId, this.fullOrder.id)
+    this.calendarService
+      .getOrderImages(this.serviceId, this.fullOrder.id)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (images) => {
@@ -801,7 +987,7 @@ export class OrderDetailsModalComponent implements OnDestroy {
           console.error('Error loading images:', err);
           this.images = [];
           this.isLoadingImages = false;
-        }
+        },
       });
   }
 
@@ -818,7 +1004,9 @@ export class OrderDetailsModalComponent implements OnDestroy {
       const file = files[i];
       const validation = this.imageUtils.validateImage(file);
       if (!validation.valid) {
-        this.notificationService.error(`${file.name}: ${validation.error || this.t('service_calendar.errors.invalid_image')}`);
+        this.notificationService.error(
+          `${file.name}: ${validation.error || this.t('service_calendar.errors.invalid_image')}`,
+        );
         continue;
       }
 
@@ -866,17 +1054,20 @@ export class OrderDetailsModalComponent implements OnDestroy {
         await this.uploadSingleImage(filesToUpload[i], i, filesToUpload.length);
       }
 
-      this.notificationService.success(this.t('service_calendar.messages.image_uploaded'));
+      this.notificationService.success(
+        this.t('service_calendar.messages.image_uploaded'),
+      );
 
       setTimeout(() => {
         this.loadImages();
         this.clearImageSelection();
       }, 500);
-
     } catch (error) {
       console.error('[OrderDetails] Upload error:', error);
       this.notificationService.error(
-        error instanceof Error ? error.message : this.t('service_calendar.errors.upload_failed')
+        error instanceof Error
+          ? error.message
+          : this.t('service_calendar.errors.upload_failed'),
       );
     } finally {
       this.isUploadingImage = false;
@@ -887,7 +1078,11 @@ export class OrderDetailsModalComponent implements OnDestroy {
   /**
    * Upload pojedynczego zdjecia (uzywane wewnetrznie przez uploadAllImages)
    */
-  private async uploadSingleImage(file: File, index: number, total: number): Promise<void> {
+  private async uploadSingleImage(
+    file: File,
+    index: number,
+    total: number,
+  ): Promise<void> {
     const baseProgress = (index / total) * 100;
     const segmentSize = 100 / total;
 
@@ -901,8 +1096,9 @@ export class OrderDetailsModalComponent implements OnDestroy {
       quality: 0.85,
       outputFormat: 'webp',
       onProgress: (progress) => {
-        this.uploadProgress = baseProgress + segmentSize * (0.05 + progress * 0.2);
-      }
+        this.uploadProgress =
+          baseProgress + segmentSize * (0.05 + progress * 0.2);
+      },
     });
 
     this.isCompressingImage = false;
@@ -914,13 +1110,17 @@ export class OrderDetailsModalComponent implements OnDestroy {
 
     // Krok 3: Presigned URL
     const uploadResponse = await firstValueFrom(
-      this.calendarService.initiateImageUpload(this.serviceId, this.fullOrder.id, {
-        fileName: `order_${this.fullOrder.id}_${Date.now()}_${index}.webp`,
-        mimeType: compressedFile.type,
-        width: dimensions.width,
-        height: dimensions.height,
-        sizeBytes: compressedFile.size
-      })
+      this.calendarService.initiateImageUpload(
+        this.serviceId,
+        this.fullOrder.id,
+        {
+          fileName: `order_${this.fullOrder.id}_${Date.now()}_${index}.webp`,
+          mimeType: compressedFile.type,
+          width: dimensions.width,
+          height: dimensions.height,
+          sizeBytes: compressedFile.size,
+        },
+      ),
     );
 
     if (!uploadResponse?.uploadUrl) {
@@ -935,7 +1135,11 @@ export class OrderDetailsModalComponent implements OnDestroy {
 
     // Krok 5: Potwierdz
     await firstValueFrom(
-      this.calendarService.confirmImageUpload(this.serviceId, this.fullOrder.id, uploadResponse.imageId)
+      this.calendarService.confirmImageUpload(
+        this.serviceId,
+        this.fullOrder.id,
+        uploadResponse.imageId,
+      ),
     );
 
     this.uploadProgress = baseProgress + segmentSize;
@@ -944,19 +1148,26 @@ export class OrderDetailsModalComponent implements OnDestroy {
   /**
    * Upload do R2 z logika ponawiania
    */
-  private async uploadToR2WithRetry(uploadUrl: string, file: File, retryCount = 0): Promise<void> {
+  private async uploadToR2WithRetry(
+    uploadUrl: string,
+    file: File,
+    retryCount = 0,
+  ): Promise<void> {
     try {
       const controller = new AbortController();
-      const timeoutId = setTimeout(() => controller.abort(), this.UPLOAD_TIMEOUT);
+      const timeoutId = setTimeout(
+        () => controller.abort(),
+        this.UPLOAD_TIMEOUT,
+      );
 
       const result = await fetch(uploadUrl, {
         method: 'PUT',
         headers: {
           'Content-Type': file.type,
-          'Cache-Control': 'public, max-age=31536000, immutable'
+          'Cache-Control': 'public, max-age=31536000, immutable',
         },
         body: file,
-        signal: controller.signal
+        signal: controller.signal,
       });
 
       clearTimeout(timeoutId);
@@ -966,14 +1177,16 @@ export class OrderDetailsModalComponent implements OnDestroy {
         throw new Error(`Upload failed: ${result.status} - ${errorText}`);
       }
 
-      this.uploadProgress = 75 + (retryCount * 5);
-
+      this.uploadProgress = 75 + retryCount * 5;
     } catch (error) {
-      console.error(`[OrderDetails] Upload attempt ${retryCount + 1} failed:`, error);
+      console.error(
+        `[OrderDetails] Upload attempt ${retryCount + 1} failed:`,
+        error,
+      );
 
       if (retryCount < this.MAX_RETRIES) {
         const delay = Math.pow(2, retryCount) * 1000;
-        await new Promise(resolve => setTimeout(resolve, delay));
+        await new Promise((resolve) => setTimeout(resolve, delay));
         return this.uploadToR2WithRetry(uploadUrl, file, retryCount + 1);
       }
 
@@ -992,13 +1205,21 @@ export class OrderDetailsModalComponent implements OnDestroy {
 
     try {
       await firstValueFrom(
-        this.calendarService.deleteOrderImage(this.serviceId, this.fullOrder.id, image.id)
+        this.calendarService.deleteOrderImage(
+          this.serviceId,
+          this.fullOrder.id,
+          image.id,
+        ),
       );
-      this.notificationService.success(this.t('service_calendar.messages.image_deleted'));
+      this.notificationService.success(
+        this.t('service_calendar.messages.image_deleted'),
+      );
       this.loadImages();
     } catch (error) {
       console.error('Error deleting image:', error);
-      this.notificationService.error(this.t('service_calendar.errors.delete_image_failed'));
+      this.notificationService.error(
+        this.t('service_calendar.errors.delete_image_failed'),
+      );
     }
   }
 
@@ -1006,7 +1227,7 @@ export class OrderDetailsModalComponent implements OnDestroy {
    * Czysci wybor plikow
    */
   clearImageSelection(): void {
-    this.selectedPreviews.forEach(url => {
+    this.selectedPreviews.forEach((url) => {
       if (url) URL.revokeObjectURL(url);
     });
     this.selectedFiles = [];
@@ -1026,7 +1247,8 @@ export class OrderDetailsModalComponent implements OnDestroy {
 
   private loadMessages(): void {
     this.isLoadingMessages = true;
-    this.calendarService.getOrderMessages(this.serviceId, this.fullOrder.id)
+    this.calendarService
+      .getOrderMessages(this.serviceId, this.fullOrder.id)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (response) => {
@@ -1034,10 +1256,14 @@ export class OrderDetailsModalComponent implements OnDestroy {
           this.messagesUnreadCount = response.unreadCount;
           this.isLoadingMessages = false;
           if (response.unreadCount > 0) {
-            this.calendarService.markOrderMessagesAsRead(this.serviceId, this.fullOrder.id).subscribe();
+            this.calendarService
+              .markOrderMessagesAsRead(this.serviceId, this.fullOrder.id)
+              .subscribe();
           }
         },
-        error: () => { this.isLoadingMessages = false; }
+        error: () => {
+          this.isLoadingMessages = false;
+        },
       });
   }
 
@@ -1046,17 +1272,21 @@ export class OrderDetailsModalComponent implements OnDestroy {
     if (!content || this.isSendingMessage) return;
 
     this.isSendingMessage = true;
-    this.calendarService.sendOrderMessage(this.serviceId, this.fullOrder.id, content).subscribe({
-      next: (msg) => {
-        this.messages = [...this.messages, msg];
-        this.newMessageContent = '';
-        this.isSendingMessage = false;
-      },
-      error: () => {
-        this.notificationService.error(this.t('service_calendar.errors.send_message_failed'));
-        this.isSendingMessage = false;
-      }
-    });
+    this.calendarService
+      .sendOrderMessage(this.serviceId, this.fullOrder.id, content)
+      .subscribe({
+        next: (msg) => {
+          this.messages = [...this.messages, msg];
+          this.newMessageContent = '';
+          this.isSendingMessage = false;
+        },
+        error: () => {
+          this.notificationService.error(
+            this.t('service_calendar.errors.send_message_failed'),
+          );
+          this.isSendingMessage = false;
+        },
+      });
   }
 
   // ============================================
@@ -1073,41 +1303,53 @@ export class OrderDetailsModalComponent implements OnDestroy {
   private loadHistory(): void {
     if (!this.fullOrder.bicycleId) return;
     this.isLoadingHistory = true;
-    this.calendarService.getBicycleHistory(this.serviceId, this.fullOrder.bicycleId).subscribe({
-      next: (records) => {
-        this.historyRecords = records;
-        this.isLoadingHistory = false;
-        this.historyLoaded = true;
-      },
-      error: () => {
-        this.historyRecords = [];
-        this.isLoadingHistory = false;
-        this.historyLoaded = true;
-      }
-    });
+    this.calendarService
+      .getBicycleHistory(this.serviceId, this.fullOrder.bicycleId)
+      .subscribe({
+        next: (records) => {
+          this.historyRecords = records;
+          this.isLoadingHistory = false;
+          this.historyLoaded = true;
+        },
+        error: () => {
+          this.historyRecords = [];
+          this.isLoadingHistory = false;
+          this.historyLoaded = true;
+        },
+      });
   }
 
   toggleHistoryRecord(record: BicycleHistoryRecordDto): void {
     const isCurrentlyExpanded = this.expandedHistoryRecordId === record.id;
     this.expandedHistoryRecordId = isCurrentlyExpanded ? null : record.id;
 
-    if (!isCurrentlyExpanded && record.serviceOrderId != null && !this.historyMessagesByRecordId[record.id]) {
+    if (
+      !isCurrentlyExpanded &&
+      record.serviceOrderId != null &&
+      !this.historyMessagesByRecordId[record.id]
+    ) {
       this.loadingHistoryMessagesRecordId = record.id;
-      this.calendarService.getOrderMessages(this.serviceId, record.serviceOrderId).subscribe({
-        next: (response) => {
-          this.historyMessagesByRecordId[record.id] = response.messages;
-          this.loadingHistoryMessagesRecordId = null;
-        },
-        error: () => {
-          this.historyMessagesByRecordId[record.id] = [];
-          this.loadingHistoryMessagesRecordId = null;
-        }
-      });
+      this.calendarService
+        .getOrderMessages(this.serviceId, record.serviceOrderId)
+        .subscribe({
+          next: (response) => {
+            this.historyMessagesByRecordId[record.id] = response.messages;
+            this.loadingHistoryMessagesRecordId = null;
+          },
+          error: () => {
+            this.historyMessagesByRecordId[record.id] = [];
+            this.loadingHistoryMessagesRecordId = null;
+          },
+        });
     }
   }
 
   historyRecordClientName(record: BicycleHistoryRecordDto): string {
-    return [record.clientFirstName, record.clientLastName].filter(Boolean).join(' ') || 'Klient';
+    return (
+      [record.clientFirstName, record.clientLastName]
+        .filter(Boolean)
+        .join(' ') || 'Klient'
+    );
   }
 
   // ============================================
@@ -1127,7 +1369,8 @@ export class OrderDetailsModalComponent implements OnDestroy {
   }
 
   lightboxPrev(): void {
-    this.lightboxIndex = (this.lightboxIndex - 1 + this.images.length) % this.images.length;
+    this.lightboxIndex =
+      (this.lightboxIndex - 1 + this.images.length) % this.images.length;
   }
 
   lightboxNext(): void {
@@ -1160,12 +1403,16 @@ export class OrderDetailsModalComponent implements OnDestroy {
   // ============================================
 
   get hasReturnTransport(): boolean {
-    return !!(this.transportAddress);
+    return !!this.transportAddress;
   }
 
   get isReturnDeliveryFormValid(): boolean {
     if (this.returnPickupMethod !== 'delivery') return true;
-    return !!(this.returnDeliveryStreet.trim() && this.returnDeliveryBuilding.trim() && this.returnDeliveryCity.trim());
+    return !!(
+      this.returnDeliveryStreet.trim() &&
+      this.returnDeliveryBuilding.trim() &&
+      this.returnDeliveryCity.trim()
+    );
   }
 
   onReturnTabClick(): void {
@@ -1177,55 +1424,65 @@ export class OrderDetailsModalComponent implements OnDestroy {
 
   private loadTransportAddress(): void {
     this.isLoadingReturnTransport = true;
-    this.calendarService.getTransportAddress(this.serviceId, this.fullOrder.id).subscribe({
-      next: (data) => {
-        this.transportAddress = data;
-        this.isLoadingReturnTransport = false;
-        this.transportAddressLoaded = true;
-      },
-      error: () => {
-        // 404 lub brak transportu — po prostu brak danych
-        this.transportAddress = null;
-        this.isLoadingReturnTransport = false;
-        this.transportAddressLoaded = true;
-      }
-    });
+    this.calendarService
+      .getTransportAddress(this.serviceId, this.fullOrder.id)
+      .subscribe({
+        next: (data) => {
+          this.transportAddress = data;
+          this.isLoadingReturnTransport = false;
+          this.transportAddressLoaded = true;
+        },
+        error: () => {
+          // 404 lub brak transportu — po prostu brak danych
+          this.transportAddress = null;
+          this.isLoadingReturnTransport = false;
+          this.transportAddressLoaded = true;
+        },
+      });
   }
 
   onSaveReturnTransport(): void {
-    if (this.returnPickupMethod === 'self' || !this.isReturnDeliveryFormValid || this.isSavingReturnTransport) return;
+    if (
+      this.returnPickupMethod === 'self' ||
+      !this.isReturnDeliveryFormValid ||
+      this.isSavingReturnTransport
+    )
+      return;
 
     this.isSavingReturnTransport = true;
     const data: ReturnTransportRequestDto = {
       deliveryStreet: this.returnDeliveryStreet.trim(),
       deliveryBuilding: this.returnDeliveryBuilding.trim(),
       deliveryCity: this.returnDeliveryCity.trim(),
-      transportNotes: this.returnTransportNotes.trim() || undefined
+      transportNotes: this.returnTransportNotes.trim() || undefined,
     };
 
-    this.calendarService.createReturnTransport(this.serviceId, this.fullOrder.id, data).subscribe({
-      next: () => {
-        this.notificationService.success('Transport zwrotny został zlecony');
-        this.isSavingReturnTransport = false;
-        this.transportAddressLoaded = false;
-        this.loadTransportAddress();
-      },
-      error: (err: any) => {
-        this.notificationService.error('Nie udało się zlecić transportu zwrotnego');
-        this.isSavingReturnTransport = false;
-        console.error('Error creating return transport:', err);
-      }
-    });
+    this.calendarService
+      .createReturnTransport(this.serviceId, this.fullOrder.id, data)
+      .subscribe({
+        next: () => {
+          this.notificationService.success('Transport zwrotny został zlecony');
+          this.isSavingReturnTransport = false;
+          this.transportAddressLoaded = false;
+          this.loadTransportAddress();
+        },
+        error: (err: any) => {
+          this.notificationService.error(
+            'Nie udało się zlecić transportu zwrotnego',
+          );
+          this.isSavingReturnTransport = false;
+          console.error('Error creating return transport:', err);
+        },
+      });
   }
 
   // ============================================
   // EDYCJA DANYCH ROWERU
   // ============================================
 
-
   ngOnDestroy(): void {
     // Zwolnij URLe podgladow
-    this.selectedPreviews.forEach(url => {
+    this.selectedPreviews.forEach((url) => {
       if (url) URL.revokeObjectURL(url);
     });
   }

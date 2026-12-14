@@ -29,16 +29,22 @@
   </nav>
 
   <div class="tabs-content">
-    <div *ngIf="isActiveTab('packages')" class="tab-panel">
-      <app-service-admin-packages [serviceId]="serviceId"></app-service-admin-packages>
-    </div>
+    @if (isActiveTab('packages')) {
+      <div class="tab-panel">
+        <app-service-admin-packages [serviceId]="serviceId"></app-service-admin-packages>
+      </div>
+    }
 
-    <div *ngIf="isActiveTab('services')" class="tab-panel">
-      <app-service-admin-pricelist [serviceId]="serviceId"></app-service-admin-pricelist>
-    </div>
+    @if (isActiveTab('services')) {
+      <div class="tab-panel">
+        <app-service-admin-pricelist [serviceId]="serviceId"></app-service-admin-pricelist>
+      </div>
+    }
 
-    <div *ngIf="isActiveTab('parts')" class="tab-panel">
-      <app-service-admin-parts [serviceId]="serviceId"></app-service-admin-parts>
-    </div>
+    @if (isActiveTab('parts')) {
+      <div class="tab-panel">
+        <app-service-admin-parts [serviceId]="serviceId"></app-service-admin-parts>
+      </div>
+    }
   </div>
 </div>

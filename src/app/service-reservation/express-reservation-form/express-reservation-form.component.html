@@ -26,121 +26,118 @@
   </a>
 
   <!-- Loading state while checking package availability -->
-  <div *ngIf="!packagesLoaded" class="packages-loading">
-    Sprawdzam dostępność serwisu ekspresowego...
-  </div>
+  @if (!packagesLoaded) {
+    <div class="packages-loading">
+      Sprawdzam dostępność serwisu ekspresowego...
+    </div>
+  }
 
   <!-- No active package — hide the whole reservation form -->
-  <div *ngIf="packagesLoaded && noPackagesAvailable" class="packages-unavailable">
-    <p>Serwis ekspresowy jest obecnie niedostępny do zamówienia. Spróbuj ponownie później.</p>
-  </div>
+  @if (packagesLoaded && noPackagesAvailable) {
+    <div class="packages-unavailable">
+      <p>Serwis ekspresowy jest obecnie niedostępny do zamówienia. Spróbuj ponownie później.</p>
+    </div>
+  }
 
-  <ng-container *ngIf="packagesLoaded && !noPackagesAvailable">
-
+  @if (packagesLoaded && !noPackagesAvailable) {
     <!-- Wybór pakietu (wymagany) -->
     <div class="packages-panel">
       <h2 class="section-title">Wybierz pakiet serwisowy *</h2>
       <div class="packages-grid" [class.packages-grid--single]="packages.length === 1" role="radiogroup" aria-label="Pakiet serwisowy">
-        <app-package-card
-          *ngFor="let pkg of packages"
-          [title]="pkg.displayName"
-          [description]="pkg.description"
-          [price]="pkg.price"
-          [selectable]="true"
-          [selected]="selectedPackage?.id === pkg.id"
-          (picked)="selectPackage(pkg)"
-        ></app-package-card>
+        @for (pkg of packages; track pkg) {
+          <app-package-card
+            [title]="pkg.displayName"
+            [description]="pkg.description"
+            [price]="pkg.price"
+            [selectable]="true"
+            [selected]="selectedPackage?.id === pkg.id"
+            (picked)="selectPackage(pkg)"
+          ></app-package-card>
+        }
       </div>
-      <span *ngIf="packageSelectionAttempted && !selectedPackage" class="field-error">
-        Wybierz pakiet serwisowy
-      </span>
+      @if (packageSelectionAttempted && !selectedPackage) {
+        <span class="field-error">
+          Wybierz pakiet serwisowy
+        </span>
+      }
     </div>
-
     <app-reservation-stepper
       [currentStep]="store.currentStep"
       [labels]="['Szczegóły', 'Podsumowanie']"
       (stepSelected)="prevStep()"
     ></app-reservation-stepper>
-
     <!-- ===== KROK 1: formularz ===== -->
-    <div *ngIf="store.currentStep === 1" class="reservation-layout">
-      <div class="reservation-main">
-
-        <app-reservation-bikes
-          [store]="store"
-          infoPlaceholder="Co Cię niepokoi w działaniu roweru? np. pisk hamulców, luz w sterach..."
-        ></app-reservation-bikes>
-
-        <app-reservation-date-picker
-          [store]="store"
-          [cardNumber]="store.bikesArray.length + 1"
-          title="Termin serwisu"
-          label="Wybierz preferowany dzień serwisu"
-        ></app-reservation-date-picker>
-
-        <!-- Odbiór roweru (obowiązkowy: biuro albo dom) -->
-        <div class="form-card">
-          <h3 class="card-title">
-            <span class="card-num">{{ store.bikesArray.length + 2 }}</span>
-            Odbiór roweru
-            <span class="card-title-aside">transport wliczony w cenę</span>
-          </h3>
-
-          <app-delivery-selector
+    @if (store.currentStep === 1) {
+      <div class="reservation-layout">
+        <div class="reservation-main">
+          <app-reservation-bikes
             [store]="store"
-            [options]="deliveryOptions"
-            areaNote="Serwis ekspresowy obsługujemy w granicach IV obwodnicy Krakowa. Adres poza tym obszarem — tylko po wcześniejszym uzgodnieniu z nami."
-          ></app-delivery-selector>
-
-          <app-pickup-address [store]="store"></app-pickup-address>
-
-          <p class="transport-footnote">* Transport jest wliczony w usługę. Termin dotyczy serwisu bez dodatkowych napraw wymagających zamówienia części.</p>
+            infoPlaceholder="Co Cię niepokoi w działaniu roweru? np. pisk hamulców, luz w sterach..."
+          ></app-reservation-bikes>
+          <app-reservation-date-picker
+            [store]="store"
+            [cardNumber]="store.bikesArray.length + 1"
+            title="Termin serwisu"
+            label="Wybierz preferowany dzień serwisu"
+          ></app-reservation-date-picker>
+          <!-- Odbiór roweru (obowiązkowy: biuro albo dom) -->
+          <div class="form-card">
+            <h3 class="card-title">
+              <span class="card-num">{{ store.bikesArray.length + 2 }}</span>
+              Odbiór roweru
+              <span class="card-title-aside">transport wliczony w cenę</span>
+            </h3>
+            <app-delivery-selector
+              [store]="store"
+              [options]="deliveryOptions"
+              areaNote="Serwis ekspresowy obsługujemy w granicach IV obwodnicy Krakowa. Adres poza tym obszarem — tylko po wcześniejszym uzgodnieniu z nami."
+            ></app-delivery-selector>
+            <app-pickup-address [store]="store"></app-pickup-address>
+            <p class="transport-footnote">* Transport jest wliczony w usługę. Termin dotyczy serwisu bez dodatkowych napraw wymagających zamówienia części.</p>
+          </div>
+          @if (!store.clientMode) {
+            <app-contact-fields
+              [form]="store.reservationForm"
+              [cardNumber]="store.bikesArray.length + 3"
+            ></app-contact-fields>
+          }
+          <div class="form-actions">
+            <button type="button" class="btn-primary form-actions-next" (click)="nextStep()">
+              Przejdź do podsumowania
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+            </button>
+          </div>
         </div>
-
-        <app-contact-fields
-          *ngIf="!store.clientMode"
-          [form]="store.reservationForm"
-          [cardNumber]="store.bikesArray.length + 3"
-        ></app-contact-fields>
-
-        <div class="form-actions">
-          <button type="button" class="btn-primary form-actions-next" (click)="nextStep()">
-            Przejdź do podsumowania
-            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
-          </button>
-        </div>
+        <app-reservation-aside [rows]="asideRows" (next)="nextStep()">
+          <div class="pricing-info-banner">
+            <p>Cena pakietu obejmuje robociznę – koszt części zamiennych wyceniany jest osobno. Jeśli mechanik zauważy dodatkowe usterki, skontaktuje się z Tobą i przedstawi wycenę – naprawy wykraczające poza zakres pakietu wykonywane są wyłącznie po Twojej akceptacji.</p>
+          </div>
+        </app-reservation-aside>
       </div>
-
-      <app-reservation-aside [rows]="asideRows" (next)="nextStep()">
-        <div class="pricing-info-banner">
-          <p>Cena pakietu obejmuje robociznę – koszt części zamiennych wyceniany jest osobno. Jeśli mechanik zauważy dodatkowe usterki, skontaktuje się z Tobą i przedstawi wycenę – naprawy wykraczające poza zakres pakietu wykonywane są wyłącznie po Twojej akceptacji.</p>
-        </div>
-      </app-reservation-aside>
-    </div>
-
+    }
     <!-- ===== KROK 2: podsumowanie ===== -->
-    <app-reservation-summary
-      *ngIf="store.currentStep === 2"
-      heading="Podsumowanie zamówienia"
-      description="Sprawdź dane przed przejściem do płatności"
-      [cards]="summaryCards"
-      [costs]="costLines"
-      infoNote="Serwis zostanie wybrany przez CycloPick, a potwierdzenie otrzymasz e-mailem."
-      [termsControl]="store.termsControl"
-      [submitting]="store.submitting"
-      submitLabel="Przejdź do płatności"
-      submittingLabel="Wyceniam..."
-      (back)="prevStep()"
-      (submitted)="onSubmit()"
-    >
-      <app-coupon-input
-        [control]="store.couponControl"
-        [applying]="store.coupon.applying"
-        [message]="store.coupon.message"
-        [invalid]="store.coupon.invalid"
-        (apply)="applyDiscountCoupon()"
-      ></app-coupon-input>
-    </app-reservation-summary>
-
-  </ng-container>
+    @if (store.currentStep === 2) {
+      <app-reservation-summary
+        heading="Podsumowanie zamówienia"
+        description="Sprawdź dane przed przejściem do płatności"
+        [cards]="summaryCards"
+        [costs]="costLines"
+        infoNote="Serwis zostanie wybrany przez CycloPick, a potwierdzenie otrzymasz e-mailem."
+        [termsControl]="store.termsControl"
+        [submitting]="store.submitting"
+        submitLabel="Przejdź do płatności"
+        submittingLabel="Wyceniam..."
+        (back)="prevStep()"
+        (submitted)="onSubmit()"
+        >
+        <app-coupon-input
+          [control]="store.couponControl"
+          [applying]="store.coupon.applying"
+          [message]="store.coupon.message"
+          [invalid]="store.coupon.invalid"
+          (apply)="applyDiscountCoupon()"
+        ></app-coupon-input>
+      </app-reservation-summary>
+    }
+  }
 </div>

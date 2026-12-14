@@ -1,5 +1,5 @@
-import { Component, Input } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
+
 import { ReactiveFormsModule } from '@angular/forms';
 import { ReservationFormStore } from '../../reservation-form.store';
 import { bikesNoun } from '../../reservation-form.utils';
@@ -13,15 +13,20 @@ interface BrandState {
 @Component({
   selector: 'app-reservation-bikes',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule],
+  imports: [ReactiveFormsModule],
   templateUrl: './reservation-bikes.component.html',
-  styleUrls: ['../../reservation-form.shared.css', './reservation-bikes.component.css']
+  changeDetection: ChangeDetectionStrategy.Eager,
+  styleUrls: [
+    '../../reservation-form.shared.css',
+    './reservation-bikes.component.css',
+  ],
 })
 export class ReservationBikesComponent {
   @Input({ required: true }) store!: ReservationFormStore;
   /** Podpowiedź pod opisem usterek (np. odwołanie do cennika). */
   @Input() infoHint: string | null = null;
-  @Input() infoPlaceholder = 'Co Cię niepokoi w działaniu roweru? np. pisk hamulców, luz w sterach...';
+  @Input() infoPlaceholder =
+    'Co Cię niepokoi w działaniu roweru? np. pisk hamulców, luz w sterach...';
 
   private brandStates: BrandState[] = [];
 
@@ -57,16 +62,25 @@ export class ReservationBikesComponent {
 
   onBrandInput(event: Event, index: number): void {
     const q = (event.target as HTMLInputElement).value;
-    this.store.bikesArray.at(index).get('brand')?.setValue(q, { emitEvent: false });
+    this.store.bikesArray
+      .at(index)
+      .get('brand')
+      ?.setValue(q, { emitEvent: false });
     this.filterBrands(index, q);
   }
 
   onBrandFocus(index: number): void {
-    this.filterBrands(index, this.store.bikesArray.at(index).get('brand')?.value || '', false);
+    this.filterBrands(
+      index,
+      this.store.bikesArray.at(index).get('brand')?.value || '',
+      false,
+    );
   }
 
   onBrandBlur(index: number): void {
-    setTimeout(() => { this.state(index).showDropdown = false; }, 200);
+    setTimeout(() => {
+      this.state(index).showDropdown = false;
+    }, 200);
   }
 
   selectBrand(brand: string, index: number): void {
@@ -83,7 +97,9 @@ export class ReservationBikesComponent {
   private filterBrands(index: number, q: string, hideWhenShort = true): void {
     const s = this.state(index);
     if (q.length >= 3) {
-      s.filtered = this.store.brands.filter(b => b.toLowerCase().includes(q.toLowerCase()));
+      s.filtered = this.store.brands.filter((b) =>
+        b.toLowerCase().includes(q.toLowerCase()),
+      );
       s.showDropdown = s.filtered.length > 0;
     } else if (hideWhenShort) {
       s.showDropdown = false;

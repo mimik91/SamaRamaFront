@@ -1,8 +1,20 @@
 // src/app/pages/service-admin-panel/service-admin-images/service-admin-images.component.ts
 // REFACTORED VERSION with ImageUtilsService + Per-Image State + Memory Leak Fixes
 
-import { Component, Input, OnInit, OnDestroy, ViewChildren, QueryList, ElementRef, inject, DestroyRef, HostListener } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import {
+  Component,
+  Input,
+  OnInit,
+  OnDestroy,
+  ViewChildren,
+  QueryList,
+  ElementRef,
+  inject,
+  DestroyRef,
+  HostListener,
+  ChangeDetectionStrategy,
+} from '@angular/core';
+
 import { HttpClient } from '@angular/common/http';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { catchError, EMPTY, timeout, firstValueFrom } from 'rxjs';
@@ -39,15 +51,18 @@ interface ImageState {
 @Component({
   selector: 'app-service-admin-images',
   standalone: true,
-  imports: [CommonModule],
+  imports: [],
   templateUrl: './service-admin-images.component.html',
-  styleUrls: ['./service-admin-images.component.css']
+  changeDetection: ChangeDetectionStrategy.Eager,
+  styleUrls: ['./service-admin-images.component.css'],
 })
 export class ServiceAdminImagesComponent implements OnInit, OnDestroy {
   @Input() serviceId!: number;
 
   // ViewChildren reference for all file inputs
-  @ViewChildren('fileInputRef') fileInputs!: QueryList<ElementRef<HTMLInputElement>>;
+  @ViewChildren('fileInputRef') fileInputs!: QueryList<
+    ElementRef<HTMLInputElement>
+  >;
 
   // Injected services
   private http = inject(HttpClient);
@@ -69,22 +84,21 @@ export class ServiceAdminImagesComponent implements OnInit, OnDestroy {
     'serwis-rowerowy-krakow.webp',
     'serwis-rowerowy-warszawa.webp',
     'serwis-rowerowy-wroclaw.webp',
-    'transport-roweru-krakow.webp'
-
+    'transport-roweru-krakow.webp',
   ];
 
   // Default images for each type
   readonly defaultImages: Record<ImageType, string> = {
     LOGO: '',
     ABOUT_US: 'przerzutka-rowerowa.webp',
-    OPENING_HOURS: 'rower.webp'
+    OPENING_HOURS: 'rower.webp',
   };
 
   // Image states (all state is now per-image, not global)
   images: Record<ImageType, ImageState> = {
     LOGO: this.createInitialState(),
     ABOUT_US: this.createInitialState(),
-    OPENING_HOURS: this.createInitialState()
+    OPENING_HOURS: this.createInitialState(),
   };
 
   ngOnInit(): void {
@@ -93,7 +107,7 @@ export class ServiceAdminImagesComponent implements OnInit, OnDestroy {
 
   ngOnDestroy(): void {
     // Fix #2: Cleanup all preview URLs to prevent memory leaks
-    this.imageTypes.forEach(type => {
+    this.imageTypes.forEach((type) => {
       if (this.images[type].previewUrl) {
         URL.revokeObjectURL(this.images[type].previewUrl!);
       }
@@ -103,10 +117,13 @@ export class ServiceAdminImagesComponent implements OnInit, OnDestroy {
   // Warn user if they try to leave while uploading (check ANY image uploading)
   @HostListener('window:beforeunload', ['$event'])
   unloadNotification($event: BeforeUnloadEvent): void {
-    const anyUploading = this.imageTypes.some(type => this.images[type].isUploading);
+    const anyUploading = this.imageTypes.some(
+      (type) => this.images[type].isUploading,
+    );
     if (anyUploading) {
       $event.preventDefault();
-      $event.returnValue = 'Upload w trakcie - czy na pewno chcesz opuścić stronę?';
+      $event.returnValue =
+        'Upload w trakcie - czy na pewno chcesz opuścić stronę?';
     }
   }
 
@@ -122,14 +139,14 @@ export class ServiceAdminImagesComponent implements OnInit, OnDestroy {
       uploadProgress: 0,
       errorMessage: '',
       successMessage: '',
-      isCompressing: false
+      isCompressing: false,
     };
   }
 
   // ============ IMAGE LOADING ============
 
   loadAllImages(): void {
-    this.imageTypes.forEach(type => {
+    this.imageTypes.forEach((type) => {
       this.loadImage(type);
     });
   }
@@ -142,26 +159,31 @@ export class ServiceAdminImagesComponent implements OnInit, OnDestroy {
       .replace(':id', this.serviceId.toString())
       .replace(':type', type)}`;
 
-    this.http.get<ImageUrlResponse>(url)
+    this.http
+      .get<ImageUrlResponse>(url)
       .pipe(
         timeout(this.HTTP_TIMEOUT),
         takeUntilDestroyed(this.destroyRef),
-        catchError(err => {
+        catchError((err) => {
           if (err.status === 404) {
             this.images[type].url = null;
             this.images[type].customImageUrl = null;
             // Set default image for ABOUT_US and OPENING_HOURS
             if (type !== 'LOGO' && this.defaultImages[type]) {
-              const defaultIndex = this.availableAssets.indexOf(this.defaultImages[type]);
-              this.images[type].currentIndex = defaultIndex !== -1 ? defaultIndex : 0;
+              const defaultIndex = this.availableAssets.indexOf(
+                this.defaultImages[type],
+              );
+              this.images[type].currentIndex =
+                defaultIndex !== -1 ? defaultIndex : 0;
             }
           } else {
-            this.images[type].errorMessage = `Nie udało się załadować obrazu ${type}`;
+            this.images[type].errorMessage =
+              `Nie udało się załadować obrazu ${type}`;
             console.error(`[ImageComponent] Error loading ${type}:`, err);
           }
           this.images[type].isLoading = false;
           return EMPTY;
-        })
+        }),
       )
       .subscribe({
         next: (response) => {
@@ -171,19 +193,20 @@ export class ServiceAdminImagesComponent implements OnInit, OnDestroy {
           // Set currentIndex based on loaded image
           if (type !== 'LOGO') {
             const fileName = this.getFileNameFromUrl(response.url);
-            const index = this.getAvailableImages(type).findIndex(img =>
-              img.includes(fileName) || fileName.includes(img)
+            const index = this.getAvailableImages(type).findIndex(
+              (img) => img.includes(fileName) || fileName.includes(img),
             );
             if (index !== -1) {
               this.images[type].currentIndex = index;
             } else {
               // If custom image, set to last index
-              this.images[type].currentIndex = this.getAvailableImages(type).length - 1;
+              this.images[type].currentIndex =
+                this.getAvailableImages(type).length - 1;
             }
           }
 
           this.images[type].isLoading = false;
-        }
+        },
       });
   }
 
@@ -216,12 +239,14 @@ export class ServiceAdminImagesComponent implements OnInit, OnDestroy {
     console.log(`[ImageComponent] Selected file for ${type}:`, {
       name: file.name,
       type: file.type,
-      size: this.imageUtils.formatFileSize(file.size)
+      size: this.imageUtils.formatFileSize(file.size),
     });
 
     // Check if compression needed
     if (this.imageUtils.needsCompression(file, this.MAX_FILE_SIZE)) {
-      console.log(`[ImageComponent] File needs compression (${this.imageUtils.formatFileSize(file.size)})`);
+      console.log(
+        `[ImageComponent] File needs compression (${this.imageUtils.formatFileSize(file.size)})`,
+      );
     }
 
     // Fix #2: Revoke old preview URL before creating new one
@@ -269,31 +294,33 @@ export class ServiceAdminImagesComponent implements OnInit, OnDestroy {
           outputFormat: type === 'LOGO' ? 'png' : 'webp', // PNG for logos (transparency), WebP for photos
           onProgress: (progress) => {
             // Map 0-100 from compression to 5-25 in overall progress
-            state.uploadProgress = 5 + (progress * 0.2);
-          }
-        }
+            state.uploadProgress = 5 + progress * 0.2;
+          },
+        },
       );
       state.uploadProgress = 25;
       state.isCompressing = false;
 
       // Step 2: Get dimensions
-      const dimensions = await this.imageUtils.getImageDimensions(compressedFile);
+      const dimensions =
+        await this.imageUtils.getImageDimensions(compressedFile);
       state.uploadProgress = 30;
 
       console.log(`[ImageComponent] Uploading ${type}:`, {
         originalSize: this.imageUtils.formatFileSize(state.selectedFile.size),
         compressedSize: this.imageUtils.formatFileSize(compressedFile.size),
-        dimensions: `${dimensions.width}x${dimensions.height}`
+        dimensions: `${dimensions.width}x${dimensions.height}`,
       });
 
       // Step 3: Generate presigned URL
-      const url = `${environment.apiUrl}${environment.endpoints.services.imagesBase
-        .replace(':id', this.serviceId.toString())}`;
+      const url = `${environment.apiUrl}${environment.endpoints.services.imagesBase.replace(
+        ':id',
+        this.serviceId.toString(),
+      )}`;
 
       const uploadResponse = await firstValueFrom(
-        this.http.post<UploadUrlResponse>(
-          url,
-          {
+        this.http
+          .post<UploadUrlResponse>(url, {
             type: type,
             fileName: `${this.serviceId}_${type}`,
             mimeType: compressedFile.type,
@@ -301,15 +328,18 @@ export class ServiceAdminImagesComponent implements OnInit, OnDestroy {
             height: dimensions.height,
             weight: Math.round(compressedFile.size / 1024),
             sizeBytes: compressedFile.size,
-            provider: 'R2'
-          }
-        ).pipe(
-          timeout(this.HTTP_TIMEOUT),
-          catchError(err => {
-            console.error('[ImageComponent] Failed to generate upload URL:', err);
-            throw new Error('Nie udało się wygenerować URL do uploadu');
+            provider: 'R2',
           })
-        )
+          .pipe(
+            timeout(this.HTTP_TIMEOUT),
+            catchError((err) => {
+              console.error(
+                '[ImageComponent] Failed to generate upload URL:',
+                err,
+              );
+              throw new Error('Nie udało się wygenerować URL do uploadu');
+            }),
+          ),
       );
 
       if (!uploadResponse || !uploadResponse.uploadUrl) {
@@ -319,7 +349,11 @@ export class ServiceAdminImagesComponent implements OnInit, OnDestroy {
       state.uploadProgress = 50;
 
       // Step 4: Upload to R2 with retry logic
-      await this.uploadToR2WithRetry(uploadResponse.uploadUrl, compressedFile, type);
+      await this.uploadToR2WithRetry(
+        uploadResponse.uploadUrl,
+        compressedFile,
+        type,
+      );
 
       state.uploadProgress = 100;
       state.successMessage = `Obraz ${type} został przesłany pomyślnie!`;
@@ -328,18 +362,19 @@ export class ServiceAdminImagesComponent implements OnInit, OnDestroy {
         this.loadImage(type);
         this.clearSelection(type);
       }, 1500);
-
     } catch (error) {
       console.error('[ImageComponent] Upload error:', error);
 
       // User-friendly error messages
       if (error instanceof Error) {
         if (error.name === 'TimeoutError') {
-          state.errorMessage = 'Przekroczono czas oczekiwania. Sprawdź połączenie internetowe i spróbuj ponownie.';
+          state.errorMessage =
+            'Przekroczono czas oczekiwania. Sprawdź połączenie internetowe i spróbuj ponownie.';
         } else if (error.message.includes('CORS')) {
           state.errorMessage = 'Błąd CORS. Skontaktuj się z administratorem.';
         } else if (error.message.includes('Failed to fetch')) {
-          state.errorMessage = 'Brak połączenia z serwerem. Sprawdź swoje połączenie internetowe.';
+          state.errorMessage =
+            'Brak połączenia z serwerem. Sprawdź swoje połączenie internetowe.';
         } else {
           state.errorMessage = error.message;
         }
@@ -352,12 +387,20 @@ export class ServiceAdminImagesComponent implements OnInit, OnDestroy {
     }
   }
 
-  private async uploadToR2WithRetry(uploadUrl: string, file: File, type: ImageType, retryCount = 0): Promise<void> {
+  private async uploadToR2WithRetry(
+    uploadUrl: string,
+    file: File,
+    type: ImageType,
+    retryCount = 0,
+  ): Promise<void> {
     const state = this.images[type];
 
     try {
       const controller = new AbortController();
-      const timeoutId = setTimeout(() => controller.abort(), this.UPLOAD_TIMEOUT);
+      const timeoutId = setTimeout(
+        () => controller.abort(),
+        this.UPLOAD_TIMEOUT,
+      );
 
       console.log(`[ImageComponent] Upload attempt ${retryCount + 1} to R2...`);
 
@@ -365,10 +408,10 @@ export class ServiceAdminImagesComponent implements OnInit, OnDestroy {
         method: 'PUT',
         headers: {
           'Content-Type': file.type,
-          'Cache-Control': 'public, max-age=31536000, immutable'
+          'Cache-Control': 'public, max-age=31536000, immutable',
         },
         body: file,
-        signal: controller.signal
+        signal: controller.signal,
       });
 
       clearTimeout(timeoutId);
@@ -386,27 +429,35 @@ export class ServiceAdminImagesComponent implements OnInit, OnDestroy {
       }
 
       if (!uploadResult.ok) {
-        const errorText = await uploadResult.text().catch(() => 'Unknown error');
-        throw new Error(`Upload failed with status ${uploadResult.status}: ${errorText}`);
+        const errorText = await uploadResult
+          .text()
+          .catch(() => 'Unknown error');
+        throw new Error(
+          `Upload failed with status ${uploadResult.status}: ${errorText}`,
+        );
       }
 
-      state.uploadProgress = 75 + (retryCount * 5); // Progress feedback
+      state.uploadProgress = 75 + retryCount * 5; // Progress feedback
       console.log('[ImageComponent] Upload successful!');
-
     } catch (error) {
-      console.error(`[ImageComponent] Upload attempt ${retryCount + 1} failed:`, error);
+      console.error(
+        `[ImageComponent] Upload attempt ${retryCount + 1} failed:`,
+        error,
+      );
 
       // Retry logic with exponential backoff
       if (retryCount < this.MAX_RETRIES) {
         const delay = Math.pow(2, retryCount) * 1000; // 1s, 2s, 4s
         console.log(`[ImageComponent] Retrying in ${delay}ms...`);
-        await new Promise(resolve => setTimeout(resolve, delay));
+        await new Promise((resolve) => setTimeout(resolve, delay));
         return this.uploadToR2WithRetry(uploadUrl, file, type, retryCount + 1);
       }
 
       // Max retries exceeded
       if (error instanceof Error && error.name === 'AbortError') {
-        throw new Error('Upload przekroczył limit czasu (60s). Plik może być za duży.');
+        throw new Error(
+          'Upload przekroczył limit czasu (60s). Plik może być za duży.',
+        );
       }
       throw error;
     }
@@ -423,25 +474,26 @@ export class ServiceAdminImagesComponent implements OnInit, OnDestroy {
     try {
       state.uploadProgress = 30;
 
-      const url = `${environment.apiUrl}${environment.endpoints.services.imagesBase
-        .replace(':id', this.serviceId.toString())}`;
+      const url = `${environment.apiUrl}${environment.endpoints.services.imagesBase.replace(
+        ':id',
+        this.serviceId.toString(),
+      )}`;
 
       const uploadResponse = await firstValueFrom(
-        this.http.post<UploadUrlResponse>(
-          url,
-          {
+        this.http
+          .post<UploadUrlResponse>(url, {
             type: type,
             fileName: assetName,
             mimeType: 'image/jpeg',
-            provider: 'LOCAL_ASSET'
-          }
-        ).pipe(
-          timeout(this.HTTP_TIMEOUT),
-          catchError(err => {
-            console.error('[ImageComponent] Failed to save asset:', err);
-            throw new Error('Nie udało się zapisać informacji o zasobie');
+            provider: 'LOCAL_ASSET',
           })
-        )
+          .pipe(
+            timeout(this.HTTP_TIMEOUT),
+            catchError((err) => {
+              console.error('[ImageComponent] Failed to save asset:', err);
+              throw new Error('Nie udało się zapisać informacji o zasobie');
+            }),
+          ),
       );
 
       if (!uploadResponse) {
@@ -454,13 +506,13 @@ export class ServiceAdminImagesComponent implements OnInit, OnDestroy {
       setTimeout(() => {
         this.loadImage(type);
       }, 1500);
-
     } catch (error) {
       console.error('[ImageComponent] Upload error:', error);
 
       if (error instanceof Error) {
         if (error.name === 'TimeoutError') {
-          state.errorMessage = 'Przekroczono czas oczekiwania. Spróbuj ponownie.';
+          state.errorMessage =
+            'Przekroczono czas oczekiwania. Spróbuj ponownie.';
         } else {
           state.errorMessage = error.message;
         }
@@ -488,16 +540,17 @@ export class ServiceAdminImagesComponent implements OnInit, OnDestroy {
       .replace(':id', this.serviceId.toString())
       .replace(':type', type)}`;
 
-    this.http.delete(url)
+    this.http
+      .delete(url)
       .pipe(
         timeout(this.HTTP_TIMEOUT),
         takeUntilDestroyed(this.destroyRef),
-        catchError(err => {
+        catchError((err) => {
           state.errorMessage = `Nie udało się usunąć obrazu ${type}`;
           console.error(`[ImageComponent] Error deleting ${type}:`, err);
           state.isUploading = false;
           return EMPTY;
-        })
+        }),
       )
       .subscribe({
         next: () => {
@@ -507,12 +560,14 @@ export class ServiceAdminImagesComponent implements OnInit, OnDestroy {
 
           // Restore default index
           if (type !== 'LOGO' && this.defaultImages[type]) {
-            const defaultIndex = this.availableAssets.indexOf(this.defaultImages[type]);
+            const defaultIndex = this.availableAssets.indexOf(
+              this.defaultImages[type],
+            );
             state.currentIndex = defaultIndex !== -1 ? defaultIndex : 0;
           }
 
           state.isUploading = false;
-        }
+        },
       });
   }
 
@@ -526,7 +581,10 @@ export class ServiceAdminImagesComponent implements OnInit, OnDestroy {
     const images = [...this.availableAssets];
 
     // Add custom image at the end if exists
-    if (this.images[type].customImageUrl && !this.isAssetImage(this.images[type].customImageUrl!)) {
+    if (
+      this.images[type].customImageUrl &&
+      !this.isAssetImage(this.images[type].customImageUrl!)
+    ) {
       images.push('custom');
     }
 
@@ -534,7 +592,7 @@ export class ServiceAdminImagesComponent implements OnInit, OnDestroy {
   }
 
   private isAssetImage(url: string): boolean {
-    return this.availableAssets.some(asset => url.includes(asset));
+    return this.availableAssets.some((asset) => url.includes(asset));
   }
 
   getImageUrl(type: ImageType, index: number): string {
@@ -554,7 +612,8 @@ export class ServiceAdminImagesComponent implements OnInit, OnDestroy {
 
   getPrevImageUrl(type: ImageType): string {
     const images = this.getAvailableImages(type);
-    const prevIndex = (this.images[type].currentIndex - 1 + images.length) % images.length;
+    const prevIndex =
+      (this.images[type].currentIndex - 1 + images.length) % images.length;
     return this.getImageUrl(type, prevIndex);
   }
 
@@ -568,9 +627,11 @@ export class ServiceAdminImagesComponent implements OnInit, OnDestroy {
     const images = this.getAvailableImages(type);
 
     if (direction === 'prev') {
-      this.images[type].currentIndex = (this.images[type].currentIndex - 1 + images.length) % images.length;
+      this.images[type].currentIndex =
+        (this.images[type].currentIndex - 1 + images.length) % images.length;
     } else {
-      this.images[type].currentIndex = (this.images[type].currentIndex + 1) % images.length;
+      this.images[type].currentIndex =
+        (this.images[type].currentIndex + 1) % images.length;
     }
   }
 
@@ -582,7 +643,7 @@ export class ServiceAdminImagesComponent implements OnInit, OnDestroy {
     if (currentImage === 'custom') {
       // Already selected custom image
       state.successMessage = 'To zdjęcie jest już wybrane';
-      setTimeout(() => state.successMessage = '', 2000);
+      setTimeout(() => (state.successMessage = ''), 2000);
       return;
     }
 
@@ -609,7 +670,7 @@ export class ServiceAdminImagesComponent implements OnInit, OnDestroy {
     // Find the input element for this specific image type
     if (this.fileInputs) {
       const input = this.fileInputs.find(
-        (el) => el.nativeElement.getAttribute('data-image-type') === type
+        (el) => el.nativeElement.getAttribute('data-image-type') === type,
       );
 
       if (input?.nativeElement) {
@@ -622,7 +683,7 @@ export class ServiceAdminImagesComponent implements OnInit, OnDestroy {
     const titles: Record<ImageType, string> = {
       LOGO: 'Logo serwisu',
       ABOUT_US: 'Obraz "O nas"',
-      OPENING_HOURS: 'Obraz "Godziny otwarcia"'
+      OPENING_HOURS: 'Obraz "Godziny otwarcia"',
     };
     return titles[type];
   }
@@ -631,7 +692,7 @@ export class ServiceAdminImagesComponent implements OnInit, OnDestroy {
     const descriptions: Record<ImageType, string> = {
       LOGO: 'Logo widoczne w wynikach wyszukiwania i na stronie profilu',
       ABOUT_US: 'Obraz wyświetlany w sekcji "O nas"',
-      OPENING_HOURS: 'Obraz wyświetlany w sekcji "Godziny otwarcia"'
+      OPENING_HOURS: 'Obraz wyświetlany w sekcji "Godziny otwarcia"',
     };
     return descriptions[type];
   }

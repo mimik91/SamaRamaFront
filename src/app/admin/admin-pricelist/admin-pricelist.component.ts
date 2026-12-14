@@ -1,10 +1,18 @@
-import { Component, OnInit, inject } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import {
+  Component,
+  OnInit,
+  inject,
+  ChangeDetectionStrategy,
+} from '@angular/core';
+
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { NotificationService } from '../../core/notification.service';
 import { PricelistService } from '../../pages/service-admin-panel/service-admin-pricelist/pricelist.service';
-import { PricelistCategoryDto, PricelistItemDto } from '../../shared/models/service-pricelist.models';
+import {
+  PricelistCategoryDto,
+  PricelistItemDto,
+} from '../../shared/models/service-pricelist.models';
 
 /**
  * Admin zarządza cennikiem usług (kategorie + pozycje) — 1:1 wzorzec ekranu katalogu części,
@@ -13,9 +21,10 @@ import { PricelistCategoryDto, PricelistItemDto } from '../../shared/models/serv
 @Component({
   selector: 'app-admin-pricelist',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [FormsModule],
   templateUrl: './admin-pricelist.component.html',
-  styleUrls: ['./admin-pricelist.component.css']
+  changeDetection: ChangeDetectionStrategy.Eager,
+  styleUrls: ['./admin-pricelist.component.css'],
 })
 export class AdminPricelistComponent implements OnInit {
   private pricelistService = inject(PricelistService);
@@ -50,8 +59,8 @@ export class AdminPricelistComponent implements OnInit {
   itemsForCategory(categoryId: number): PricelistItemDto[] {
     const q = this.searchQuery.trim().toLowerCase();
     return this.items
-      .filter(item => item.categoryId === categoryId)
-      .filter(item => !q || item.name.toLowerCase().includes(q))
+      .filter((item) => item.categoryId === categoryId)
+      .filter((item) => !q || item.name.toLowerCase().includes(q))
       .sort((a, b) => a.name.localeCompare(b.name));
   }
 
@@ -63,22 +72,28 @@ export class AdminPricelistComponent implements OnInit {
     this.loading = true;
     this.pricelistService.adminListCategories().subscribe({
       next: (categories) => {
-        this.categories = categories.sort((a, b) => a.displayOrder - b.displayOrder);
+        this.categories = categories.sort(
+          (a, b) => a.displayOrder - b.displayOrder,
+        );
         this.pricelistService.adminListItems().subscribe({
           next: (items) => {
             this.items = items;
             this.loading = false;
           },
           error: () => {
-            this.notificationService.error('Nie udało się załadować pozycji cennika.');
+            this.notificationService.error(
+              'Nie udało się załadować pozycji cennika.',
+            );
             this.loading = false;
-          }
+          },
         });
       },
       error: () => {
-        this.notificationService.error('Nie udało się załadować kategorii cennika.');
+        this.notificationService.error(
+          'Nie udało się załadować kategorii cennika.',
+        );
         this.loading = false;
-      }
+      },
     });
   }
 
@@ -97,8 +112,10 @@ export class AdminPricelistComponent implements OnInit {
       },
       error: (err) => {
         this.isCreatingCategory = false;
-        this.notificationService.error(err?.error?.message ?? 'Nie udało się dodać kategorii.');
-      }
+        this.notificationService.error(
+          err?.error?.message ?? 'Nie udało się dodać kategorii.',
+        );
+      },
     });
   }
 
@@ -128,34 +145,43 @@ export class AdminPricelistComponent implements OnInit {
       },
       error: (err) => {
         this.isSavingCategory = false;
-        this.notificationService.error(err?.error?.message ?? 'Nie udało się zapisać nazwy kategorii.');
-      }
+        this.notificationService.error(
+          err?.error?.message ?? 'Nie udało się zapisać nazwy kategorii.',
+        );
+      },
     });
   }
 
   deleteCategory(category: PricelistCategoryDto): void {
     const itemCount = this.itemsForCategoryUnfiltered(category.id).length;
-    const question = itemCount > 0
-      ? `Kategoria "${category.name}" zawiera ${itemCount} pozycji cennika. Usunąć kategorię wraz ze wszystkimi pozycjami?`
-      : `Usunąć kategorię "${category.name}"?`;
+    const question =
+      itemCount > 0
+        ? `Kategoria "${category.name}" zawiera ${itemCount} pozycji cennika. Usunąć kategorię wraz ze wszystkimi pozycjami?`
+        : `Usunąć kategorię "${category.name}"?`;
     if (!confirm(question)) return;
 
     this.deletingCategoryId = category.id;
-    this.pricelistService.adminDeleteCategory(category.id, itemCount > 0).subscribe({
-      next: () => {
-        this.deletingCategoryId = null;
-        this.notificationService.success(`Usunięto kategorię "${category.name}".`);
-        this.loadData();
-      },
-      error: (err) => {
-        this.deletingCategoryId = null;
-        this.notificationService.error(err?.error?.message ?? 'Nie udało się usunąć kategorii.');
-      }
-    });
+    this.pricelistService
+      .adminDeleteCategory(category.id, itemCount > 0)
+      .subscribe({
+        next: () => {
+          this.deletingCategoryId = null;
+          this.notificationService.success(
+            `Usunięto kategorię "${category.name}".`,
+          );
+          this.loadData();
+        },
+        error: (err) => {
+          this.deletingCategoryId = null;
+          this.notificationService.error(
+            err?.error?.message ?? 'Nie udało się usunąć kategorii.',
+          );
+        },
+      });
   }
 
   private itemsForCategoryUnfiltered(categoryId: number): PricelistItemDto[] {
-    return this.items.filter(item => item.categoryId === categoryId);
+    return this.items.filter((item) => item.categoryId === categoryId);
   }
 
   // ===== Pozycje =====
@@ -164,18 +190,22 @@ export class AdminPricelistComponent implements OnInit {
     const name = this.newItemName.trim();
     if (!name || !this.newItemCategoryId) return;
     this.isCreatingItem = true;
-    this.pricelistService.adminCreateItem(name, this.newItemCategoryId).subscribe({
-      next: () => {
-        this.isCreatingItem = false;
-        this.newItemName = '';
-        this.notificationService.success('Dodano pozycję cennika.');
-        this.loadData();
-      },
-      error: (err) => {
-        this.isCreatingItem = false;
-        this.notificationService.error(err?.error?.message ?? 'Nie udało się dodać pozycji.');
-      }
-    });
+    this.pricelistService
+      .adminCreateItem(name, this.newItemCategoryId)
+      .subscribe({
+        next: () => {
+          this.isCreatingItem = false;
+          this.newItemName = '';
+          this.notificationService.success('Dodano pozycję cennika.');
+          this.loadData();
+        },
+        error: (err) => {
+          this.isCreatingItem = false;
+          this.notificationService.error(
+            err?.error?.message ?? 'Nie udało się dodać pozycji.',
+          );
+        },
+      });
   }
 
   startEditItem(item: PricelistItemDto): void {
@@ -208,8 +238,10 @@ export class AdminPricelistComponent implements OnInit {
       },
       error: (err) => {
         this.isSavingItem = false;
-        this.notificationService.error(err?.error?.message ?? 'Nie udało się zapisać pozycji.');
-      }
+        this.notificationService.error(
+          err?.error?.message ?? 'Nie udało się zapisać pozycji.',
+        );
+      },
     });
   }
 
@@ -221,13 +253,17 @@ export class AdminPricelistComponent implements OnInit {
       error: (err) => {
         if (err?.error?.requiresForce) {
           const count = err.error.serviceCount ?? 0;
-          if (confirm(`Ta pozycja ma ustawioną cenę w ${count} serwisach. Usunąć mimo to razem z tymi cenami?`)) {
+          if (
+            confirm(
+              `Ta pozycja ma ustawioną cenę w ${count} serwisach. Usunąć mimo to razem z tymi cenami?`,
+            )
+          ) {
             this.pricelistService.adminDeleteItem(item.id, true).subscribe({
               next: () => this.afterDeleteItem(item),
               error: () => {
                 this.deletingItemId = null;
                 this.notificationService.error('Nie udało się usunąć pozycji.');
-              }
+              },
             });
             return;
           }
@@ -236,7 +272,7 @@ export class AdminPricelistComponent implements OnInit {
         if (!err?.error?.requiresForce) {
           this.notificationService.error('Nie udało się usunąć pozycji.');
         }
-      }
+      },
     });
   }
 

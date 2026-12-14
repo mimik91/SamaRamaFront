@@ -1,165 +1,201 @@
 <div class="rs-page">
   <div class="rs-card">
-    <ng-container *ngIf="data">
-      <a *ngIf="data.suffix; else heroStatic" class="rs-hero-logo" [routerLink]="['/', data.suffix]" [attr.aria-label]="data.serviceName">
-        <ng-container *ngTemplateOutlet="heroBody"></ng-container>
-      </a>
-      <ng-template #heroStatic>
+    @if (data) {
+      @if (data.suffix) {
+        <a class="rs-hero-logo" [routerLink]="['/', data.suffix]" [attr.aria-label]="data.serviceName">
+          <ng-container *ngTemplateOutlet="heroBody"></ng-container>
+        </a>
+      } @else {
         <span class="rs-hero-logo">
           <ng-container *ngTemplateOutlet="heroBody"></ng-container>
         </span>
-      </ng-template>
+      }
       <ng-template #heroBody>
-        <img *ngIf="data.logoUrl; else heroDefault" [src]="data.logoUrl" [alt]="data.serviceName">
-        <ng-template #heroDefault><app-cyclopick-logo height="48px"></app-cyclopick-logo></ng-template>
+        @if (data.logoUrl) {
+          <img [src]="data.logoUrl" [alt]="data.serviceName">
+        } @else {
+          <app-cyclopick-logo height="48px"></app-cyclopick-logo>
+        }
       </ng-template>
-    </ng-container>
+    }
 
     <div class="rs-icon" [class.rs-icon--success]="isPaidExpress" aria-hidden="true">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-           stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <ng-container *ngIf="!isPaidExpress; else paidIcon">
-          <circle cx="12" cy="12" r="9"/>
-          <polyline points="12 7 12 12 15.5 14"/>
-        </ng-container>
+        stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        @if (!isPaidExpress) {
+          <ng-container>
+            <circle cx="12" cy="12" r="9"/>
+            <polyline points="12 7 12 12 15.5 14"/>
+          </ng-container>
+        } @else {
+          <ng-template [ngTemplateOutlet]="paidIcon"></ng-template>
+        }
         <ng-template #paidIcon><polyline points="20 6 9 17 4 12"/></ng-template>
       </svg>
     </div>
 
-    <ng-container *ngIf="!isPaidExpress; else paidHeader">
+    @if (!isPaidExpress) {
       <span class="rs-badge"><span class="rs-badge-dot"></span>Czeka na potwierdzenie serwisu</span>
       <h1 class="rs-title">Prośba o rezerwację wysłana</h1>
       <p class="rs-lead rs-hide-mobile">
         To jeszcze <strong>nie jest potwierdzona wizyta</strong>. Serwis sprawdzi, czy termin jest wolny, i odpowie
-        <ng-container *ngIf="data?.email; else byEmail">na <strong class="rs-email">{{ data?.email }}</strong></ng-container>
-        <ng-template #byEmail>e-mailem</ng-template>.
+        @if (data?.email) {
+          na <strong class="rs-email">{{ data?.email }}</strong>
+        } @else {
+          e-mailem
+        }
+        .
       </p>
-    </ng-container>
-    <ng-template #paidHeader>
+    } @else {
       <span class="rs-badge rs-badge--success"><span class="rs-badge-dot"></span>Płatność potwierdzona</span>
       <h1 class="rs-title">Rezerwacja przyjęta!</h1>
       <p class="rs-lead rs-hide-mobile">
         Twoja płatność została zaksięgowana, a rezerwacja serwisu ekspresowego jest zarejestrowana. Potwierdzenie wysłaliśmy
-        <ng-container *ngIf="data?.email; else paidByEmail">na <strong class="rs-email">{{ data?.email }}</strong></ng-container>
-        <ng-template #paidByEmail>e-mailem</ng-template>.
+        @if (data?.email) {
+          na <strong class="rs-email">{{ data?.email }}</strong>
+        } @else {
+          e-mailem
+        }
+        .
       </p>
-    </ng-template>
+    }
 
-    <div class="rs-details" *ngIf="data">
-      <div class="rs-row" *ngIf="!isPaidExpress">
-        <span class="rs-label">Serwis</span>
-        <div class="rs-value">
-          <a *ngIf="data.suffix; else serviceStatic" class="rs-service-link" [routerLink]="['/', data.suffix]">
-            <ng-container *ngTemplateOutlet="serviceBody"></ng-container>
-          </a>
-          <ng-template #serviceStatic>
-            <div class="rs-service-link rs-service-link--static">
-              <ng-container *ngTemplateOutlet="serviceBody"></ng-container>
+    @if (data) {
+      <div class="rs-details">
+        @if (!isPaidExpress) {
+          <div class="rs-row">
+            <span class="rs-label">Serwis</span>
+            <div class="rs-value">
+              @if (data.suffix) {
+                <a class="rs-service-link" [routerLink]="['/', data.suffix]">
+                  <ng-container *ngTemplateOutlet="serviceBody"></ng-container>
+                </a>
+              } @else {
+                <div class="rs-service-link rs-service-link--static">
+                  <ng-container *ngTemplateOutlet="serviceBody"></ng-container>
+                </div>
+              }
+              <ng-template #serviceBody>
+                <span class="rs-logo">
+                  @if (data.logoUrl) {
+                    <img [src]="data.logoUrl" [alt]="data.serviceName" loading="lazy">
+                  } @else {
+                    <app-cyclopick-logo height="36px"></app-cyclopick-logo>
+                  }
+                </span>
+                <span class="rs-service-text">
+                  <strong>{{ data.serviceName }}</strong>
+                  @if (data.serviceAddress) {
+                    <small class="rs-hide-mobile">{{ data.serviceAddress }}</small>
+                  }
+                </span>
+              </ng-template>
             </div>
-          </ng-template>
-          <ng-template #serviceBody>
-            <span class="rs-logo">
-              <img *ngIf="data.logoUrl; else defaultLogo" [src]="data.logoUrl" [alt]="data.serviceName" loading="lazy">
-              <ng-template #defaultLogo><app-cyclopick-logo height="36px"></app-cyclopick-logo></ng-template>
-            </span>
-            <span class="rs-service-text">
-              <strong>{{ data.serviceName }}</strong>
-              <small class="rs-hide-mobile" *ngIf="data.serviceAddress">{{ data.serviceAddress }}</small>
-            </span>
-          </ng-template>
-        </div>
+          </div>
+        }
+        @if (isPaidExpress && data.packageName) {
+          <div class="rs-row">
+            <span class="rs-label">Pakiet</span>
+            <div class="rs-value"><strong>{{ data.packageName }}</strong></div>
+          </div>
+        }
+        @if (plannedDateLabel) {
+          <div class="rs-row">
+            <span class="rs-label">Termin</span>
+            <div class="rs-value">
+              <strong>{{ plannedDateLabel }}</strong>
+              @if (!isPaidExpress) {
+                <small class="rs-hide-mobile">wybrany przez Ciebie – serwis może zaproponować inny</small>
+              }
+            </div>
+          </div>
+        }
+        @if (isPaidExpress && pickupDateLabel) {
+          <div class="rs-row">
+            <span class="rs-label">Odbiór roweru</span>
+            <div class="rs-value">
+              <strong>{{ pickupDateLabel }}</strong>
+              @if (data.pickupPlace) {
+                <small class="rs-hide-mobile">{{ data.pickupPlace }}</small>
+              }
+            </div>
+          </div>
+        }
+        @if (data.bikes.length) {
+          <div class="rs-row">
+            <span class="rs-label">{{ data.bikes.length > 1 ? 'Rowery' : 'Rower' }}</span>
+            <div class="rs-value">
+              @for (bike of data.bikes; track bike) {
+                <strong>{{ bike.brand }} {{ bike.model }}</strong>
+              }
+            </div>
+          </div>
+        }
+        @if (data.workDescription) {
+          <div class="rs-row">
+            <span class="rs-label">Zakres prac</span>
+            <div class="rs-value"><span class="rs-work">{{ data.workDescription }}</span></div>
+          </div>
+        }
       </div>
-
-      <div class="rs-row" *ngIf="isPaidExpress && data.packageName">
-        <span class="rs-label">Pakiet</span>
-        <div class="rs-value"><strong>{{ data.packageName }}</strong></div>
-      </div>
-
-      <div class="rs-row" *ngIf="plannedDateLabel">
-        <span class="rs-label">Termin</span>
-        <div class="rs-value">
-          <strong>{{ plannedDateLabel }}</strong>
-          <small class="rs-hide-mobile" *ngIf="!isPaidExpress">wybrany przez Ciebie – serwis może zaproponować inny</small>
-        </div>
-      </div>
-
-      <div class="rs-row" *ngIf="isPaidExpress && pickupDateLabel">
-        <span class="rs-label">Odbiór roweru</span>
-        <div class="rs-value">
-          <strong>{{ pickupDateLabel }}</strong>
-          <small class="rs-hide-mobile" *ngIf="data.pickupPlace">{{ data.pickupPlace }}</small>
-        </div>
-      </div>
-
-      <div class="rs-row" *ngIf="data.bikes.length">
-        <span class="rs-label">{{ data.bikes.length > 1 ? 'Rowery' : 'Rower' }}</span>
-        <div class="rs-value">
-          <strong *ngFor="let bike of data.bikes">{{ bike.brand }} {{ bike.model }}</strong>
-        </div>
-      </div>
-
-      <div class="rs-row" *ngIf="data.workDescription">
-        <span class="rs-label">Zakres prac</span>
-        <div class="rs-value"><span class="rs-work">{{ data.workDescription }}</span></div>
-      </div>
-    </div>
+    }
 
     <div class="rs-next">
-    <h2 class="rs-subtitle">Co dalej?</h2>
-    <ol class="rs-steps" *ngIf="!isPaidExpress; else paidSteps">
-      <li class="rs-step rs-step--active">
-        <span class="rs-step-no">1</span>
-        <div>
-          <strong>Serwis sprawdza termin</strong>
-          <p>Możesz zamknąć tę stronę – nic więcej nie musisz robić.</p>
-        </div>
-      </li>
-      <li class="rs-step">
-        <span class="rs-step-no">2</span>
-        <div>
-          <strong>Dostajesz e-mail z odpowiedzią</strong>
-          <p>Potwierdzenie terminu albo propozycja innego.</p>
-        </div>
-      </li>
-      <li class="rs-step">
-        <span class="rs-step-no">3</span>
-        <div>
-          <ng-container *ngIf="data?.withTransport; else bringBike">
-            <strong>Kurier odbiera rower w potwierdzonym terminie</strong>
-            <p>Wcześniej otrzymasz przybliżone godziny odbioru roweru.</p>
-          </ng-container>
-          <ng-template #bringBike>
-            <strong>Przywozisz rower w potwierdzonym terminie</strong>
-            <p>Dopiero po potwierdzeniu wizyta jest umówiona.</p>
-          </ng-template>
-        </div>
-      </li>
-    </ol>
-    <ng-template #paidSteps>
-      <ol class="rs-steps">
-        <li class="rs-step rs-step--active">
-          <span class="rs-step-no">1</span>
-          <div>
-            <strong>Znajdziemy odpowiedni serwis dla Twojego roweru</strong>
-            <p>Przypiszemy do niego Twoje zlecenie — nic więcej nie musisz robić.</p>
-          </div>
-        </li>
-        <li class="rs-step">
-          <span class="rs-step-no">2</span>
-          <div>
-            <strong>W dniu odbioru informujemy o przybliżonym czasie odbioru</strong>
-            <p>Skontaktuje się z Tobą kierowca.</p>
-          </div>
-        </li>
-        <li class="rs-step">
-          <span class="rs-step-no">3</span>
-          <div>
-            <strong>Odbieramy rower</strong>
-            <p>Kierowca poda dokładną godzinę minimum 15 minut przed przyjazdem.</p>
-          </div>
-        </li>
-      </ol>
-    </ng-template>
+      <h2 class="rs-subtitle">Co dalej?</h2>
+      @if (!isPaidExpress) {
+        <ol class="rs-steps">
+          <li class="rs-step rs-step--active">
+            <span class="rs-step-no">1</span>
+            <div>
+              <strong>Serwis sprawdza termin</strong>
+              <p>Możesz zamknąć tę stronę – nic więcej nie musisz robić.</p>
+            </div>
+          </li>
+          <li class="rs-step">
+            <span class="rs-step-no">2</span>
+            <div>
+              <strong>Dostajesz e-mail z odpowiedzią</strong>
+              <p>Potwierdzenie terminu albo propozycja innego.</p>
+            </div>
+          </li>
+          <li class="rs-step">
+            <span class="rs-step-no">3</span>
+            <div>
+              @if (data?.withTransport) {
+                <strong>Kurier odbiera rower w potwierdzonym terminie</strong>
+                <p>Wcześniej otrzymasz przybliżone godziny odbioru roweru.</p>
+              } @else {
+                <strong>Przywozisz rower w potwierdzonym terminie</strong>
+                <p>Dopiero po potwierdzeniu wizyta jest umówiona.</p>
+              }
+            </div>
+          </li>
+        </ol>
+      } @else {
+        <ol class="rs-steps">
+          <li class="rs-step rs-step--active">
+            <span class="rs-step-no">1</span>
+            <div>
+              <strong>Znajdziemy odpowiedni serwis dla Twojego roweru</strong>
+              <p>Przypiszemy do niego Twoje zlecenie — nic więcej nie musisz robić.</p>
+            </div>
+          </li>
+          <li class="rs-step">
+            <span class="rs-step-no">2</span>
+            <div>
+              <strong>W dniu odbioru informujemy o przybliżonym czasie odbioru</strong>
+              <p>Skontaktuje się z Tobą kierowca.</p>
+            </div>
+          </li>
+          <li class="rs-step">
+            <span class="rs-step-no">3</span>
+            <div>
+              <strong>Odbieramy rower</strong>
+              <p>Kierowca poda dokładną godzinę minimum 15 minut przed przyjazdem.</p>
+            </div>
+          </li>
+        </ol>
+      }
     </div>
 
     <div class="rs-note">
@@ -168,16 +204,20 @@
     </div>
 
     <div class="rs-actions">
-      <a *ngIf="isClient" class="rs-btn rs-btn--primary" routerLink="/bicycles">Moje rowery</a>
+      @if (isClient) {
+        <a class="rs-btn rs-btn--primary" routerLink="/bicycles">Moje rowery</a>
+      }
       <button type="button" class="rs-btn rs-btn--primary" (click)="goHome()">Strona główna</button>
     </div>
 
-    <div class="rs-account" *ngIf="!isClient">
-      <h3>Śledź status bez szukania maila</h3>
-      <p>
-        W wiadomości, którą wysłaliśmy, znajdziesz przycisk <strong>„Ustaw hasło i aktywuj konto”</strong>.
-        Wystarczy podać hasło – rezerwacja i historia serwisowa roweru będą w jednym miejscu.
-      </p>
-    </div>
+    @if (!isClient) {
+      <div class="rs-account">
+        <h3>Śledź status bez szukania maila</h3>
+        <p>
+          W wiadomości, którą wysłaliśmy, znajdziesz przycisk <strong>„Ustaw hasło i aktywuj konto”</strong>.
+          Wystarczy podać hasło – rezerwacja i historia serwisowa roweru będą w jednym miejscu.
+        </p>
+      </div>
+    }
   </div>
 </div>

@@ -1,4 +1,11 @@
-import { Component, OnInit, OnDestroy, inject, PLATFORM_ID } from '@angular/core';
+import {
+  Component,
+  OnInit,
+  OnDestroy,
+  inject,
+  PLATFORM_ID,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -8,17 +15,21 @@ import { BikeServiceVerificationService } from '../../auth/bike-service-verifica
 import { AuthService } from '../../auth/auth.service';
 import { ServiceCalendarService } from './services/service-calendar.service';
 import { CalendarHeaderComponent } from './components/calendar-header/calendar-header.component';
-import { OrdersMobileToolbarComponent, OrdersView } from './components/orders-mobile-toolbar/orders-mobile-toolbar.component';
+import {
+  OrdersMobileToolbarComponent,
+  OrdersView,
+} from './components/orders-mobile-toolbar/orders-mobile-toolbar.component';
 import { CalendarMonthGridComponent } from './components/calendar-month-grid/calendar-month-grid.component';
-import { CalendarDayViewComponent, TechnicianChange } from './components/calendar-day-view/calendar-day-view.component';
+import {
+  CalendarDayViewComponent,
+  TechnicianChange,
+} from './components/calendar-day-view/calendar-day-view.component';
 import { CalendarWeekViewComponent } from './components/calendar-week-view/calendar-week-view.component';
 import { CreateOrderModalComponent } from './modals/create-order-modal/create-order-modal.component';
 import { OrderDetailsModalComponent } from './modals/order-details-modal/order-details-modal.component';
 import { AcceptBikeModalComponent } from './modals/accept-bike-modal/accept-bike-modal.component';
 import { MarkReadyModalComponent } from './modals/mark-ready-modal/mark-ready-modal.component';
-import {
-  BikeServiceNameIdDto,
-} from '../../shared/models/bike-service-common.models';
+import { BikeServiceNameIdDto } from '../../shared/models/bike-service-common.models';
 import {
   CalendarViewMode,
   CalendarMode,
@@ -40,7 +51,7 @@ import {
   matchesOrderFilter,
   matchesTechnicianFilter,
   OrderStage,
-  hasActiveFilter
+  hasActiveFilter,
 } from '../../shared/models/service-calendar.models';
 import { OrderSearchComponent } from '../../shared/components/order-search/order-search.component';
 
@@ -58,10 +69,11 @@ import { OrderSearchComponent } from '../../shared/components/order-search/order
     OrderDetailsModalComponent,
     AcceptBikeModalComponent,
     MarkReadyModalComponent,
-    OrderSearchComponent
+    OrderSearchComponent,
   ],
   templateUrl: './service-calendar.component.html',
-  styleUrls: ['./service-calendar.component.css']
+  changeDetection: ChangeDetectionStrategy.Eager,
+  styleUrls: ['./service-calendar.component.css'],
 })
 export class ServiceCalendarComponent implements OnInit, OnDestroy {
   private route = inject(ActivatedRoute);
@@ -86,7 +98,10 @@ export class ServiceCalendarComponent implements OnInit, OnDestroy {
   calendarConfig: CalendarConfig | null = null;
 
   // Aktualny widok
-  currentView: CalendarViewMode = isPlatformBrowser(this.platformId) && window.innerWidth < 768 ? 'day' : 'week';
+  currentView: CalendarViewMode =
+    isPlatformBrowser(this.platformId) && window.innerWidth < 768
+      ? 'day'
+      : 'week';
   calendarMode: CalendarMode = 'SIMPLE';
 
   // Wybrana data
@@ -103,7 +118,9 @@ export class ServiceCalendarComponent implements OnInit, OnDestroy {
   private mobileLatestWeekStart: Date | null = null;
   private loadingMobilePrev = false;
   private loadingMobileNext = false;
-  private readonly resizeHandler = (): void => { this.isMobile = window.innerWidth < 768; };
+  private readonly resizeHandler = (): void => {
+    this.isMobile = window.innerWidth < 768;
+  };
 
   // Serwisanci
   technicians: Technician[] = [];
@@ -144,7 +161,7 @@ export class ServiceCalendarComponent implements OnInit, OnDestroy {
    * Zlecenia w statusie WAITING_FOR_BIKE (dla modala "Przyjmij rower")
    */
   get waitingForBikeOrders(): CalendarOrder[] {
-    return this.getAllOrders().filter(o => o.status === 'WAITING_FOR_BIKE');
+    return this.getAllOrders().filter((o) => o.status === 'WAITING_FOR_BIKE');
   }
 
   selectedTechnicianId: number | null = null;
@@ -154,18 +171,25 @@ export class ServiceCalendarComponent implements OnInit, OnDestroy {
   }
 
   private matchesFilters(o: CalendarOrder): boolean {
-    return matchesOrderFilter(o, this.searchFilter)
-      && matchesTechnicianFilter(o, this.selectedTechnicianId);
+    return (
+      matchesOrderFilter(o, this.searchFilter) &&
+      matchesTechnicianFilter(o, this.selectedTechnicianId)
+    );
   }
 
   private get hasAnyFilter(): boolean {
-    return hasActiveFilter(this.searchFilter) || this.selectedTechnicianId !== null;
+    return (
+      hasActiveFilter(this.searchFilter) || this.selectedTechnicianId !== null
+    );
   }
 
   get filteredDayData(): CalendarDayData | null {
     if (!this.dayData) return null;
     if (!this.hasAnyFilter) return this.dayData;
-    return { ...this.dayData, orders: this.dayData.orders.filter(o => this.matchesFilters(o)) };
+    return {
+      ...this.dayData,
+      orders: this.dayData.orders.filter((o) => this.matchesFilters(o)),
+    };
   }
 
   get filteredWeekData(): CalendarWeekData | null {
@@ -176,9 +200,9 @@ export class ServiceCalendarComponent implements OnInit, OnDestroy {
       ordersByDay: Object.fromEntries(
         Object.entries(this.weekData.ordersByDay).map(([day, orders]) => [
           day,
-          orders.filter(o => this.matchesFilters(o))
-        ])
-      )
+          orders.filter((o) => this.matchesFilters(o)),
+        ]),
+      ),
     };
   }
 
@@ -198,8 +222,10 @@ export class ServiceCalendarComponent implements OnInit, OnDestroy {
     const viewParam = this.route.snapshot.queryParamMap.get('view');
     if (viewParam === 'list') this.currentView = 'day';
     if (viewParam === 'calendar') this.currentView = 'week';
-    this.reservationAvailable = this.authService.getActiveServiceReservationAvailable();
-    this.transportAvailable = this.authService.getActiveServiceTransportAvailable();
+    this.reservationAvailable =
+      this.authService.getActiveServiceReservationAvailable();
+    this.transportAvailable =
+      this.authService.getActiveServiceTransportAvailable();
     if (isPlatformBrowser(this.platformId)) {
       this.isMobile = window.innerWidth < 768;
       window.addEventListener('resize', this.resizeHandler);
@@ -235,10 +261,12 @@ export class ServiceCalendarComponent implements OnInit, OnDestroy {
         }
       },
       error: (err: any) => {
-        this.servicesError = this.t('service_calendar.errors.load_services_failed');
+        this.servicesError = this.t(
+          'service_calendar.errors.load_services_failed',
+        );
         this.loadingState.isLoadingConfig = false;
         console.error('[Calendar] Error loading services:', err);
-      }
+      },
     });
   }
 
@@ -257,10 +285,16 @@ export class ServiceCalendarComponent implements OnInit, OnDestroy {
       next: (status) => {
         this.reservationAvailable = status.reservationAvailable ?? false;
         this.transportAvailable = status.transportAvailable ?? false;
-        this.authService.setActiveServiceReservationAvailable(this.reservationAvailable);
-        this.authService.setActiveServiceTransportAvailable(this.transportAvailable);
+        this.authService.setActiveServiceReservationAvailable(
+          this.reservationAvailable,
+        );
+        this.authService.setActiveServiceTransportAvailable(
+          this.transportAvailable,
+        );
       },
-      error: () => { /* zostaw poprzednią wartość */ }
+      error: () => {
+        /* zostaw poprzednią wartość */
+      },
     });
   }
 
@@ -270,7 +304,10 @@ export class ServiceCalendarComponent implements OnInit, OnDestroy {
   loadCalendarConfig(): void {
     if (!this.selectedServiceId) return;
 
-    console.log('[Calendar] Loading config for service:', this.selectedServiceId);
+    console.log(
+      '[Calendar] Loading config for service:',
+      this.selectedServiceId,
+    );
     this.loadingState.isLoadingConfig = true;
 
     this.calendarService.getConfig(this.selectedServiceId).subscribe({
@@ -291,7 +328,7 @@ export class ServiceCalendarComponent implements OnInit, OnDestroy {
         this.resetMobileDays();
         this.loadTechnicians();
         this.loadCalendarData();
-      }
+      },
     });
   }
 
@@ -305,7 +342,7 @@ export class ServiceCalendarComponent implements OnInit, OnDestroy {
 
     this.calendarService.getTechnicians(this.selectedServiceId).subscribe({
       next: (technicians: Technician[]) => {
-        this.technicians = technicians.filter(t => t.isActive);
+        this.technicians = technicians.filter((t) => t.isActive);
         this.hasAnyTechnician = technicians.length > 0;
         this.loadingState.isLoadingTechnicians = false;
       },
@@ -314,7 +351,7 @@ export class ServiceCalendarComponent implements OnInit, OnDestroy {
         this.hasAnyTechnician = false;
         this.loadingState.isLoadingTechnicians = false;
         console.error('Error loading technicians:', err);
-      }
+      },
     });
   }
 
@@ -349,25 +386,29 @@ export class ServiceCalendarComponent implements OnInit, OnDestroy {
     const startDate = formatCalendarDate(getMonthGridStart(this.selectedDate));
     const selectedDateStr = formatCalendarDate(this.selectedDate);
 
-    this.calendarService.getWeekView(this.selectedServiceId!, startDate).subscribe({
-      next: (data: CalendarWeekData) => {
-        this.weekData = data;
+    this.calendarService
+      .getWeekView(this.selectedServiceId!, startDate)
+      .subscribe({
+        next: (data: CalendarWeekData) => {
+          this.weekData = data;
 
-        this.dayData = this.buildDayData(data);
-        this.refreshAllOrdersForSearch();
-        this.loadingState.isLoadingOrders = false;
-      },
-      error: (err: any) => {
-        this.loadingState.isLoadingOrders = false;
-        console.error('Error loading day view:', err);
-      }
-    });
+          this.dayData = this.buildDayData(data);
+          this.refreshAllOrdersForSearch();
+          this.loadingState.isLoadingOrders = false;
+        },
+        error: (err: any) => {
+          this.loadingState.isLoadingOrders = false;
+          console.error('Error loading day view:', err);
+        },
+      });
   }
 
   /** Dane wybranego dnia (mobile) lub całego miesiąca (desktop) z danych siatki miesiąca */
   private buildDayData(data: CalendarWeekData): CalendarDayData {
     const selectedDateStr = formatCalendarDate(this.selectedDate);
-    const dayOrders = sortOrdersByStatus(data.ordersByDay[selectedDateStr] || []);
+    const dayOrders = sortOrdersByStatus(
+      data.ordersByDay[selectedDateStr] || [],
+    );
     const monthPrefix = selectedDateStr.substring(0, 7);
     const orders = this.isMobile
       ? dayOrders
@@ -378,23 +419,26 @@ export class ServiceCalendarComponent implements OnInit, OnDestroy {
       date: selectedDateStr,
       orders,
       bikesCount: countBikesForLimit(dayOrders),
-      maxBikesPerDay: data.maxBikesPerDay || this.calendarConfig?.maxBikesPerDay || 10
+      maxBikesPerDay:
+        data.maxBikesPerDay || this.calendarConfig?.maxBikesPerDay || 10,
     };
   }
 
   private loadWeekView(): void {
     const startDate = formatCalendarDate(getMonthGridStart(this.selectedDate));
-    this.calendarService.getWeekView(this.selectedServiceId!, startDate).subscribe({
-      next: (data: CalendarWeekData) => {
-        this.weekData = data;
-        this.refreshAllOrdersForSearch();
-        this.loadingState.isLoadingOrders = false;
-      },
-      error: (err: any) => {
-        this.loadingState.isLoadingOrders = false;
-        console.error('Error loading week view:', err);
-      }
-    });
+    this.calendarService
+      .getWeekView(this.selectedServiceId!, startDate)
+      .subscribe({
+        next: (data: CalendarWeekData) => {
+          this.weekData = data;
+          this.refreshAllOrdersForSearch();
+          this.loadingState.isLoadingOrders = false;
+        },
+        error: (err: any) => {
+          this.loadingState.isLoadingOrders = false;
+          console.error('Error loading week view:', err);
+        },
+      });
   }
 
   // ============================================
@@ -414,22 +458,29 @@ export class ServiceCalendarComponent implements OnInit, OnDestroy {
     this.mobileEarliestWeekStart = new Date(weekStart);
     this.mobileLatestWeekStart = new Date(weekStart);
 
-    this.calendarService.getWeekView(this.selectedServiceId!, formatCalendarDate(weekStart)).subscribe({
-      next: (data: CalendarWeekData) => {
-        this.weekData = data;
-        this.mobileDays = this.weekDataToDays(data);
-        this.refreshAllOrdersForSearch();
-        this.loadingState.isLoadingOrders = false;
-      },
-      error: (err: any) => {
-        this.loadingState.isLoadingOrders = false;
-        console.error('Error loading mobile days:', err);
-      }
-    });
+    this.calendarService
+      .getWeekView(this.selectedServiceId!, formatCalendarDate(weekStart))
+      .subscribe({
+        next: (data: CalendarWeekData) => {
+          this.weekData = data;
+          this.mobileDays = this.weekDataToDays(data);
+          this.refreshAllOrdersForSearch();
+          this.loadingState.isLoadingOrders = false;
+        },
+        error: (err: any) => {
+          this.loadingState.isLoadingOrders = false;
+          console.error('Error loading mobile days:', err);
+        },
+      });
   }
 
   onLoadPreviousDays(): void {
-    if (!this.selectedServiceId || this.loadingMobilePrev || !this.mobileEarliestWeekStart) return;
+    if (
+      !this.selectedServiceId ||
+      this.loadingMobilePrev ||
+      !this.mobileEarliestWeekStart
+    )
+      return;
     this.loadingMobilePrev = true;
 
     const prevMonthRef = new Date(this.mobileEarliestWeekStart);
@@ -439,21 +490,28 @@ export class ServiceCalendarComponent implements OnInit, OnDestroy {
     const savedEarliest = this.mobileEarliestWeekStart;
     this.mobileEarliestWeekStart = prevWeekStart;
 
-    this.calendarService.getWeekView(this.selectedServiceId, formatCalendarDate(prevWeekStart)).subscribe({
-      next: (data: CalendarWeekData) => {
-        this.mobileDays = [...this.weekDataToDays(data), ...this.mobileDays];
-        this.refreshAllOrdersForSearch();
-        this.loadingMobilePrev = false;
-      },
-      error: () => {
-        this.mobileEarliestWeekStart = savedEarliest;
-        this.loadingMobilePrev = false;
-      }
-    });
+    this.calendarService
+      .getWeekView(this.selectedServiceId, formatCalendarDate(prevWeekStart))
+      .subscribe({
+        next: (data: CalendarWeekData) => {
+          this.mobileDays = [...this.weekDataToDays(data), ...this.mobileDays];
+          this.refreshAllOrdersForSearch();
+          this.loadingMobilePrev = false;
+        },
+        error: () => {
+          this.mobileEarliestWeekStart = savedEarliest;
+          this.loadingMobilePrev = false;
+        },
+      });
   }
 
   onLoadNextDays(): void {
-    if (!this.selectedServiceId || this.loadingMobileNext || !this.mobileLatestWeekStart) return;
+    if (
+      !this.selectedServiceId ||
+      this.loadingMobileNext ||
+      !this.mobileLatestWeekStart
+    )
+      return;
     this.loadingMobileNext = true;
 
     const nextMonthRef = new Date(this.mobileLatestWeekStart);
@@ -463,25 +521,35 @@ export class ServiceCalendarComponent implements OnInit, OnDestroy {
     const savedLatest = this.mobileLatestWeekStart;
     this.mobileLatestWeekStart = nextWeekStart;
 
-    this.calendarService.getWeekView(this.selectedServiceId, formatCalendarDate(nextWeekStart)).subscribe({
-      next: (data: CalendarWeekData) => {
-        this.mobileDays = [...this.mobileDays, ...this.weekDataToDays(data)];
-        this.refreshAllOrdersForSearch();
-        this.loadingMobileNext = false;
-      },
-      error: () => {
-        this.mobileLatestWeekStart = savedLatest;
-        this.loadingMobileNext = false;
-      }
-    });
+    this.calendarService
+      .getWeekView(this.selectedServiceId, formatCalendarDate(nextWeekStart))
+      .subscribe({
+        next: (data: CalendarWeekData) => {
+          this.mobileDays = [...this.mobileDays, ...this.weekDataToDays(data)];
+          this.refreshAllOrdersForSearch();
+          this.loadingMobileNext = false;
+        },
+        error: () => {
+          this.mobileLatestWeekStart = savedLatest;
+          this.loadingMobileNext = false;
+        },
+      });
   }
 
   private weekDataToDays(data: CalendarWeekData): CalendarDayData[] {
-    const maxBikesPerDay = data.maxBikesPerDay || this.calendarConfig?.maxBikesPerDay || 10;
-    return Object.keys(data.ordersByDay).sort().map(date => {
-      const orders = sortOrdersByStatus(data.ordersByDay[date] || []);
-      return { date, orders, bikesCount: countBikesForLimit(orders), maxBikesPerDay };
-    });
+    const maxBikesPerDay =
+      data.maxBikesPerDay || this.calendarConfig?.maxBikesPerDay || 10;
+    return Object.keys(data.ordersByDay)
+      .sort()
+      .map((date) => {
+        const orders = sortOrdersByStatus(data.ordersByDay[date] || []);
+        return {
+          date,
+          orders,
+          bikesCount: countBikesForLimit(orders),
+          maxBikesPerDay,
+        };
+      });
   }
 
   // ============================================
@@ -579,13 +647,17 @@ export class ServiceCalendarComponent implements OnInit, OnDestroy {
   onCancelOrder(order: CalendarOrder): void {
     this.calendarService.deleteOrder(order.id).subscribe({
       next: () => {
-        this.notificationService.success(this.t('service_calendar.messages.order_cancelled'));
+        this.notificationService.success(
+          this.t('service_calendar.messages.order_cancelled'),
+        );
         this.loadCalendarData();
       },
       error: (err: any) => {
-        this.notificationService.error(this.t('service_calendar.errors.cancel_order_failed'));
+        this.notificationService.error(
+          this.t('service_calendar.errors.cancel_order_failed'),
+        );
         console.error('Error cancelling order:', err);
-      }
+      },
     });
   }
 
@@ -595,27 +667,41 @@ export class ServiceCalendarComponent implements OnInit, OnDestroy {
    */
   onConfirmOrder(order: CalendarOrder): void {
     // Krok 1: PENDING_CONFIRMATION -> CONFIRMED
-    this.calendarService.updateOrderStatus(this.selectedServiceId!, order.id, 'CONFIRMED').subscribe({
-      next: () => {
-        // Krok 2: CONFIRMED -> WAITING_FOR_BIKE
-        this.calendarService.updateOrderStatus(this.selectedServiceId!, order.id, 'WAITING_FOR_BIKE').subscribe({
-          next: () => {
-            this.notificationService.success(this.t('service_calendar.messages.order_confirmed'));
-            this.loadCalendarData();
-          },
-          error: (err: any) => {
-            // Przynajmniej pierwszy krok sie udal
-            this.notificationService.success(this.t('service_calendar.messages.order_confirmed'));
-            this.loadCalendarData();
-            console.error('Error updating to WAITING_FOR_BIKE:', err);
-          }
-        });
-      },
-      error: (err: any) => {
-        this.notificationService.error(this.t('service_calendar.errors.confirm_order_failed'));
-        console.error('Error confirming order:', err);
-      }
-    });
+    this.calendarService
+      .updateOrderStatus(this.selectedServiceId!, order.id, 'CONFIRMED')
+      .subscribe({
+        next: () => {
+          // Krok 2: CONFIRMED -> WAITING_FOR_BIKE
+          this.calendarService
+            .updateOrderStatus(
+              this.selectedServiceId!,
+              order.id,
+              'WAITING_FOR_BIKE',
+            )
+            .subscribe({
+              next: () => {
+                this.notificationService.success(
+                  this.t('service_calendar.messages.order_confirmed'),
+                );
+                this.loadCalendarData();
+              },
+              error: (err: any) => {
+                // Przynajmniej pierwszy krok sie udal
+                this.notificationService.success(
+                  this.t('service_calendar.messages.order_confirmed'),
+                );
+                this.loadCalendarData();
+                console.error('Error updating to WAITING_FOR_BIKE:', err);
+              },
+            });
+        },
+        error: (err: any) => {
+          this.notificationService.error(
+            this.t('service_calendar.errors.confirm_order_failed'),
+          );
+          console.error('Error confirming order:', err);
+        },
+      });
   }
 
   /**
@@ -633,41 +719,49 @@ export class ServiceCalendarComponent implements OnInit, OnDestroy {
   private getAllOrders(): CalendarOrder[] {
     const fromWeek = Object.values(this.weekData?.ordersByDay ?? {}).flat();
     const fromDay = this.dayData?.orders ?? [];
-    const fromMobile = this.mobileDays.flatMap(d => d.orders);
+    const fromMobile = this.mobileDays.flatMap((d) => d.orders);
     const seen = new Set<number>();
-    return [...fromWeek, ...fromDay, ...fromMobile].filter(o => {
+    return [...fromWeek, ...fromDay, ...fromMobile].filter((o) => {
       if (seen.has(o.id)) return false;
       seen.add(o.id);
       return true;
     });
   }
 
-  private updateOrderLocally(orderId: number, newStatus: CalendarOrderStatus): void {
+  private updateOrderLocally(
+    orderId: number,
+    newStatus: CalendarOrderStatus,
+  ): void {
     const applyUpdate = (orders: CalendarOrder[]): CalendarOrder[] =>
-      orders.map(o => o.id === orderId ? { ...o, status: newStatus } : o);
+      orders.map((o) => (o.id === orderId ? { ...o, status: newStatus } : o));
 
     if (this.weekData) {
       for (const dateKey of Object.keys(this.weekData.ordersByDay)) {
-        if (this.weekData.ordersByDay[dateKey].some(o => o.id === orderId)) {
+        if (this.weekData.ordersByDay[dateKey].some((o) => o.id === orderId)) {
           this.weekData = {
             ...this.weekData,
             ordersByDay: {
               ...this.weekData.ordersByDay,
-              [dateKey]: sortOrdersByStatus(applyUpdate(this.weekData.ordersByDay[dateKey]))
-            }
+              [dateKey]: sortOrdersByStatus(
+                applyUpdate(this.weekData.ordersByDay[dateKey]),
+              ),
+            },
           };
           break;
         }
       }
     }
-    if (this.dayData?.orders.some(o => o.id === orderId)) {
-      this.dayData = { ...this.dayData, orders: sortOrdersByStatus(applyUpdate(this.dayData.orders)) };
+    if (this.dayData?.orders.some((o) => o.id === orderId)) {
+      this.dayData = {
+        ...this.dayData,
+        orders: sortOrdersByStatus(applyUpdate(this.dayData.orders)),
+      };
     }
-    if (this.mobileDays.some(d => d.orders.some(o => o.id === orderId))) {
-      this.mobileDays = this.mobileDays.map(d =>
-        d.orders.some(o => o.id === orderId)
+    if (this.mobileDays.some((d) => d.orders.some((o) => o.id === orderId))) {
+      this.mobileDays = this.mobileDays.map((d) =>
+        d.orders.some((o) => o.id === orderId)
           ? { ...d, orders: sortOrdersByStatus(applyUpdate(d.orders)) }
-          : d
+          : d,
       );
     }
     this.refreshAllOrdersForSearch();
@@ -698,15 +792,18 @@ export class ServiceCalendarComponent implements OnInit, OnDestroy {
   }
 
   private readonly ELIGIBLE_FOR_READY: CalendarOrderStatus[] = [
-    'IN_PROGRESS', 'WAITING_FOR_PARTS', 'AWAITING_CLIENT_DECISION'
+    'IN_PROGRESS',
+    'WAITING_FOR_PARTS',
+    'AWAITING_CLIENT_DECISION',
   ];
 
   private findEligibleSiblings(order: CalendarOrder): CalendarOrder[] {
     const key = getOrderClientKey(order);
-    return this.getAllOrders().filter(o =>
-      o.id !== order.id &&
-      getOrderClientKey(o) === key &&
-      this.ELIGIBLE_FOR_READY.includes(o.status)
+    return this.getAllOrders().filter(
+      (o) =>
+        o.id !== order.id &&
+        getOrderClientKey(o) === key &&
+        this.ELIGIBLE_FOR_READY.includes(o.status),
     );
   }
 
@@ -714,48 +811,66 @@ export class ServiceCalendarComponent implements OnInit, OnDestroy {
    * Oznacza jako zakonczone (READY_FOR_PICKUP -> COMPLETED)
    */
   onMarkCompleted(order: CalendarOrder): void {
-    this.calendarService.updateOrderStatus(this.selectedServiceId!, order.id, 'COMPLETED').subscribe({
-      next: () => {
-        this.notificationService.success(this.t('service_calendar.messages.order_completed'));
-        this.updateOrderLocally(order.id, 'COMPLETED');
-      },
-      error: (err: any) => {
-        this.notificationService.error(this.t('service_calendar.errors.complete_order_failed'));
-        console.error('Error completing order:', err);
-      }
-    });
+    this.calendarService
+      .updateOrderStatus(this.selectedServiceId!, order.id, 'COMPLETED')
+      .subscribe({
+        next: () => {
+          this.notificationService.success(
+            this.t('service_calendar.messages.order_completed'),
+          );
+          this.updateOrderLocally(order.id, 'COMPLETED');
+        },
+        error: (err: any) => {
+          this.notificationService.error(
+            this.t('service_calendar.errors.complete_order_failed'),
+          );
+          console.error('Error completing order:', err);
+        },
+      });
   }
 
   /**
    * Rozpoczyna prace nad zleceniem (IN_QUEUE -> IN_PROGRESS)
    */
   onStartProgress(order: CalendarOrder): void {
-    this.calendarService.updateOrderStatus(this.selectedServiceId!, order.id, 'IN_PROGRESS').subscribe({
-      next: () => {
-        this.notificationService.success(this.t('service_calendar.messages.work_started'));
-        this.updateOrderLocally(order.id, 'IN_PROGRESS');
-      },
-      error: (err: any) => {
-        this.notificationService.error(this.t('service_calendar.errors.update_status_failed'));
-        console.error('Error starting progress:', err);
-      }
-    });
+    this.calendarService
+      .updateOrderStatus(this.selectedServiceId!, order.id, 'IN_PROGRESS')
+      .subscribe({
+        next: () => {
+          this.notificationService.success(
+            this.t('service_calendar.messages.work_started'),
+          );
+          this.updateOrderLocally(order.id, 'IN_PROGRESS');
+        },
+        error: (err: any) => {
+          this.notificationService.error(
+            this.t('service_calendar.errors.update_status_failed'),
+          );
+          console.error('Error starting progress:', err);
+        },
+      });
   }
 
   /**
    * Wznawia prace nad zleceniem (WAITING_FOR_PARTS/AWAITING_CLIENT_DECISION -> IN_PROGRESS)
    */
   onBackToProgress(order: CalendarOrder): void {
-    this.calendarService.updateOrderStatus(this.selectedServiceId!, order.id, 'IN_PROGRESS').subscribe({
-      next: () => {
-        this.notificationService.success(this.t('service_calendar.messages.status_updated'));
-        this.updateOrderLocally(order.id, 'IN_PROGRESS');
-      },
-      error: (err: any) => {
-        this.notificationService.error(this.t('service_calendar.errors.update_status_failed'));
-        console.error('Error updating status:', err);
-      }
-    });
+    this.calendarService
+      .updateOrderStatus(this.selectedServiceId!, order.id, 'IN_PROGRESS')
+      .subscribe({
+        next: () => {
+          this.notificationService.success(
+            this.t('service_calendar.messages.status_updated'),
+          );
+          this.updateOrderLocally(order.id, 'IN_PROGRESS');
+        },
+        error: (err: any) => {
+          this.notificationService.error(
+            this.t('service_calendar.errors.update_status_failed'),
+          );
+          console.error('Error updating status:', err);
+        },
+      });
   }
 
   // ============================================
@@ -810,33 +925,55 @@ export class ServiceCalendarComponent implements OnInit, OnDestroy {
   }
 
   goToStatuses(): void {
-    this.router.navigateByUrl(`/${encodeURIComponent(this.currentSuffix)}/panel-administratora/kanban`);
+    this.router.navigateByUrl(
+      `/${encodeURIComponent(this.currentSuffix)}/panel-administratora/kanban`,
+    );
   }
 
   goToCalendarSettings(): void {
     if (this.currentSuffix) {
-      this.router.navigate([`/${this.currentSuffix}/panel-administratora/profil`], { queryParams: { tab: 'reservations' } });
+      this.router.navigate(
+        [`/${this.currentSuffix}/panel-administratora/profil`],
+        { queryParams: { tab: 'reservations' } },
+      );
     }
   }
 
   onTechnicianChange(change: TechnicianChange): void {
     const { order, technicianId } = change;
-    this.calendarService.updateOrder(this.selectedServiceId!, order.id, { assignedTechnicianId: technicianId }).subscribe({
-      next: () => this.updateOrderTechnicianLocally(order.id, technicianId),
-      error: (err: any) => {
-        this.notificationService.error(this.t('service_calendar.errors.update_status_failed'));
-        console.error('Error assigning technician:', err);
-        this.loadCalendarData();
-      }
-    });
+    this.calendarService
+      .updateOrder(this.selectedServiceId!, order.id, {
+        assignedTechnicianId: technicianId,
+      })
+      .subscribe({
+        next: () => this.updateOrderTechnicianLocally(order.id, technicianId),
+        error: (err: any) => {
+          this.notificationService.error(
+            this.t('service_calendar.errors.update_status_failed'),
+          );
+          console.error('Error assigning technician:', err);
+          this.loadCalendarData();
+        },
+      });
   }
 
-  private updateOrderTechnicianLocally(orderId: number, technicianId: number | null): void {
-    const nickname = this.technicians.find(t => t.id === technicianId)?.nickname;
+  private updateOrderTechnicianLocally(
+    orderId: number,
+    technicianId: number | null,
+  ): void {
+    const nickname = this.technicians.find(
+      (t) => t.id === technicianId,
+    )?.nickname;
     const apply = (orders: CalendarOrder[]): CalendarOrder[] =>
-      orders.map(o => o.id === orderId
-        ? { ...o, assignedTechnicianId: technicianId, assignedTechnicianNickname: nickname }
-        : o);
+      orders.map((o) =>
+        o.id === orderId
+          ? {
+              ...o,
+              assignedTechnicianId: technicianId,
+              assignedTechnicianNickname: nickname,
+            }
+          : o,
+      );
     if (this.dayData) {
       this.dayData = { ...this.dayData, orders: apply(this.dayData.orders) };
     }
@@ -844,15 +981,20 @@ export class ServiceCalendarComponent implements OnInit, OnDestroy {
       this.weekData = {
         ...this.weekData,
         ordersByDay: Object.fromEntries(
-          Object.entries(this.weekData.ordersByDay).map(([day, orders]) => [day, apply(orders)])
-        )
+          Object.entries(this.weekData.ordersByDay).map(([day, orders]) => [
+            day,
+            apply(orders),
+          ]),
+        ),
       };
     }
   }
 
   goToProfileSettings(): void {
     if (this.currentSuffix) {
-      this.router.navigate([`/${this.currentSuffix}/panel-administratora/profil`]);
+      this.router.navigate([
+        `/${this.currentSuffix}/panel-administratora/profil`,
+      ]);
     }
   }
 }

@@ -2,7 +2,7 @@ import {
   Component, Input, OnDestroy, AfterViewInit, ViewChild, ElementRef,
   Inject, PLATFORM_ID, ChangeDetectionStrategy, ChangeDetectorRef
 } from '@angular/core';
-import { CommonModule, isPlatformBrowser } from '@angular/common';
+import { isPlatformBrowser } from '@angular/common';
 import { loadLeaflet } from '../../../shared/utils/leaflet-loader';
 
 declare var L: any;
@@ -14,7 +14,7 @@ declare var L: any;
 @Component({
   selector: 'app-service-location-map',
   standalone: true,
-  imports: [CommonModule],
+  imports: [],
   templateUrl: './service-location-map.component.html',
   styleUrls: ['./service-location-map.component.css'],
   changeDetection: ChangeDetectionStrategy.OnPush

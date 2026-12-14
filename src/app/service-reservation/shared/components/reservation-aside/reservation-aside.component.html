@@ -3,12 +3,20 @@
     <div class="aside-summary">
       <h3 class="aside-title">{{ title }}</h3>
       <dl class="aside-list">
-        <div class="aside-row" *ngFor="let row of rows">
-          <dt>{{ row.label }}</dt>
-          <dd *ngIf="row.values.length === 0" class="aside-placeholder">{{ row.placeholder }}</dd>
-          <dd *ngFor="let value of row.values">{{ value }}</dd>
-          <dd *ngIf="row.note && row.values.length > 0"><small>{{ row.note }}</small></dd>
-        </div>
+        @for (row of rows; track row) {
+          <div class="aside-row">
+            <dt>{{ row.label }}</dt>
+            @if (row.values.length === 0) {
+              <dd class="aside-placeholder">{{ row.placeholder }}</dd>
+            }
+            @for (value of row.values; track value) {
+              <dd>{{ value }}</dd>
+            }
+            @if (row.note && row.values.length > 0) {
+              <dd><small>{{ row.note }}</small></dd>
+            }
+          </div>
+        }
       </dl>
     </div>
 

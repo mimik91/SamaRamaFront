@@ -1,205 +1,223 @@
 <div class="calendar-container" [class.has-bottom-bar]="isMobile">
   <!-- Naglowek z wyborem serwisu -->
-  <div class="calendar-top-bar" *ngIf="!isMobile || myServices.length > 1">
-    <div class="top-bar-left">
-      <div class="service-selector" *ngIf="myServices.length > 1">
-        <label for="service-select">{{ t('service_calendar.select_service') }}</label>
-        <select
-          id="service-select"
-          [value]="selectedServiceId"
-          (change)="onServiceChange($event)"
-          [disabled]="isLoadingServices"
-        >
-          <option *ngFor="let service of myServices" [value]="service.id">
-            {{ service.name }}
-          </option>
-        </select>
+  @if (!isMobile || myServices.length > 1) {
+    <div class="calendar-top-bar">
+      <div class="top-bar-left">
+        @if (myServices.length > 1) {
+          <div class="service-selector">
+            <label for="service-select">{{ t('service_calendar.select_service') }}</label>
+            <select
+              id="service-select"
+              [value]="selectedServiceId"
+              (change)="onServiceChange($event)"
+              [disabled]="isLoadingServices"
+              >
+              @for (service of myServices; track service) {
+                <option [value]="service.id">
+                  {{ service.name }}
+                </option>
+              }
+            </select>
+          </div>
+        }
       </div>
+      @if (!isMobile) {
+        <div class="top-bar-center">
+          @if (selectedServiceId) {
+            <app-order-search
+              [allOrders]="allOrdersForSearch"
+              (filterChange)="onSearchFilterChange($event)"
+            ></app-order-search>
+          }
+        </div>
+      }
     </div>
-
-    <div class="top-bar-center" *ngIf="!isMobile">
-      <app-order-search
-        *ngIf="selectedServiceId"
-        [allOrders]="allOrdersForSearch"
-        (filterChange)="onSearchFilterChange($event)"
-      ></app-order-search>
-    </div>
-
-  </div>
+  }
 
   <!-- Blad ladowania serwisow -->
-  <div class="error-container" *ngIf="servicesError">
-    <p class="error-message">{{ servicesError }}</p>
-    <button class="btn-retry" (click)="loadMyServices()">
-      {{ t('common.retry') }}
-    </button>
-  </div>
+  @if (servicesError) {
+    <div class="error-container">
+      <p class="error-message">{{ servicesError }}</p>
+      <button class="btn-retry" (click)="loadMyServices()">
+        {{ t('common.retry') }}
+      </button>
+    </div>
+  }
 
   <!-- Ladowanie -->
-  <div class="loading-container" *ngIf="isLoadingServices && !servicesError">
-    <div class="spinner"></div>
-    <p>{{ t('service_calendar.loading') }}</p>
-  </div>
+  @if (isLoadingServices && !servicesError) {
+    <div class="loading-container">
+      <div class="spinner"></div>
+      <p>{{ t('service_calendar.loading') }}</p>
+    </div>
+  }
 
   <!-- Glowna zawartosc kalendarza -->
-  <div class="calendar-content" *ngIf="!isLoadingServices && !servicesError && selectedServiceId">
-
-    <!-- Telefon: wspólny pasek (widoki, daty, filtry, akcje) -->
-    <app-orders-mobile-toolbar
-      *ngIf="isMobile"
-      [view]="mobileView"
-      [date]="selectedDate"
-      [bikesCount]="dayData?.bikesCount ?? null"
-      [maxBikesPerDay]="calendarConfig?.maxBikesPerDay || 10"
-      [technicians]="technicians"
-      [selectedTechnicianId]="selectedTechnicianId"
-      [stage]="stageFilter"
-      [stageOrders]="filteredDayData?.orders ?? []"
-      [allOrders]="allOrdersForSearch"
-      (viewChange)="onMobileViewChange($event)"
-      (settingsClick)="goToCalendarSettings()"
-      (previous)="onMobileStep(-1)"
-      (next)="onMobileStep(1)"
-      (today)="onMobileToday()"
-      (searchChange)="onSearchFilterChange($event)"
-      (technicianChange)="onTechnicianFilterChange($event)"
-      (stageChange)="stageFilter = $event"
-      (reservationClick)="onAcceptReservationClick()"
-      (bikeClick)="onAcceptBikeClick()"
-    ></app-orders-mobile-toolbar>
-
-    <!-- Header kalendarza (desktop) -->
-    <app-calendar-header
-      *ngIf="!isMobile"
-      [currentView]="currentView"
-      [calendarMode]="calendarMode"
-      [selectedDate]="selectedDate"
-      [maxBikesPerDay]="calendarConfig?.maxBikesPerDay || 10"
-      [bikesCount]="dayData?.bikesCount ?? null"
-      [loading]="isLoadingData"
-      [monthScope]="!isMobile"
-      [technicians]="technicians"
-      [selectedTechnicianId]="selectedTechnicianId"
-      (technicianFilterChange)="onTechnicianFilterChange($event)"
-      (limitClick)="goToCalendarSettings()"
-      (statusesClick)="goToStatuses()"
-      (viewChange)="onViewChange($event)"
-      (dateChange)="onDateChange($event)"
-      (acceptReservationClick)="onAcceptReservationClick()"
-      (acceptBikeClick)="onAcceptBikeClick()"
-      (refreshClick)="loadCalendarData()"
-    ></app-calendar-header>
-
-    <!-- Ladowanie danych -->
-    <div class="loading-overlay" *ngIf="isLoadingData">
-      <div class="spinner"></div>
+  @if (!isLoadingServices && !servicesError && selectedServiceId) {
+    <div class="calendar-content">
+      <!-- Telefon: wspólny pasek (widoki, daty, filtry, akcje) -->
+      @if (isMobile) {
+        <app-orders-mobile-toolbar
+          [view]="mobileView"
+          [date]="selectedDate"
+          [bikesCount]="dayData?.bikesCount ?? null"
+          [maxBikesPerDay]="calendarConfig?.maxBikesPerDay || 10"
+          [technicians]="technicians"
+          [selectedTechnicianId]="selectedTechnicianId"
+          [stage]="stageFilter"
+          [stageOrders]="filteredDayData?.orders ?? []"
+          [allOrders]="allOrdersForSearch"
+          (viewChange)="onMobileViewChange($event)"
+          (settingsClick)="goToCalendarSettings()"
+          (previous)="onMobileStep(-1)"
+          (next)="onMobileStep(1)"
+          (today)="onMobileToday()"
+          (searchChange)="onSearchFilterChange($event)"
+          (technicianChange)="onTechnicianFilterChange($event)"
+          (stageChange)="stageFilter = $event"
+          (reservationClick)="onAcceptReservationClick()"
+          (bikeClick)="onAcceptBikeClick()"
+        ></app-orders-mobile-toolbar>
+      }
+      <!-- Header kalendarza (desktop) -->
+      @if (!isMobile) {
+        <app-calendar-header
+          [currentView]="currentView"
+          [calendarMode]="calendarMode"
+          [selectedDate]="selectedDate"
+          [maxBikesPerDay]="calendarConfig?.maxBikesPerDay || 10"
+          [bikesCount]="dayData?.bikesCount ?? null"
+          [loading]="isLoadingData"
+          [monthScope]="!isMobile"
+          [technicians]="technicians"
+          [selectedTechnicianId]="selectedTechnicianId"
+          (technicianFilterChange)="onTechnicianFilterChange($event)"
+          (limitClick)="goToCalendarSettings()"
+          (statusesClick)="goToStatuses()"
+          (viewChange)="onViewChange($event)"
+          (dateChange)="onDateChange($event)"
+          (acceptReservationClick)="onAcceptReservationClick()"
+          (acceptBikeClick)="onAcceptBikeClick()"
+          (refreshClick)="loadCalendarData()"
+        ></app-calendar-header>
+      }
+      <!-- Ladowanie danych -->
+      @if (isLoadingData) {
+        <div class="loading-overlay">
+          <div class="spinner"></div>
+        </div>
+      }
+      <!-- Telefon: siatka miesiąca + zlecenia wybranego dnia -->
+      @if (isMobile && currentView !== 'day' && filteredWeekData) {
+        <app-calendar-month-grid
+          [month]="selectedDate"
+          [selected]="selectedDate"
+          [maxBikesPerDay]="calendarConfig?.maxBikesPerDay || 10"
+          [ordersByDay]="filteredWeekData!.ordersByDay"
+          (dayClick)="onMonthDayClick($event)"
+        ></app-calendar-month-grid>
+        @if (dayData) {
+          <div class="day-panel-head">
+            <strong class="day-panel-title">{{ selectedDate | date:'EEEE, d MMMM' }}</strong>
+            <span class="day-panel-count" [class.over]="dayData.bikesCount > (calendarConfig?.maxBikesPerDay || 10)">{{ dayData.bikesCount }} / {{ calendarConfig?.maxBikesPerDay || 10 }}</span>
+            <button type="button" class="day-panel-link" (click)="showDayList()">Lista dnia &#8250;</button>
+          </div>
+        }
+      }
+      <!-- Widok dnia -->
+      @if ((currentView === 'day' || isMobile) && filteredDayData) {
+        <app-calendar-day-view
+          [stage]="stageFilter"
+          [showStageFilter]="!isMobile"
+          [showGroupTitles]="currentView === 'day' || !isMobile"
+          [data]="filteredDayData!"
+          [technicians]="technicians"
+          [showDate]="!isMobile"
+          (orderClick)="onOrderClick($event)"
+          (acceptBike)="onAcceptBike($event)"
+          (startProgress)="onStartProgress($event)"
+          (markReadyForPickup)="onMarkReadyForPickup($event)"
+          (markCompleted)="onMarkCompleted($event)"
+          (backToProgress)="onBackToProgress($event)"
+          (technicianChange)="onTechnicianChange($event)"
+        ></app-calendar-day-view>
+      }
+      <!-- Widok tygodnia -->
+      @if (currentView === 'week' && !isMobile && filteredWeekData) {
+        <app-calendar-week-view
+          [data]="filteredWeekData!"
+          [selectedDate]="selectedDate"
+          [calendarMode]="calendarMode"
+          [technicians]="technicians"
+          [maxBikesPerDay]="calendarConfig?.maxBikesPerDay || 10"
+          [isMobile]="isMobile"
+          [mobileDays]="mobileDays"
+          (orderClick)="onOrderClick($event)"
+          (dayClick)="onDayClick($event)"
+          (cancelOrder)="onCancelOrder($event)"
+          (confirmOrder)="onConfirmOrder($event)"
+          (acceptBike)="onAcceptBike($event)"
+          (startProgress)="onStartProgress($event)"
+          (markReadyForPickup)="onMarkReadyForPickup($event)"
+          (markCompleted)="onMarkCompleted($event)"
+          (backToProgress)="onBackToProgress($event)"
+          (loadPreviousDays)="onLoadPreviousDays()"
+          (loadNextDays)="onLoadNextDays()"
+        ></app-calendar-week-view>
+      }
     </div>
-
-    <!-- Telefon: siatka miesiąca + zlecenia wybranego dnia -->
-    <ng-container *ngIf="isMobile && currentView !== 'day' && filteredWeekData">
-      <app-calendar-month-grid
-        [month]="selectedDate"
-        [selected]="selectedDate"
-        [maxBikesPerDay]="calendarConfig?.maxBikesPerDay || 10"
-        [ordersByDay]="filteredWeekData!.ordersByDay"
-        (dayClick)="onMonthDayClick($event)"
-      ></app-calendar-month-grid>
-      <div class="day-panel-head" *ngIf="dayData">
-        <strong class="day-panel-title">{{ selectedDate | date:'EEEE, d MMMM' }}</strong>
-        <span class="day-panel-count" [class.over]="dayData.bikesCount > (calendarConfig?.maxBikesPerDay || 10)">{{ dayData.bikesCount }} / {{ calendarConfig?.maxBikesPerDay || 10 }}</span>
-        <button type="button" class="day-panel-link" (click)="showDayList()">Lista dnia &#8250;</button>
-      </div>
-    </ng-container>
-
-    <!-- Widok dnia -->
-    <app-calendar-day-view
-      *ngIf="(currentView === 'day' || isMobile) && filteredDayData"
-      [stage]="stageFilter"
-      [showStageFilter]="!isMobile"
-      [showGroupTitles]="currentView === 'day' || !isMobile"
-      [data]="filteredDayData!"
-      [technicians]="technicians"
-      [showDate]="!isMobile"
-      (orderClick)="onOrderClick($event)"
-      (acceptBike)="onAcceptBike($event)"
-      (startProgress)="onStartProgress($event)"
-      (markReadyForPickup)="onMarkReadyForPickup($event)"
-      (markCompleted)="onMarkCompleted($event)"
-      (backToProgress)="onBackToProgress($event)"
-      (technicianChange)="onTechnicianChange($event)"
-    ></app-calendar-day-view>
-
-    <!-- Widok tygodnia -->
-    <app-calendar-week-view
-      *ngIf="currentView === 'week' && !isMobile && filteredWeekData"
-      [data]="filteredWeekData!"
-      [selectedDate]="selectedDate"
-      [calendarMode]="calendarMode"
-      [technicians]="technicians"
-      [maxBikesPerDay]="calendarConfig?.maxBikesPerDay || 10"
-      [isMobile]="isMobile"
-      [mobileDays]="mobileDays"
-      (orderClick)="onOrderClick($event)"
-      (dayClick)="onDayClick($event)"
-      (cancelOrder)="onCancelOrder($event)"
-      (confirmOrder)="onConfirmOrder($event)"
-      (acceptBike)="onAcceptBike($event)"
-      (startProgress)="onStartProgress($event)"
-      (markReadyForPickup)="onMarkReadyForPickup($event)"
-      (markCompleted)="onMarkCompleted($event)"
-      (backToProgress)="onBackToProgress($event)"
-      (loadPreviousDays)="onLoadPreviousDays()"
-      (loadNextDays)="onLoadNextDays()"
-    ></app-calendar-week-view>
-
-  </div>
+  }
 </div>
 
 <!-- Modal tworzenia zlecenia -->
-<app-create-order-modal
-  *ngIf="showCreateOrderModal"
-  [serviceId]="selectedServiceId!"
-  [preselectedDate]="preselectedDate"
-  [technicians]="technicians"
-  [calendarMode]="calendarMode"
-  [mode]="createOrderMode"
-  (close)="onCreateOrderClose()"
-  (orderCreated)="onOrderCreated()"
-></app-create-order-modal>
+@if (showCreateOrderModal) {
+  <app-create-order-modal
+    [serviceId]="selectedServiceId!"
+    [preselectedDate]="preselectedDate"
+    [technicians]="technicians"
+    [calendarMode]="calendarMode"
+    [mode]="createOrderMode"
+    (close)="onCreateOrderClose()"
+    (orderCreated)="onOrderCreated()"
+  ></app-create-order-modal>
+}
 
 <!-- Modal szczegolów zlecenia -->
-<app-order-details-modal
-  *ngIf="showOrderDetailsModal && selectedOrder"
-  [order]="selectedOrder"
-  [serviceId]="selectedServiceId!"
-  [technicians]="technicians"
-  [hasAnyTechnician]="hasAnyTechnician"
-  [calendarMode]="calendarMode"
-  [reservationAvailable]="reservationAvailable"
-  [transportAvailable]="transportAvailable"
-  (close)="onOrderDetailsClose()"
-  (orderUpdated)="onOrderUpdated()"
-  (acceptBike)="onAcceptBikeFromDetails($event)"
-></app-order-details-modal>
+@if (showOrderDetailsModal && selectedOrder) {
+  <app-order-details-modal
+    [order]="selectedOrder"
+    [serviceId]="selectedServiceId!"
+    [technicians]="technicians"
+    [hasAnyTechnician]="hasAnyTechnician"
+    [calendarMode]="calendarMode"
+    [reservationAvailable]="reservationAvailable"
+    [transportAvailable]="transportAvailable"
+    (close)="onOrderDetailsClose()"
+    (orderUpdated)="onOrderUpdated()"
+    (acceptBike)="onAcceptBikeFromDetails($event)"
+  ></app-order-details-modal>
+}
 
 <!-- Modal przyjmowania roweru -->
-<app-accept-bike-modal
-  *ngIf="showAcceptBikeModal"
-  [serviceId]="selectedServiceId!"
-  [waitingOrders]="waitingForBikeOrders"
-  [preselectedOrder]="preselectedOrderForAccept"
-  [technicians]="technicians"
-  [hasAnyTechnician]="hasAnyTechnician"
-  (close)="onAcceptBikeModalClose()"
-  (bikeAccepted)="onBikeAccepted()"
-></app-accept-bike-modal>
+@if (showAcceptBikeModal) {
+  <app-accept-bike-modal
+    [serviceId]="selectedServiceId!"
+    [waitingOrders]="waitingForBikeOrders"
+    [preselectedOrder]="preselectedOrderForAccept"
+    [technicians]="technicians"
+    [hasAnyTechnician]="hasAnyTechnician"
+    (close)="onAcceptBikeModalClose()"
+    (bikeAccepted)="onBikeAccepted()"
+  ></app-accept-bike-modal>
+}
 
 <!-- Modal gotowości do odbioru -->
-<app-mark-ready-modal
-  *ngIf="showMarkReadyModal && markReadyOrder && selectedServiceId"
-  [serviceId]="selectedServiceId"
-  [order]="markReadyOrder"
-  [siblingOrders]="markReadySiblings"
-  (close)="onMarkReadyClose()"
-  (completed)="onMarkReadyCompleted($event)"
-></app-mark-ready-modal>
+@if (showMarkReadyModal && markReadyOrder && selectedServiceId) {
+  <app-mark-ready-modal
+    [serviceId]="selectedServiceId"
+    [order]="markReadyOrder"
+    [siblingOrders]="markReadySiblings"
+    (close)="onMarkReadyClose()"
+    (completed)="onMarkReadyCompleted($event)"
+  ></app-mark-ready-modal>
+}

@@ -1,13 +1,18 @@
-import { Component, OnInit, inject } from '@angular/core';
+import {
+  Component,
+  OnInit,
+  inject,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { AdminOrdersService } from '../admin-orders.service';
 import { NotificationService } from '../../../core/notification.service';
-import { 
-  TransportOrder, 
+import {
+  TransportOrder,
   TransportOrderRequestDto,
-  transportOrderToRequestDto 
+  transportOrderToRequestDto,
 } from '../../../core/models/transport-order.models';
 
 @Component({
@@ -15,7 +20,8 @@ import {
   standalone: true,
   imports: [CommonModule, FormsModule],
   templateUrl: './admin-order-details.component.html',
-  styleUrls: ['./admin-order-details.component.css']
+  changeDetection: ChangeDetectionStrategy.Eager,
+  styleUrls: ['./admin-order-details.component.css'],
 })
 export class AdminOrderDetailsComponent implements OnInit {
   private route = inject(ActivatedRoute);
@@ -56,7 +62,7 @@ export class AdminOrderDetailsComponent implements OnInit {
         this.error = 'Nie udało się załadować szczegółów zamówienia';
         this.loading = false;
         this.notificationService.error(this.error);
-      }
+      },
     });
   }
 
@@ -83,17 +89,21 @@ export class AdminOrderDetailsComponent implements OnInit {
       return;
     }
 
-    this.adminOrdersService.updateTransportOrder(this.order.id, this.editForm).subscribe({
-      next: () => {
-        this.notificationService.success('Zamówienie zostało zaktualizowane');
-        this.editMode = false;
-        this.loadOrderDetails(this.order!.id);
-      },
-      error: (err) => {
-        console.error('Error updating order:', err);
-        this.notificationService.error('Nie udało się zaktualizować zamówienia');
-      }
-    });
+    this.adminOrdersService
+      .updateTransportOrder(this.order.id, this.editForm)
+      .subscribe({
+        next: () => {
+          this.notificationService.success('Zamówienie zostało zaktualizowane');
+          this.editMode = false;
+          this.loadOrderDetails(this.order!.id);
+        },
+        error: (err) => {
+          console.error('Error updating order:', err);
+          this.notificationService.error(
+            'Nie udało się zaktualizować zamówienia',
+          );
+        },
+      });
   }
 
   validateEditForm(): boolean {
@@ -120,7 +130,10 @@ export class AdminOrderDetailsComponent implements OnInit {
       return false;
     }
 
-    if (this.editForm.transportPrice == null || this.editForm.transportPrice < 0) {
+    if (
+      this.editForm.transportPrice == null ||
+      this.editForm.transportPrice < 0
+    ) {
       this.notificationService.error('Cena transportu nie może być ujemna');
       return false;
     }
@@ -131,7 +144,11 @@ export class AdminOrderDetailsComponent implements OnInit {
   deleteOrder(): void {
     if (!this.order) return;
 
-    if (confirm(`Czy na pewno chcesz usunąć zamówienie ${this.order.id}? Ta operacja jest nieodwracalna.`)) {
+    if (
+      confirm(
+        `Czy na pewno chcesz usunąć zamówienie ${this.order.id}? Ta operacja jest nieodwracalna.`,
+      )
+    ) {
       this.adminOrdersService.deleteTransportOrder(this.order.id).subscribe({
         next: () => {
           this.notificationService.success('Zamówienie zostało usunięte');
@@ -140,7 +157,7 @@ export class AdminOrderDetailsComponent implements OnInit {
         error: (err) => {
           console.error('Error deleting order:', err);
           this.notificationService.error('Nie udało się usunąć zamówienia');
-        }
+        },
       });
     }
   }
@@ -155,7 +172,7 @@ export class AdminOrderDetailsComponent implements OnInit {
     return date.toLocaleDateString('pl-PL', {
       day: '2-digit',
       month: '2-digit',
-      year: 'numeric'
+      year: 'numeric',
     });
   }
 
@@ -167,7 +184,7 @@ export class AdminOrderDetailsComponent implements OnInit {
       month: '2-digit',
       year: 'numeric',
       hour: '2-digit',
-      minute: '2-digit'
+      minute: '2-digit',
     });
   }
 
@@ -184,10 +201,14 @@ export class AdminOrderDetailsComponent implements OnInit {
   }
 
   canEditOrder(): boolean {
-    return this.order ? this.adminOrdersService.canEditOrder(this.order) : false;
+    return this.order
+      ? this.adminOrdersService.canEditOrder(this.order)
+      : false;
   }
 
   canDeleteOrder(): boolean {
-    return this.order ? this.adminOrdersService.canDeleteOrder(this.order) : false;
+    return this.order
+      ? this.adminOrdersService.canDeleteOrder(this.order)
+      : false;
   }
 }

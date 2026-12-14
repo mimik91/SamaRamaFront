@@ -37,563 +37,600 @@
               placeholder="np. WTU123456789"
               autocomplete="off"
               aria-describedby="bd-frame-err"
-            />
+              />
+            </div>
+
+            <button type="button" class="sbs-more-toggle" (click)="toggleMore()" [attr.aria-expanded]="moreOpen">
+              {{ moreOpen ? 'Ukryj markę i model' : 'Dodaj markę i model (opcjonalnie)' }}
+            </button>
+
+            <div class="sbs-field sbs-field--extra" [class.sbs-field--collapsed]="!moreOpen">
+              <label for="bd-brand">Marka <span>(opcjonalnie)</span></label>
+              <input id="bd-brand" type="text" class="sbs-input" [(ngModel)]="brand" (keydown.enter)="search()" placeholder="np. Kross" />
+            </div>
+            <div class="sbs-field sbs-field--extra" [class.sbs-field--collapsed]="!moreOpen">
+              <label for="bd-model">Model <span>(opcjonalnie)</span></label>
+              <input id="bd-model" type="text" class="sbs-input" [(ngModel)]="model" (keydown.enter)="search()" placeholder="np. Level" />
+            </div>
+
+            <button type="button" class="sbs-btn sbs-btn--primary sbs-btn--search" [disabled]="searching" (click)="search()">
+              {{ searching ? 'Szukanie…' : 'Sprawdź' }}
+            </button>
           </div>
 
-          <button type="button" class="sbs-more-toggle" (click)="toggleMore()" [attr.aria-expanded]="moreOpen">
-            {{ moreOpen ? 'Ukryj markę i model' : 'Dodaj markę i model (opcjonalnie)' }}
-          </button>
+          @if (frameTooShort) {
+            <p id="bd-frame-err" class="sbs-field-error" role="alert">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 8v5M12 16h.01"></path></svg>
+              Numer ramy musi mieć co najmniej 4 znaki. Możesz też wpisać samą markę i model.
+            </p>
+          }
 
-          <div class="sbs-field sbs-field--extra" [class.sbs-field--collapsed]="!moreOpen">
-            <label for="bd-brand">Marka <span>(opcjonalnie)</span></label>
-            <input id="bd-brand" type="text" class="sbs-input" [(ngModel)]="brand" (keydown.enter)="search()" placeholder="np. Kross" />
+          <div class="sbs-search-meta">
+            <span>Wpisz numer ramy albo markę i model.</span>
+            <a href="javascript:void(0)" (click)="scrollTo('numer-ramy')">Gdzie znaleźć numer ramy?</a>
           </div>
-          <div class="sbs-field sbs-field--extra" [class.sbs-field--collapsed]="!moreOpen">
-            <label for="bd-model">Model <span>(opcjonalnie)</span></label>
-            <input id="bd-model" type="text" class="sbs-input" [(ngModel)]="model" (keydown.enter)="search()" placeholder="np. Level" />
-          </div>
-
-          <button type="button" class="sbs-btn sbs-btn--primary sbs-btn--search" [disabled]="searching" (click)="search()">
-            {{ searching ? 'Szukanie…' : 'Sprawdź' }}
-          </button>
-        </div>
-
-        <p id="bd-frame-err" class="sbs-field-error" role="alert" *ngIf="frameTooShort">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 8v5M12 16h.01"></path></svg>
-          Numer ramy musi mieć co najmniej 4 znaki. Możesz też wpisać samą markę i model.
-        </p>
-
-        <div class="sbs-search-meta">
-          <span>Wpisz numer ramy albo markę i model.</span>
-          <a href="javascript:void(0)" (click)="scrollTo('numer-ramy')">Gdzie znaleźć numer ramy?</a>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ===== WYNIKI ===== -->
-  <div class="sbs-results-slot" aria-live="polite">
-
-    <!-- Szukanie -->
-    <section class="sbs-result sbs-result--narrow" *ngIf="searching">
-      <div class="sbs-result-panel sbs-loading">
-        <div class="sbs-skeleton sbs-skeleton--photo"></div>
-        <div class="sbs-loading-lines">
-          <strong>Sprawdzamy bazę CycloPick i zewnętrzne źródła…</strong>
-          <div class="sbs-skeleton sbs-skeleton--line" style="width: 70%"></div>
-          <div class="sbs-skeleton sbs-skeleton--line" style="width: 45%"></div>
         </div>
       </div>
     </section>
 
-    <!-- Błąd połączenia -->
-    <section class="sbs-result sbs-result--narrow" role="alert" *ngIf="!searching && searchError">
-      <div class="sbs-result-panel sbs-result-panel--error">
-        <span class="sbs-badge-icon sbs-badge-icon--error">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 8v5M12 16h.01"></path></svg>
-        </span>
-        <div class="sbs-result-text">
-          <h2>Nie udało się sprawdzić numeru</h2>
-          <span>To problem po naszej stronie albo z połączeniem. Spróbuj ponownie za chwilę.</span>
-        </div>
-        <button type="button" class="sbs-btn sbs-btn--secondary" (click)="search()">Spróbuj ponownie</button>
-      </div>
-    </section>
+    <!-- ===== WYNIKI ===== -->
+    <div class="sbs-results-slot" aria-live="polite">
 
-    <ng-container *ngIf="hasSearched && !searching && !searchError">
+      <!-- Szukanie -->
+      @if (searching) {
+        <section class="sbs-result sbs-result--narrow">
+          <div class="sbs-result-panel sbs-loading">
+            <div class="sbs-skeleton sbs-skeleton--photo"></div>
+            <div class="sbs-loading-lines">
+              <strong>Sprawdzamy bazę CycloPick i zewnętrzne źródła…</strong>
+              <div class="sbs-skeleton sbs-skeleton--line" style="width: 70%"></div>
+              <div class="sbs-skeleton sbs-skeleton--line" style="width: 45%"></div>
+            </div>
+          </div>
+        </section>
+      }
 
-      <!-- Nie znaleziono -->
-      <section class="sbs-result sbs-result--narrow" *ngIf="results.length === 0">
-        <div class="sbs-result-panel">
-          <div class="sbs-notfound-head">
-            <span class="sbs-badge-icon sbs-badge-icon--ok">
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg>
+      <!-- Błąd połączenia -->
+      @if (!searching && searchError) {
+        <section class="sbs-result sbs-result--narrow" role="alert">
+          <div class="sbs-result-panel sbs-result-panel--error">
+            <span class="sbs-badge-icon sbs-badge-icon--error">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 8v5M12 16h.01"></path></svg>
             </span>
             <div class="sbs-result-text">
-              <h2>{{ lastSearchByFrame ? 'Brak zgłoszeń dla numeru ' + frameNumber.trim() : 'Brak zgłoszeń dla podanych danych' }}</h2>
-              <span>
-                Nikt nie zgłosił tego numeru w naszej bazie ani w dostępnych zewnętrznych źródłach. To nie
-                potwierdza legalnego pochodzenia roweru — kradzież mogła nie zostać jeszcze zgłoszona
-                albo została zgłoszona gdzie indziej.
-              </span>
+              <h2>Nie udało się sprawdzić numeru</h2>
+              <span>To problem po naszej stronie albo z połączeniem. Spróbuj ponownie za chwilę.</span>
             </div>
+            <button type="button" class="sbs-btn sbs-btn--secondary" (click)="search()">Spróbuj ponownie</button>
           </div>
-          <div class="sbs-notfound-cta">
-            <div class="sbs-notfound-cta-text">
-              <strong>Kupujesz ten rower? Zabezpiecz go od pierwszego dnia.</strong>
-              <span>Dodaj numer ramy, zdjęcia i dowód zakupu do CycloPick. Jeśli rower zginie, zgłosisz kradzież jednym kliknięciem.</span>
-            </div>
-            <a routerLink="/register" class="sbs-btn sbs-btn--primary">Załóż darmowe konto</a>
-          </div>
-        </div>
-      </section>
+        </section>
+      }
 
-      <!-- Znaleziono: jeden wynik po numerze ramy -->
-      <section class="sbs-result sbs-result--narrow" *ngIf="results.length > 0 && isSingleResult">
-        <div class="sbs-result-panel sbs-result-panel--found">
-          <div class="sbs-found-head">
-            <span class="sbs-badge-icon sbs-badge-icon--warn">
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 9v4M12 17h.01"></path><path d="M10.3 3.9L2.4 18a2 2 0 0 0 1.7 3h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"></path></svg>
-            </span>
-            <div class="sbs-result-text">
-              <h2>Ten numer ramy został zgłoszony jako skradziony</h2>
-              <span>Numer <strong>{{ results[0].frameNumber }}</strong> jest w bazie. To sygnał ostrzegawczy, nie wyrok.</span>
-            </div>
-          </div>
-
-          <div class="sbs-found-body">
-            <div class="sbs-gallery">
-              <ng-container *ngIf="results[0].source === 'INTERNAL'; else externalNoPhoto">
-                <ng-container *ngIf="allPhotos(results[0]).length > 0; else internalNoPhoto">
-                  <button type="button" class="sbs-gallery-main" (click)="openLightbox(results[0], selectedPhotoIndex)" aria-label="Powiększ zdjęcie">
-                    <img [src]="allPhotos(results[0])[selectedPhotoIndex]" alt="Zdjęcie zgłoszonego roweru" />
-                  </button>
-                  <div class="sbs-gallery-thumbs" *ngIf="allPhotos(results[0]).length > 1">
-                    <button
-                      type="button"
-                      *ngFor="let url of allPhotos(results[0]); let i = index"
-                      [class.active]="i === selectedPhotoIndex"
-                      [attr.aria-label]="'Pokaż zdjęcie ' + (i + 1)"
-                      [attr.aria-pressed]="i === selectedPhotoIndex"
-                      (click)="selectPhoto(i)">
-                      <img [src]="url" alt="" />
-                    </button>
-                  </div>
-                </ng-container>
-                <ng-template #internalNoPhoto>
-                  <div class="sbs-no-photo">Brak zdjęcia</div>
-                </ng-template>
-              </ng-container>
-              <ng-template #externalNoPhoto>
-                <div class="sbs-no-photo sbs-no-photo--external">
-                  <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"></rect><path d="M3 15l5-5 4 4 3-3 6 6"></path><path d="M3 3l18 18"></path></svg>
-                  <span>Zgłoszenie bez zdjęć</span>
+      @if (hasSearched && !searching && !searchError) {
+        <!-- Nie znaleziono -->
+        @if (results.length === 0) {
+          <section class="sbs-result sbs-result--narrow">
+            <div class="sbs-result-panel">
+              <div class="sbs-notfound-head">
+                <span class="sbs-badge-icon sbs-badge-icon--ok">
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg>
+                </span>
+                <div class="sbs-result-text">
+                  <h2>{{ lastSearchByFrame ? 'Brak zgłoszeń dla numeru ' + frameNumber.trim() : 'Brak zgłoszeń dla podanych danych' }}</h2>
+                  <span>
+                    Nikt nie zgłosił tego numeru w naszej bazie ani w dostępnych zewnętrznych źródłach. To nie
+                    potwierdza legalnego pochodzenia roweru — kradzież mogła nie zostać jeszcze zgłoszona
+                    albo została zgłoszona gdzie indziej.
+                  </span>
                 </div>
-              </ng-template>
-            </div>
-
-            <div class="sbs-found-info">
-              <dl class="sbs-facts">
-                <div><dt>Rower</dt><dd>{{ resultName(results[0]) }}</dd></div>
-                <div><dt>Numer ramy</dt><dd class="sbs-mono">{{ results[0].frameNumber }}</dd></div>
-                <div class="sbs-facts-wide">
-                  <dt>Źródło zgłoszenia</dt>
-                  <dd><span class="sbs-source-pill">{{ results[0].source === 'INTERNAL' ? 'Zgłoszenie w CycloPick' : 'Zewnętrzna baza' }}</span></dd>
-                </div>
-              </dl>
-
-              <div class="sbs-note">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 11v5M12 8h.01"></path></svg>
-                <span>Numery ram nie są unikalne między producentami. Zanim uznasz rower za skradziony, porównaj markę, model i zdjęcia.</span>
               </div>
-
-              <div class="sbs-what-now">
-                <strong>Co teraz zrobić?</strong>
-                <ol>
-                  <li>Nie płać i nie wpłacaj zaliczki.</li>
-                  <li>Porównaj rower ze zgłoszeniem i zapytaj sprzedającego o dowód zakupu.</li>
-                  <li>Jeśli podejrzewasz kradzież, zgłoś to Policji.</li>
-                </ol>
+              <div class="sbs-notfound-cta">
+                <div class="sbs-notfound-cta-text">
+                  <strong>Kupujesz ten rower? Zabezpiecz go od pierwszego dnia.</strong>
+                  <span>Dodaj numer ramy, zdjęcia i dowód zakupu do CycloPick. Jeśli rower zginie, zgłosisz kradzież jednym kliknięciem.</span>
+                </div>
+                <a routerLink="/register" class="sbs-btn sbs-btn--primary">Załóż darmowe konto</a>
               </div>
-
-              <ng-container *ngIf="results[0].source === 'INTERNAL'; else externalHint">
-                <div class="sbs-found-actions">
-                  <button type="button" class="sbs-btn sbs-btn--warn" (click)="openContactModal(results[0])">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"></rect><path d="M3 7l9 6 9-6"></path></svg>
-                    Znalazłem ten rower
-                  </button>
-                  <button type="button" class="sbs-btn sbs-btn--secondary" (click)="resetSearch()">Sprawdź inny numer</button>
+            </div>
+          </section>
+        }
+        <!-- Znaleziono: jeden wynik po numerze ramy -->
+        @if (results.length > 0 && isSingleResult) {
+          <section class="sbs-result sbs-result--narrow">
+            <div class="sbs-result-panel sbs-result-panel--found">
+              <div class="sbs-found-head">
+                <span class="sbs-badge-icon sbs-badge-icon--warn">
+                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 9v4M12 17h.01"></path><path d="M10.3 3.9L2.4 18a2 2 0 0 0 1.7 3h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"></path></svg>
+                </span>
+                <div class="sbs-result-text">
+                  <h2>Ten numer ramy został zgłoszony jako skradziony</h2>
+                  <span>Numer <strong>{{ results[0].frameNumber }}</strong> jest w bazie. To sygnał ostrzegawczy, nie wyrok.</span>
                 </div>
-                <span class="sbs-small">Wiadomość wyślemy mailem przez CycloPick. Zgłaszający dostanie Twoje imię, e-mail i treść wiadomości — jego danych nie pokazujemy.</span>
-              </ng-container>
-              <ng-template #externalHint>
-                <span class="sbs-small">To zgłoszenie pochodzi z zewnętrznej bazy — nie możemy przekazać wiadomości osobie, która je dodała.</span>
-                <button type="button" class="sbs-btn sbs-btn--secondary sbs-btn--fit" (click)="resetSearch()">Sprawdź inny numer</button>
-              </ng-template>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- Znaleziono: lista (marka i model albo kilka zgłoszeń z tym numerem) -->
-      <section class="sbs-result" *ngIf="results.length > 0 && !isSingleResult">
-        <div class="sbs-result-panel sbs-result-panel--found">
-          <div class="sbs-found-head">
-            <span class="sbs-badge-icon sbs-badge-icon--warn">
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 9v4M12 17h.01"></path><path d="M10.3 3.9L2.4 18a2 2 0 0 0 1.7 3h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"></path></svg>
-            </span>
-            <div class="sbs-result-text">
-              <h2>{{ listTitle }}</h2>
-              <span>{{ listSubtitle }}</span>
-            </div>
-          </div>
-
-          <div class="sbs-list-body">
-            <div class="sbs-note" *ngIf="lastSearchByFrame">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 11v5M12 8h.01"></path></svg>
-              <span><strong>Który to rower?</strong> Ten sam numer może mieć kilka rowerów różnych producentów. Porównaj markę, model i zdjęcia z rowerem, który oglądasz — pasować może jedno zgłoszenie albo żadne.</span>
-            </div>
-            <div class="sbs-list-grid">
-              <article class="sbs-list-card" *ngFor="let bicycle of results">
-                <div class="sbs-list-photo" *ngIf="bicycle.source === 'INTERNAL'; else listNoPhoto">
-                  <img *ngIf="bicycle.mainPhotoUrl" [src]="bicycle.mainPhotoUrl" alt="Zdjęcie roweru" loading="lazy" (click)="allPhotos(bicycle).length > 0 && openLightbox(bicycle, 0)" />
-                  <span *ngIf="!bicycle.mainPhotoUrl">Brak zdjęcia</span>
-                </div>
-                <ng-template #listNoPhoto>
-                  <div class="sbs-list-photo sbs-list-photo--external">
-                    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"></rect><path d="M3 15l5-5 4 4 3-3 6 6"></path><path d="M3 3l18 18"></path></svg>
-                    Bez zdjęć
-                  </div>
-                </ng-template>
-                <div class="sbs-list-info">
-                  <div class="sbs-list-title-row">
-                    <h3>{{ resultName(bicycle) }}</h3>
-                    <span class="sbs-source-pill sbs-source-pill--small">{{ bicycle.source === 'INTERNAL' ? 'CycloPick' : 'Zewnętrzna baza' }}</span>
-                  </div>
-                  <span class="sbs-list-frame">Nr ramy: <strong class="sbs-mono">{{ bicycle.frameNumber }}</strong></span>
-                  <span class="sbs-list-photos" *ngIf="bicycle.source === 'INTERNAL' && photoCountLabel(bicycle)">{{ photoCountLabel(bicycle) }}</span>
-                  <button type="button" class="sbs-list-contact" *ngIf="bicycle.source === 'INTERNAL'" (click)="openContactModal(bicycle)">Znalazłem ten rower</button>
-                  <span class="sbs-small" *ngIf="bicycle.source === 'EXTERNAL'">Zgłoszenie z zewnętrznej bazy — bez możliwości kontaktu przez CycloPick.</span>
-                </div>
-              </article>
-            </div>
-            <div class="sbs-list-footer sbs-list-footer--steps" *ngIf="lastSearchByFrame">
-              <div class="sbs-what-now">
-                <strong>Co teraz zrobić?</strong>
-                <ol>
-                  <li>Nie płać i nie wpłacaj zaliczki, dopóki nie wykluczysz każdego zgłoszenia.</li>
-                  <li>Porównaj rower ze zgłoszeniami i zapytaj sprzedającego o dowód zakupu.</li>
-                  <li>Jeśli któreś zgłoszenie pasuje, zgłoś to Policji.</li>
-                </ol>
               </div>
-              <button type="button" class="sbs-btn sbs-btn--secondary" (click)="resetSearch()">Sprawdź inny numer</button>
+              <div class="sbs-found-body">
+                <div class="sbs-gallery">
+                  @if (results[0].source === 'INTERNAL') {
+                    @if (allPhotos(results[0]).length > 0) {
+                      <button type="button" class="sbs-gallery-main" (click)="openLightbox(results[0], selectedPhotoIndex)" aria-label="Powiększ zdjęcie">
+                        <img [src]="allPhotos(results[0])[selectedPhotoIndex]" alt="Zdjęcie zgłoszonego roweru" />
+                      </button>
+                      @if (allPhotos(results[0]).length > 1) {
+                        <div class="sbs-gallery-thumbs">
+                          @for (url of allPhotos(results[0]); track url; let i = $index) {
+                            <button
+                              type="button"
+                              [class.active]="i === selectedPhotoIndex"
+                              [attr.aria-label]="'Pokaż zdjęcie ' + (i + 1)"
+                              [attr.aria-pressed]="i === selectedPhotoIndex"
+                              (click)="selectPhoto(i)">
+                              <img [src]="url" alt="" />
+                            </button>
+                          }
+                        </div>
+                      }
+                    } @else {
+                      <div class="sbs-no-photo">Brak zdjęcia</div>
+                    }
+                  } @else {
+                    <div class="sbs-no-photo sbs-no-photo--external">
+                      <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"></rect><path d="M3 15l5-5 4 4 3-3 6 6"></path><path d="M3 3l18 18"></path></svg>
+                      <span>Zgłoszenie bez zdjęć</span>
+                    </div>
+                  }
+                </div>
+                <div class="sbs-found-info">
+                  <dl class="sbs-facts">
+                    <div><dt>Rower</dt><dd>{{ resultName(results[0]) }}</dd></div>
+                    <div><dt>Numer ramy</dt><dd class="sbs-mono">{{ results[0].frameNumber }}</dd></div>
+                    <div class="sbs-facts-wide">
+                      <dt>Źródło zgłoszenia</dt>
+                      <dd><span class="sbs-source-pill">{{ results[0].source === 'INTERNAL' ? 'Zgłoszenie w CycloPick' : 'Zewnętrzna baza' }}</span></dd>
+                    </div>
+                  </dl>
+                  <div class="sbs-note">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 11v5M12 8h.01"></path></svg>
+                    <span>Numery ram nie są unikalne między producentami. Zanim uznasz rower za skradziony, porównaj markę, model i zdjęcia.</span>
+                  </div>
+                  <div class="sbs-what-now">
+                    <strong>Co teraz zrobić?</strong>
+                    <ol>
+                      <li>Nie płać i nie wpłacaj zaliczki.</li>
+                      <li>Porównaj rower ze zgłoszeniem i zapytaj sprzedającego o dowód zakupu.</li>
+                      <li>Jeśli podejrzewasz kradzież, zgłoś to Policji.</li>
+                    </ol>
+                  </div>
+                  @if (results[0].source === 'INTERNAL') {
+                    <div class="sbs-found-actions">
+                      <button type="button" class="sbs-btn sbs-btn--warn" (click)="openContactModal(results[0])">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"></rect><path d="M3 7l9 6 9-6"></path></svg>
+                        Znalazłem ten rower
+                      </button>
+                      <button type="button" class="sbs-btn sbs-btn--secondary" (click)="resetSearch()">Sprawdź inny numer</button>
+                    </div>
+                    <span class="sbs-small">Wiadomość wyślemy mailem przez CycloPick. Zgłaszający dostanie Twoje imię, e-mail i treść wiadomości — jego danych nie pokazujemy.</span>
+                  } @else {
+                    <span class="sbs-small">To zgłoszenie pochodzi z zewnętrznej bazy — nie możemy przekazać wiadomości osobie, która je dodała.</span>
+                    <button type="button" class="sbs-btn sbs-btn--secondary sbs-btn--fit" (click)="resetSearch()">Sprawdź inny numer</button>
+                  }
+                </div>
+              </div>
             </div>
-            <div class="sbs-list-footer" *ngIf="!lastSearchByFrame">
-              <span>Znasz numer ramy? Wyszukiwanie po numerze daje dokładniejszy wynik.</span>
-              <button type="button" class="sbs-btn sbs-btn--secondary" (click)="resetSearch()">Wyszukaj po numerze ramy</button>
+          </section>
+        }
+        <!-- Znaleziono: lista (marka i model albo kilka zgłoszeń z tym numerem) -->
+        @if (results.length > 0 && !isSingleResult) {
+          <section class="sbs-result">
+            <div class="sbs-result-panel sbs-result-panel--found">
+              <div class="sbs-found-head">
+                <span class="sbs-badge-icon sbs-badge-icon--warn">
+                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 9v4M12 17h.01"></path><path d="M10.3 3.9L2.4 18a2 2 0 0 0 1.7 3h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"></path></svg>
+                </span>
+                <div class="sbs-result-text">
+                  <h2>{{ listTitle }}</h2>
+                  <span>{{ listSubtitle }}</span>
+                </div>
+              </div>
+              <div class="sbs-list-body">
+                @if (lastSearchByFrame) {
+                  <div class="sbs-note">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 11v5M12 8h.01"></path></svg>
+                    <span><strong>Który to rower?</strong> Ten sam numer może mieć kilka rowerów różnych producentów. Porównaj markę, model i zdjęcia z rowerem, który oglądasz — pasować może jedno zgłoszenie albo żadne.</span>
+                  </div>
+                }
+                <div class="sbs-list-grid">
+                  @for (bicycle of results; track bicycle) {
+                    <article class="sbs-list-card">
+                      @if (bicycle.source === 'INTERNAL') {
+                        <div class="sbs-list-photo">
+                          @if (bicycle.mainPhotoUrl) {
+                            <img [src]="bicycle.mainPhotoUrl" alt="Zdjęcie roweru" loading="lazy" (click)="allPhotos(bicycle).length > 0 && openLightbox(bicycle, 0)" />
+                          }
+                          @if (!bicycle.mainPhotoUrl) {
+                            <span>Brak zdjęcia</span>
+                          }
+                        </div>
+                      } @else {
+                        <div class="sbs-list-photo sbs-list-photo--external">
+                          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"></rect><path d="M3 15l5-5 4 4 3-3 6 6"></path><path d="M3 3l18 18"></path></svg>
+                          Bez zdjęć
+                        </div>
+                      }
+                      <div class="sbs-list-info">
+                        <div class="sbs-list-title-row">
+                          <h3>{{ resultName(bicycle) }}</h3>
+                          <span class="sbs-source-pill sbs-source-pill--small">{{ bicycle.source === 'INTERNAL' ? 'CycloPick' : 'Zewnętrzna baza' }}</span>
+                        </div>
+                        <span class="sbs-list-frame">Nr ramy: <strong class="sbs-mono">{{ bicycle.frameNumber }}</strong></span>
+                        @if (bicycle.source === 'INTERNAL' && photoCountLabel(bicycle)) {
+                          <span class="sbs-list-photos">{{ photoCountLabel(bicycle) }}</span>
+                        }
+                        @if (bicycle.source === 'INTERNAL') {
+                          <button type="button" class="sbs-list-contact" (click)="openContactModal(bicycle)">Znalazłem ten rower</button>
+                        }
+                        @if (bicycle.source === 'EXTERNAL') {
+                          <span class="sbs-small">Zgłoszenie z zewnętrznej bazy — bez możliwości kontaktu przez CycloPick.</span>
+                        }
+                      </div>
+                    </article>
+                  }
+                </div>
+                @if (lastSearchByFrame) {
+                  <div class="sbs-list-footer sbs-list-footer--steps">
+                    <div class="sbs-what-now">
+                      <strong>Co teraz zrobić?</strong>
+                      <ol>
+                        <li>Nie płać i nie wpłacaj zaliczki, dopóki nie wykluczysz każdego zgłoszenia.</li>
+                        <li>Porównaj rower ze zgłoszeniami i zapytaj sprzedającego o dowód zakupu.</li>
+                        <li>Jeśli któreś zgłoszenie pasuje, zgłoś to Policji.</li>
+                      </ol>
+                    </div>
+                    <button type="button" class="sbs-btn sbs-btn--secondary" (click)="resetSearch()">Sprawdź inny numer</button>
+                  </div>
+                }
+                @if (!lastSearchByFrame) {
+                  <div class="sbs-list-footer">
+                    <span>Znasz numer ramy? Wyszukiwanie po numerze daje dokładniejszy wynik.</span>
+                    <button type="button" class="sbs-btn sbs-btn--secondary" (click)="resetSearch()">Wyszukaj po numerze ramy</button>
+                  </div>
+                }
+              </div>
             </div>
-          </div>
-        </div>
-      </section>
-    </ng-container>
-  </div>
-
-  <!-- ===== CO CHCESZ ZROBIĆ? ===== -->
-  <section class="sbs-section sbs-section--wide" aria-labelledby="todo-heading">
-    <h2 id="todo-heading" class="sbs-h2 sbs-h2--center">Co chcesz zrobić?</h2>
-    <div class="sbs-todo-grid">
-
-      <div class="sbs-todo-card">
-        <span class="sbs-todo-icon">
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg>
-        </span>
-        <h3>Kupuję używany rower</h3>
-        <ol>
-          <li>Poproś sprzedającego o numer ramy przed wpłatą zaliczki.</li>
-          <li>Sprawdź numer w wyszukiwarce na tej stronie.</li>
-          <li>Jeśli numer jest w bazie, nie finalizuj transakcji.</li>
-          <li>Jeśli coś budzi Twoje podejrzenia, nawet bez trafienia w bazie — zgłoś to Policji.</li>
-        </ol>
-        <p class="sbs-small">Brak wyniku w bazie nie jest dowodem legalnego pochodzenia roweru.</p>
-        <button type="button" class="sbs-btn sbs-btn--primary sbs-btn--fit sbs-push" (click)="scrollToSearch()">Sprawdź numer ramy</button>
-      </div>
-
-      <div class="sbs-todo-card sbs-todo-card--warn">
-        <span class="sbs-todo-icon sbs-todo-icon--warn">
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 5-3.5 8.5-7 10-3.5-1.5-7-5-7-10V6l7-3z"></path><path d="M12 8v5M12 16h.01"></path></svg>
-        </span>
-        <h3>Ukradziono mi rower</h3>
-        <p>Zgłoszenie w bazie CycloPick jest bezpłatne. Wymaga konta, ale nie musisz go mieć wcześniej — możesz założyć je dopiero teraz, po kradzieży.</p>
-        <p>Dodaj rower (marka, model, numer ramy, zdjęcie) i oznacz go jako skradziony. Zgłoszenie w CycloPick nie zastępuje zgłoszenia na Policji — zrób oba.</p>
-        <a routerLink="/register" class="sbs-btn sbs-btn--warn sbs-btn--fit sbs-push">Zgłoś skradziony rower</a>
-      </div>
-
-      <div class="sbs-todo-card sbs-todo-card--featured">
-        <span class="sbs-todo-tag">Najlepiej zanim coś się stanie</span>
-        <span class="sbs-todo-icon sbs-todo-icon--solid">
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg>
-        </span>
-        <h3>Chcę zabezpieczyć swój rower</h3>
-        <p>Zapisz numer ramy, zdjęcia i dowód zakupu w CycloPick, póki rower jest Twój. Gdy zginie, zgłosisz kradzież jednym kliknięciem, a dokumenty dla Policji i ubezpieczyciela będziesz mieć pod ręką.</p>
-        <a routerLink="/register" class="sbs-btn sbs-btn--primary sbs-btn--fit sbs-push">Załóż darmowe konto</a>
-      </div>
+          </section>
+        }
+      }
     </div>
-  </section>
 
-  <!-- ===== GDZIE ZNALEŹĆ NUMER RAMY ===== -->
-  <section class="sbs-band sbs-band--bordered" id="numer-ramy" aria-labelledby="where-heading">
-    <div class="sbs-section sbs-split">
-      <div class="sbs-illustration">
-        <div class="sbs-illustration-frame">
-          <img src="assets/images/schemat-roweru.jpg" alt="Schemat roweru z zaznaczonymi miejscami, w których znajduje się numer ramy" width="612" height="408" loading="lazy" />
-          <span class="sbs-marker" style="left: 45.4%; top: 68%" aria-hidden="true">1</span>
-          <span class="sbs-marker" style="left: 27%; top: 56%" aria-hidden="true">2</span>
-          <span class="sbs-marker" style="left: 69.4%; top: 24.5%" aria-hidden="true">3</span>
-        </div>
-      </div>
-      <div class="sbs-split-text">
-        <h2 id="where-heading" class="sbs-h2">Gdzie znaleźć numer ramy?</h2>
-        <p class="sbs-lead">Numer ramy jest wybity lub wygrawerowany na ramie. Najczęściej znajdziesz go w jednym z tych miejsc:</p>
-        <ol class="sbs-numbered">
-          <li><span class="sbs-num">1</span><span><strong>Pod suportem</strong><br><span class="sbs-sub">Najczęstsze miejsce. Odwróć rower i spójrz od spodu, tam gdzie mocowane są korby.</span></span></li>
-          <li><span class="sbs-num">2</span><span><strong>Na tylnym haku lub rurze podsiodłowej</strong><br><span class="sbs-sub">Przy tylnym kole albo nisko na rurze pod siodełkiem.</span></span></li>
-          <li><span class="sbs-num">3</span><span><strong>Na główce ramy</strong><br><span class="sbs-sub">Z przodu, pod kierownicą — częściej w starszych rowerach.</span></span></li>
-        </ol>
-        <p class="sbs-note sbs-note--plain">Numer bywa przykryty brudem lub lakierem — przetrzyj to miejsce i zrób zdjęcie. Przepisz wszystkie litery i cyfry, bez spacji.</p>
-      </div>
-    </div>
-  </section>
+    <!-- ===== CO CHCESZ ZROBIĆ? ===== -->
+    <section class="sbs-section sbs-section--wide" aria-labelledby="todo-heading">
+      <h2 id="todo-heading" class="sbs-h2 sbs-h2--center">Co chcesz zrobić?</h2>
+      <div class="sbs-todo-grid">
 
-  <!-- ===== ZABEZPIECZ ROWER ===== -->
-  <section class="sbs-band sbs-band--green" id="zabezpiecz" aria-labelledby="secure-heading">
-    <div class="sbs-section sbs-split">
-      <div class="sbs-split-text">
-        <h2 id="secure-heading" class="sbs-h2">Zabezpiecz rower, zanim będzie za późno</h2>
-        <p class="sbs-lead">Po kradzieży liczy się czas, a numer ramy i zdjęcia są wtedy zwykle trudne do znalezienia. Zapisz je teraz — to zajmie kilka minut.</p>
-        <ol class="sbs-numbered sbs-numbered--solid">
-          <li><span class="sbs-num">1</span><span><strong>Załóż darmowe konto</strong><br><span class="sbs-sub">Wystarczy e-mail.</span></span></li>
-          <li><span class="sbs-num">2</span><span><strong>Dodaj rower</strong><br><span class="sbs-sub">Numer ramy, zdjęcia, dowód zakupu i kartę gwarancyjną.</span></span></li>
-          <li><span class="sbs-num">3</span><span><strong>Gdy rower zginie — jedno kliknięcie</strong><br><span class="sbs-sub">„Zgłoś kradzież” i rower trafia do bazy sprawdzanej przez serwisy CycloPick.</span></span></li>
-        </ol>
-        <div class="sbs-secure-cta">
-          <a routerLink="/register" class="sbs-btn sbs-btn--primary sbs-btn--large">Załóż darmowe konto</a>
-          <span class="sbs-small">Twoje dane pozostają prywatne — nikt nie zobaczy Twojego telefonu ani adresu.</span>
-        </div>
-      </div>
-
-      <div class="sbs-passport" aria-hidden="true">
-        <div class="sbs-passport-photo">
-          <img src="assets/images/schemat-roweru.jpg" alt="" width="612" height="408" loading="lazy" />
-        </div>
-        <div class="sbs-passport-head">
-          <div><strong>Mój rower</strong><span>Szosowy</span></div>
-          <span class="sbs-pill-ok">Zabezpieczony</span>
-        </div>
-        <div class="sbs-passport-rows">
-          <div><span>Numer ramy</span><strong class="sbs-mono">WTU•••••789</strong></div>
-          <div><span>Dowód zakupu</span><span class="sbs-ok">✓ dodany</span></div>
-          <div><span>Karta gwarancyjna</span><span class="sbs-ok">✓ dodana</span></div>
-        </div>
-        <div class="sbs-passport-btn">Zgłoś kradzież</div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ===== CZYM SIĘ RÓŻNIMY ===== -->
-  <section class="sbs-section sbs-section--wide" aria-labelledby="diff-heading">
-    <div class="sbs-eyebrow-block">
-      <span class="sbs-eyebrow">Dlaczego ta baza</span>
-      <h2 id="diff-heading" class="sbs-h2 sbs-h2--center">Czym różnimy się od innych baz skradzionych rowerów</h2>
-    </div>
-    <div class="sbs-diff-grid">
-      <div class="sbs-diff-card" *ngFor="let f of features">
-        <span class="sbs-dot"></span>
-        <div>
-          <h3>{{ f.title }}</h3>
-          <p>{{ f.text }}</p>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ===== MISJA ===== -->
-  <section class="sbs-mission" aria-labelledby="mission-heading">
-    <div class="sbs-mission-inner">
-      <h2 id="mission-heading">Chcemy, żeby kradzież roweru przestała się opłacać</h2>
-      <p>
-        Im łatwiej sprawdzić numer ramy przed zakupem, tym trudniej sprzedać skradziony rower bez
-        wykrycia. Każda osoba, która sprawdza rower — kupujący albo serwis przyjmujący go do naprawy —
-        zwiększa ryzyko dla tego, kto próbuje go sprzedać.
-      </p>
-      <p>
-        Baza ma sens tylko wtedy, gdy działa długo. Zobowiązujemy się ją utrzymywać — a jeśli CycloPick
-        kiedyś przestanie istnieć, postaramy się przekazać jej prowadzenie komuś, kto będzie nią dalej
-        zarządzał, zamiast pozwolić, by zniknęła.
-      </p>
-    </div>
-  </section>
-
-  <!-- ===== FAQ ===== -->
-  <section class="sbs-section sbs-section--narrow" id="faq" aria-labelledby="faq-heading">
-    <h2 id="faq-heading" class="sbs-h2 sbs-h2--center">Najczęstsze pytania</h2>
-    <div class="sbs-faq-list">
-      <div class="sbs-faq-item" *ngFor="let item of faqData; let i = index">
-        <button type="button" class="sbs-faq-question" (click)="toggleFaq(i)" [attr.aria-expanded]="openFaqIndex === i">
-          <span>{{ item.question }}</span>
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path [attr.d]="openFaqIndex === i ? 'M6 15l6-6 6 6' : 'M6 9l6 6 6-6'"></path></svg>
-        </button>
-        <p class="sbs-faq-answer" *ngIf="openFaqIndex === i">{{ item.answer }}</p>
-      </div>
-    </div>
-  </section>
-
-  <!-- ===== API DLA FIRM ===== -->
-  <section class="sbs-band sbs-band--muted sbs-band--bordered" id="api" aria-labelledby="api-heading">
-    <div class="sbs-section sbs-api">
-      <div class="sbs-api-text">
-        <span class="sbs-eyebrow sbs-eyebrow--muted">Dla serwisów, komisów i lombardów</span>
-        <h2 id="api-heading" class="sbs-h2 sbs-h2--md">Sprawdzaj numery ram automatycznie — bezpłatne API</h2>
-        <p class="sbs-lead sbs-lead--sm">
-          Bezpłatne API pozwala automatycznie sprawdzać numery ram przyjmowanych rowerów, bez ręcznego
-          wyszukiwania. E-mail i telefon są nam potrzebne, żeby skontaktować się z Tobą w razie nadużyć
-          związanych z kluczem i móc go odwołać.
-        </p>
-      </div>
-
-      <div class="sbs-api-key" *ngIf="revealedApiKey">
-        <div class="sbs-api-key-head">
-          <span class="sbs-badge-icon sbs-badge-icon--ok sbs-badge-icon--sm">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg>
+        <div class="sbs-todo-card">
+          <span class="sbs-todo-icon">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg>
           </span>
-          <strong>Klucz API gotowy</strong>
+          <h3>Kupuję używany rower</h3>
+          <ol>
+            <li>Poproś sprzedającego o numer ramy przed wpłatą zaliczki.</li>
+            <li>Sprawdź numer w wyszukiwarce na tej stronie.</li>
+            <li>Jeśli numer jest w bazie, nie finalizuj transakcji.</li>
+            <li>Jeśli coś budzi Twoje podejrzenia, nawet bez trafienia w bazie — zgłoś to Policji.</li>
+          </ol>
+          <p class="sbs-small">Brak wyniku w bazie nie jest dowodem legalnego pochodzenia roweru.</p>
+          <button type="button" class="sbs-btn sbs-btn--primary sbs-btn--fit sbs-push" (click)="scrollToSearch()">Sprawdź numer ramy</button>
         </div>
-        <p class="sbs-api-warning">Zapisz go teraz — ze względów bezpieczeństwa nie pokażemy go ponownie.</p>
-        <div class="sbs-api-key-row">
-          <code>{{ revealedApiKey }}</code>
-          <button type="button" class="sbs-btn sbs-btn--primary" (click)="copyApiKey()">{{ apiKeyCopied ? 'Skopiowano' : 'Kopiuj' }}</button>
-        </div>
-        <span class="sbs-small">Instrukcję integracji wysłaliśmy na podany e-mail.</span>
-      </div>
 
-      <div class="sbs-api-form" *ngIf="!revealedApiKey">
-        <div class="sbs-field">
-          <label for="api-mail">E-mail *</label>
-          <input id="api-mail" type="email" class="sbs-input" [(ngModel)]="apiKeyEmail" />
+        <div class="sbs-todo-card sbs-todo-card--warn">
+          <span class="sbs-todo-icon sbs-todo-icon--warn">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 5-3.5 8.5-7 10-3.5-1.5-7-5-7-10V6l7-3z"></path><path d="M12 8v5M12 16h.01"></path></svg>
+          </span>
+          <h3>Ukradziono mi rower</h3>
+          <p>Zgłoszenie w bazie CycloPick jest bezpłatne. Wymaga konta, ale nie musisz go mieć wcześniej — możesz założyć je dopiero teraz, po kradzieży.</p>
+          <p>Dodaj rower (marka, model, numer ramy, zdjęcie) i oznacz go jako skradziony. Zgłoszenie w CycloPick nie zastępuje zgłoszenia na Policji — zrób oba.</p>
+          <a routerLink="/register" class="sbs-btn sbs-btn--warn sbs-btn--fit sbs-push">Zgłoś skradziony rower</a>
         </div>
-        <div class="sbs-field">
-          <label for="api-tel">Telefon *</label>
-          <input id="api-tel" type="tel" class="sbs-input" [(ngModel)]="apiKeyPhone" />
+
+        <div class="sbs-todo-card sbs-todo-card--featured">
+          <span class="sbs-todo-tag">Najlepiej zanim coś się stanie</span>
+          <span class="sbs-todo-icon sbs-todo-icon--solid">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg>
+          </span>
+          <h3>Chcę zabezpieczyć swój rower</h3>
+          <p>Zapisz numer ramy, zdjęcia i dowód zakupu w CycloPick, póki rower jest Twój. Gdy zginie, zgłosisz kradzież jednym kliknięciem, a dokumenty dla Policji i ubezpieczyciela będziesz mieć pod ręką.</p>
+          <a routerLink="/register" class="sbs-btn sbs-btn--primary sbs-btn--fit sbs-push">Załóż darmowe konto</a>
         </div>
-        <div class="sbs-field">
-          <label for="api-name">Imię i nazwisko</label>
-          <input id="api-name" type="text" class="sbs-input" [(ngModel)]="apiKeyName" />
+      </div>
+    </section>
+
+    <!-- ===== GDZIE ZNALEŹĆ NUMER RAMY ===== -->
+    <section class="sbs-band sbs-band--bordered" id="numer-ramy" aria-labelledby="where-heading">
+      <div class="sbs-section sbs-split">
+        <div class="sbs-illustration">
+          <div class="sbs-illustration-frame">
+            <img src="assets/images/schemat-roweru.jpg" alt="Schemat roweru z zaznaczonymi miejscami, w których znajduje się numer ramy" width="612" height="408" loading="lazy" />
+            <span class="sbs-marker" style="left: 45.4%; top: 68%" aria-hidden="true">1</span>
+            <span class="sbs-marker" style="left: 27%; top: 56%" aria-hidden="true">2</span>
+            <span class="sbs-marker" style="left: 69.4%; top: 24.5%" aria-hidden="true">3</span>
+          </div>
         </div>
-        <div class="sbs-field">
-          <label for="api-firm">Firma</label>
-          <input id="api-firm" type="text" class="sbs-input" [(ngModel)]="apiKeyCompany" />
+        <div class="sbs-split-text">
+          <h2 id="where-heading" class="sbs-h2">Gdzie znaleźć numer ramy?</h2>
+          <p class="sbs-lead">Numer ramy jest wybity lub wygrawerowany na ramie. Najczęściej znajdziesz go w jednym z tych miejsc:</p>
+          <ol class="sbs-numbered">
+            <li><span class="sbs-num">1</span><span><strong>Pod suportem</strong><br><span class="sbs-sub">Najczęstsze miejsce. Odwróć rower i spójrz od spodu, tam gdzie mocowane są korby.</span></span></li>
+            <li><span class="sbs-num">2</span><span><strong>Na tylnym haku lub rurze podsiodłowej</strong><br><span class="sbs-sub">Przy tylnym kole albo nisko na rurze pod siodełkiem.</span></span></li>
+            <li><span class="sbs-num">3</span><span><strong>Na główce ramy</strong><br><span class="sbs-sub">Z przodu, pod kierownicą — częściej w starszych rowerach.</span></span></li>
+          </ol>
+          <p class="sbs-note sbs-note--plain">Numer bywa przykryty brudem lub lakierem — przetrzyj to miejsce i zrób zdjęcie. Przepisz wszystkie litery i cyfry, bez spacji.</p>
         </div>
-        <div class="sbs-check sbs-api-form-wide">
-          <input id="api-ok" type="checkbox" [(ngModel)]="apiKeyPrivacyAccepted" name="apiKeyPrivacyAccepted" />
-          <label for="api-ok">Akceptuję <a routerLink="/privacy-policy" target="_blank">politykę prywatności</a> i wyrażam zgodę na przetwarzanie podanych danych w celu obsługi klucza API. *</label>
+      </div>
+    </section>
+
+    <!-- ===== ZABEZPIECZ ROWER ===== -->
+    <section class="sbs-band sbs-band--green" id="zabezpiecz" aria-labelledby="secure-heading">
+      <div class="sbs-section sbs-split">
+        <div class="sbs-split-text">
+          <h2 id="secure-heading" class="sbs-h2">Zabezpiecz rower, zanim będzie za późno</h2>
+          <p class="sbs-lead">Po kradzieży liczy się czas, a numer ramy i zdjęcia są wtedy zwykle trudne do znalezienia. Zapisz je teraz — to zajmie kilka minut.</p>
+          <ol class="sbs-numbered sbs-numbered--solid">
+            <li><span class="sbs-num">1</span><span><strong>Załóż darmowe konto</strong><br><span class="sbs-sub">Wystarczy e-mail.</span></span></li>
+            <li><span class="sbs-num">2</span><span><strong>Dodaj rower</strong><br><span class="sbs-sub">Numer ramy, zdjęcia, dowód zakupu i kartę gwarancyjną.</span></span></li>
+            <li><span class="sbs-num">3</span><span><strong>Gdy rower zginie — jedno kliknięcie</strong><br><span class="sbs-sub">„Zgłoś kradzież” i rower trafia do bazy sprawdzanej przez serwisy CycloPick.</span></span></li>
+          </ol>
+          <div class="sbs-secure-cta">
+            <a routerLink="/register" class="sbs-btn sbs-btn--primary sbs-btn--large">Załóż darmowe konto</a>
+            <span class="sbs-small">Twoje dane pozostają prywatne — nikt nie zobaczy Twojego telefonu ani adresu.</span>
+          </div>
         </div>
-        <button type="button" class="sbs-btn sbs-btn--secondary sbs-api-form-wide sbs-btn--fit" [disabled]="!isApiKeyFormValid || registeringApiKey" (click)="registerApiKey()">
-          {{ registeringApiKey ? 'Generowanie…' : 'Wygeneruj klucz API' }}
-        </button>
+
+        <div class="sbs-passport" aria-hidden="true">
+          <div class="sbs-passport-photo">
+            <img src="assets/images/schemat-roweru.jpg" alt="" width="612" height="408" loading="lazy" />
+          </div>
+          <div class="sbs-passport-head">
+            <div><strong>Mój rower</strong><span>Szosowy</span></div>
+            <span class="sbs-pill-ok">Zabezpieczony</span>
+          </div>
+          <div class="sbs-passport-rows">
+            <div><span>Numer ramy</span><strong class="sbs-mono">WTU•••••789</strong></div>
+            <div><span>Dowód zakupu</span><span class="sbs-ok">✓ dodany</span></div>
+            <div><span>Karta gwarancyjna</span><span class="sbs-ok">✓ dodana</span></div>
+          </div>
+          <div class="sbs-passport-btn">Zgłoś kradzież</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== CZYM SIĘ RÓŻNIMY ===== -->
+    <section class="sbs-section sbs-section--wide" aria-labelledby="diff-heading">
+      <div class="sbs-eyebrow-block">
+        <span class="sbs-eyebrow">Dlaczego ta baza</span>
+        <h2 id="diff-heading" class="sbs-h2 sbs-h2--center">Czym różnimy się od innych baz skradzionych rowerów</h2>
+      </div>
+      <div class="sbs-diff-grid">
+        @for (f of features; track f) {
+          <div class="sbs-diff-card">
+            <span class="sbs-dot"></span>
+            <div>
+              <h3>{{ f.title }}</h3>
+              <p>{{ f.text }}</p>
+            </div>
+          </div>
+        }
+      </div>
+    </section>
+
+    <!-- ===== MISJA ===== -->
+    <section class="sbs-mission" aria-labelledby="mission-heading">
+      <div class="sbs-mission-inner">
+        <h2 id="mission-heading">Chcemy, żeby kradzież roweru przestała się opłacać</h2>
+        <p>
+          Im łatwiej sprawdzić numer ramy przed zakupem, tym trudniej sprzedać skradziony rower bez
+          wykrycia. Każda osoba, która sprawdza rower — kupujący albo serwis przyjmujący go do naprawy —
+          zwiększa ryzyko dla tego, kto próbuje go sprzedać.
+        </p>
+        <p>
+          Baza ma sens tylko wtedy, gdy działa długo. Zobowiązujemy się ją utrzymywać — a jeśli CycloPick
+          kiedyś przestanie istnieć, postaramy się przekazać jej prowadzenie komuś, kto będzie nią dalej
+          zarządzał, zamiast pozwolić, by zniknęła.
+        </p>
+      </div>
+    </section>
+
+    <!-- ===== FAQ ===== -->
+    <section class="sbs-section sbs-section--narrow" id="faq" aria-labelledby="faq-heading">
+      <h2 id="faq-heading" class="sbs-h2 sbs-h2--center">Najczęstsze pytania</h2>
+      <div class="sbs-faq-list">
+        @for (item of faqData; track item; let i = $index) {
+          <div class="sbs-faq-item">
+            <button type="button" class="sbs-faq-question" (click)="toggleFaq(i)" [attr.aria-expanded]="openFaqIndex === i">
+              <span>{{ item.question }}</span>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path [attr.d]="openFaqIndex === i ? 'M6 15l6-6 6 6' : 'M6 9l6 6 6-6'"></path></svg>
+            </button>
+            @if (openFaqIndex === i) {
+              <p class="sbs-faq-answer">{{ item.answer }}</p>
+            }
+          </div>
+        }
+      </div>
+    </section>
+
+    <!-- ===== API DLA FIRM ===== -->
+    <section class="sbs-band sbs-band--muted sbs-band--bordered" id="api" aria-labelledby="api-heading">
+      <div class="sbs-section sbs-api">
+        <div class="sbs-api-text">
+          <span class="sbs-eyebrow sbs-eyebrow--muted">Dla serwisów, komisów i lombardów</span>
+          <h2 id="api-heading" class="sbs-h2 sbs-h2--md">Sprawdzaj numery ram automatycznie — bezpłatne API</h2>
+          <p class="sbs-lead sbs-lead--sm">
+            Bezpłatne API pozwala automatycznie sprawdzać numery ram przyjmowanych rowerów, bez ręcznego
+            wyszukiwania. E-mail i telefon są nam potrzebne, żeby skontaktować się z Tobą w razie nadużyć
+            związanych z kluczem i móc go odwołać.
+          </p>
+        </div>
+
+        @if (revealedApiKey) {
+          <div class="sbs-api-key">
+            <div class="sbs-api-key-head">
+              <span class="sbs-badge-icon sbs-badge-icon--ok sbs-badge-icon--sm">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg>
+              </span>
+              <strong>Klucz API gotowy</strong>
+            </div>
+            <p class="sbs-api-warning">Zapisz go teraz — ze względów bezpieczeństwa nie pokażemy go ponownie.</p>
+            <div class="sbs-api-key-row">
+              <code>{{ revealedApiKey }}</code>
+              <button type="button" class="sbs-btn sbs-btn--primary" (click)="copyApiKey()">{{ apiKeyCopied ? 'Skopiowano' : 'Kopiuj' }}</button>
+            </div>
+            <span class="sbs-small">Instrukcję integracji wysłaliśmy na podany e-mail.</span>
+          </div>
+        }
+
+        @if (!revealedApiKey) {
+          <div class="sbs-api-form">
+            <div class="sbs-field">
+              <label for="api-mail">E-mail *</label>
+              <input id="api-mail" type="email" class="sbs-input" [(ngModel)]="apiKeyEmail" />
+            </div>
+            <div class="sbs-field">
+              <label for="api-tel">Telefon *</label>
+              <input id="api-tel" type="tel" class="sbs-input" [(ngModel)]="apiKeyPhone" />
+            </div>
+            <div class="sbs-field">
+              <label for="api-name">Imię i nazwisko</label>
+              <input id="api-name" type="text" class="sbs-input" [(ngModel)]="apiKeyName" />
+            </div>
+            <div class="sbs-field">
+              <label for="api-firm">Firma</label>
+              <input id="api-firm" type="text" class="sbs-input" [(ngModel)]="apiKeyCompany" />
+            </div>
+            <div class="sbs-check sbs-api-form-wide">
+              <input id="api-ok" type="checkbox" [(ngModel)]="apiKeyPrivacyAccepted" name="apiKeyPrivacyAccepted" />
+              <label for="api-ok">Akceptuję <a routerLink="/privacy-policy" target="_blank">politykę prywatności</a> i wyrażam zgodę na przetwarzanie podanych danych w celu obsługi klucza API. *</label>
+            </div>
+            <button type="button" class="sbs-btn sbs-btn--secondary sbs-api-form-wide sbs-btn--fit" [disabled]="!isApiKeyFormValid || registeringApiKey" (click)="registerApiKey()">
+              {{ registeringApiKey ? 'Generowanie…' : 'Wygeneruj klucz API' }}
+            </button>
+          </div>
+        }
+      </div>
+    </section>
+
+    <!-- ===== KOŃCOWE CTA ===== -->
+    <section class="sbs-section sbs-section--wide sbs-final">
+      <div class="sbs-final-banner">
+        <strong>Sprawdź numer ramy przed zakupem</strong>
+        <button type="button" class="sbs-btn sbs-btn--primary" (click)="scrollToSearch()">Sprawdź numer</button>
+      </div>
+    </section>
+  </article>
+
+  <!-- ===== Okno „Znalazłem ten rower” ===== -->
+  @if (contactingBicycle) {
+    <div class="sbs-modal-overlay" (click)="closeContactModal()">
+      <div class="sbs-modal" role="dialog" aria-modal="true" aria-labelledby="kd-title" (click)="$event.stopPropagation()">
+        @if (!contactSent) {
+          <div class="sbs-modal-bar">
+            <button type="button" class="sbs-modal-close sbs-modal-close--bar" aria-label="Zamknij" (click)="closeContactModal()">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg>
+            </button>
+            <strong>Znalazłem ten rower</strong>
+          </div>
+          <div class="sbs-modal-body">
+            <div class="sbs-modal-head">
+              <div>
+                <h2 id="kd-title">Napisz do osoby, która zgłosiła kradzież</h2>
+                <span class="sbs-sub">Wiadomość wyślemy mailem przez CycloPick.</span>
+              </div>
+              <button type="button" class="sbs-modal-close sbs-modal-close--head" aria-label="Zamknij" (click)="closeContactModal()">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg>
+              </button>
+            </div>
+            <div class="sbs-modal-bike">
+              <div class="sbs-modal-bike-photo">
+                @if (contactingBicycle.mainPhotoUrl) {
+                  <img [src]="contactingBicycle.mainPhotoUrl" alt="" />
+                }
+              </div>
+              <div class="sbs-modal-bike-text">
+                <strong>{{ resultName(contactingBicycle) }}</strong>
+                <span>Nr ramy: {{ contactingBicycle.frameNumber }}</span>
+              </div>
+            </div>
+            <div class="sbs-modal-grid">
+              <div class="sbs-field">
+                <label for="kd-name">Twoje imię *</label>
+                <input id="kd-name" type="text" class="sbs-input" [class.sbs-input--error]="contactTouched && !finderName.trim()" [(ngModel)]="finderName" autocomplete="given-name" />
+                @if (contactTouched && !finderName.trim()) {
+                  <span class="sbs-err">Wpisz swoje imię.</span>
+                }
+              </div>
+              <div class="sbs-field">
+                <label for="kd-mail">Twój e-mail *</label>
+                <input id="kd-mail" type="email" class="sbs-input" [class.sbs-input--error]="contactTouched && !finderEmail.trim()" [(ngModel)]="finderEmail" autocomplete="email" />
+                @if (contactTouched && !finderEmail.trim()) {
+                  <span class="sbs-err">Wpisz poprawny adres e-mail.</span>
+                }
+              </div>
+              <div class="sbs-field sbs-modal-grid-wide">
+                <label for="kd-tel">Telefon <span>(opcjonalnie)</span></label>
+                <input id="kd-tel" type="tel" class="sbs-input" [(ngModel)]="finderPhone" autocomplete="tel" />
+              </div>
+              <div class="sbs-field sbs-modal-grid-wide">
+                <label for="kd-msg">Wiadomość *</label>
+                <textarea id="kd-msg" class="sbs-textarea" [class.sbs-input--error]="contactTouched && !contactMessage.trim()" rows="4" [(ngModel)]="contactMessage" placeholder="Gdzie i kiedy widziałeś rower? Co wiesz o sprzedającym?"></textarea>
+                @if (contactTouched && !contactMessage.trim()) {
+                  <span class="sbs-err">Napisz krótką wiadomość.</span>
+                }
+              </div>
+            </div>
+            <div class="sbs-modal-consents">
+              <div class="sbs-check">
+                <input id="kd-ok1" type="checkbox" [(ngModel)]="finderPersonalDataAccepted" name="finderPersonalDataAccepted" />
+                <label for="kd-ok1">Wyrażam zgodę na przetwarzanie moich danych podanych w formularzu w celu wysłania wiadomości do właściciela roweru. *</label>
+              </div>
+              <div class="sbs-check">
+                <input id="kd-ok2" type="checkbox" [(ngModel)]="finderDataSharingAccepted" name="finderDataSharingAccepted" />
+                <label for="kd-ok2">Wyrażam zgodę na przekazanie tych danych osobie, która zgłosiła kradzież roweru. *</label>
+              </div>
+              @if (contactTouched && (!finderPersonalDataAccepted || !finderDataSharingAccepted)) {
+                <span class="sbs-err">Zaznacz obie zgody, żeby wysłać wiadomość.</span>
+              }
+            </div>
+            <div class="sbs-note">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 5-3.5 8.5-7 10-3.5-1.5-7-5-7-10V6l7-3z"></path></svg>
+              <span>Zgłaszający dostanie Twoje imię, e-mail, telefon (jeśli go podasz) i wiadomość. Jego danych nie pokazujemy — jeśli zechce, odpisze Ci bezpośrednio. Nie odzyskuj roweru na własną rękę; jeśli wiesz, gdzie jest teraz, zawiadom Policję.</span>
+            </div>
+          </div>
+          <div class="sbs-modal-actions">
+            <button type="button" class="sbs-btn sbs-btn--primary sbs-modal-send" [disabled]="sendingContact" (click)="sendContact()">
+              {{ sendingContact ? 'Wysyłanie…' : 'Wyślij wiadomość' }}
+            </button>
+            <button type="button" class="sbs-btn sbs-btn--secondary" (click)="closeContactModal()">Anuluj</button>
+          </div>
+        } @else {
+          <div class="sbs-modal-done" role="status">
+            <span class="sbs-badge-icon sbs-badge-icon--ok sbs-badge-icon--lg">
+              <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg>
+            </span>
+            <h2 id="kd-title">Wiadomość wysłana</h2>
+            <p>Przekazaliśmy ją osobie, która zgłosiła kradzież. Jeśli zechce odpowiedzieć, napisze na podany przez Ciebie e-mail.</p>
+            <p class="sbs-note sbs-note--plain">Dziękujemy. Jeśli wiesz, gdzie rower jest teraz, zawiadom też Policję — to najszybszy sposób, żeby wrócił do właściciela.</p>
+            <button type="button" class="sbs-btn sbs-btn--primary" (click)="closeContactModal()">Zamknij</button>
+          </div>
+        }
       </div>
     </div>
-  </section>
+  }
 
-  <!-- ===== KOŃCOWE CTA ===== -->
-  <section class="sbs-section sbs-section--wide sbs-final">
-    <div class="sbs-final-banner">
-      <strong>Sprawdź numer ramy przed zakupem</strong>
-      <button type="button" class="sbs-btn sbs-btn--primary" (click)="scrollToSearch()">Sprawdź numer</button>
-    </div>
-  </section>
-</article>
-
-<!-- ===== Okno „Znalazłem ten rower” ===== -->
-<div class="sbs-modal-overlay" *ngIf="contactingBicycle" (click)="closeContactModal()">
-  <div class="sbs-modal" role="dialog" aria-modal="true" aria-labelledby="kd-title" (click)="$event.stopPropagation()">
-
-    <ng-container *ngIf="!contactSent; else contactDone">
-      <div class="sbs-modal-bar">
-        <button type="button" class="sbs-modal-close sbs-modal-close--bar" aria-label="Zamknij" (click)="closeContactModal()">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg>
-        </button>
-        <strong>Znalazłem ten rower</strong>
+  <!-- ===== Lightbox galerii ===== -->
+  @if (lightboxBicycle) {
+    <div class="sbs-lightbox-overlay" (click)="closeLightbox()">
+      <button type="button" class="sbs-lightbox-close" aria-label="Zamknij" (click)="closeLightbox()">&times;</button>
+      <img
+        class="sbs-lightbox-img"
+        [src]="allPhotos(lightboxBicycle)[lightboxIndex]"
+        alt="Zdjęcie roweru"
+        (click)="$event.stopPropagation()"
+        />
       </div>
-
-      <div class="sbs-modal-body">
-        <div class="sbs-modal-head">
-          <div>
-            <h2 id="kd-title">Napisz do osoby, która zgłosiła kradzież</h2>
-            <span class="sbs-sub">Wiadomość wyślemy mailem przez CycloPick.</span>
-          </div>
-          <button type="button" class="sbs-modal-close sbs-modal-close--head" aria-label="Zamknij" (click)="closeContactModal()">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg>
-          </button>
-        </div>
-
-        <div class="sbs-modal-bike">
-          <div class="sbs-modal-bike-photo">
-            <img *ngIf="contactingBicycle.mainPhotoUrl" [src]="contactingBicycle.mainPhotoUrl" alt="" />
-          </div>
-          <div class="sbs-modal-bike-text">
-            <strong>{{ resultName(contactingBicycle) }}</strong>
-            <span>Nr ramy: {{ contactingBicycle.frameNumber }}</span>
-          </div>
-        </div>
-
-        <div class="sbs-modal-grid">
-          <div class="sbs-field">
-            <label for="kd-name">Twoje imię *</label>
-            <input id="kd-name" type="text" class="sbs-input" [class.sbs-input--error]="contactTouched && !finderName.trim()" [(ngModel)]="finderName" autocomplete="given-name" />
-            <span class="sbs-err" *ngIf="contactTouched && !finderName.trim()">Wpisz swoje imię.</span>
-          </div>
-          <div class="sbs-field">
-            <label for="kd-mail">Twój e-mail *</label>
-            <input id="kd-mail" type="email" class="sbs-input" [class.sbs-input--error]="contactTouched && !finderEmail.trim()" [(ngModel)]="finderEmail" autocomplete="email" />
-            <span class="sbs-err" *ngIf="contactTouched && !finderEmail.trim()">Wpisz poprawny adres e-mail.</span>
-          </div>
-          <div class="sbs-field sbs-modal-grid-wide">
-            <label for="kd-tel">Telefon <span>(opcjonalnie)</span></label>
-            <input id="kd-tel" type="tel" class="sbs-input" [(ngModel)]="finderPhone" autocomplete="tel" />
-          </div>
-          <div class="sbs-field sbs-modal-grid-wide">
-            <label for="kd-msg">Wiadomość *</label>
-            <textarea id="kd-msg" class="sbs-textarea" [class.sbs-input--error]="contactTouched && !contactMessage.trim()" rows="4" [(ngModel)]="contactMessage" placeholder="Gdzie i kiedy widziałeś rower? Co wiesz o sprzedającym?"></textarea>
-            <span class="sbs-err" *ngIf="contactTouched && !contactMessage.trim()">Napisz krótką wiadomość.</span>
-          </div>
-        </div>
-
-        <div class="sbs-modal-consents">
-          <div class="sbs-check">
-            <input id="kd-ok1" type="checkbox" [(ngModel)]="finderPersonalDataAccepted" name="finderPersonalDataAccepted" />
-            <label for="kd-ok1">Wyrażam zgodę na przetwarzanie moich danych podanych w formularzu w celu wysłania wiadomości do właściciela roweru. *</label>
-          </div>
-          <div class="sbs-check">
-            <input id="kd-ok2" type="checkbox" [(ngModel)]="finderDataSharingAccepted" name="finderDataSharingAccepted" />
-            <label for="kd-ok2">Wyrażam zgodę na przekazanie tych danych osobie, która zgłosiła kradzież roweru. *</label>
-          </div>
-          <span class="sbs-err" *ngIf="contactTouched && (!finderPersonalDataAccepted || !finderDataSharingAccepted)">Zaznacz obie zgody, żeby wysłać wiadomość.</span>
-        </div>
-
-        <div class="sbs-note">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 5-3.5 8.5-7 10-3.5-1.5-7-5-7-10V6l7-3z"></path></svg>
-          <span>Zgłaszający dostanie Twoje imię, e-mail, telefon (jeśli go podasz) i wiadomość. Jego danych nie pokazujemy — jeśli zechce, odpisze Ci bezpośrednio. Nie odzyskuj roweru na własną rękę; jeśli wiesz, gdzie jest teraz, zawiadom Policję.</span>
-        </div>
-      </div>
-
-      <div class="sbs-modal-actions">
-        <button type="button" class="sbs-btn sbs-btn--primary sbs-modal-send" [disabled]="sendingContact" (click)="sendContact()">
-          {{ sendingContact ? 'Wysyłanie…' : 'Wyślij wiadomość' }}
-        </button>
-        <button type="button" class="sbs-btn sbs-btn--secondary" (click)="closeContactModal()">Anuluj</button>
-      </div>
-    </ng-container>
-
-    <ng-template #contactDone>
-      <div class="sbs-modal-done" role="status">
-        <span class="sbs-badge-icon sbs-badge-icon--ok sbs-badge-icon--lg">
-          <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg>
-        </span>
-        <h2 id="kd-title">Wiadomość wysłana</h2>
-        <p>Przekazaliśmy ją osobie, która zgłosiła kradzież. Jeśli zechce odpowiedzieć, napisze na podany przez Ciebie e-mail.</p>
-        <p class="sbs-note sbs-note--plain">Dziękujemy. Jeśli wiesz, gdzie rower jest teraz, zawiadom też Policję — to najszybszy sposób, żeby wrócił do właściciela.</p>
-        <button type="button" class="sbs-btn sbs-btn--primary" (click)="closeContactModal()">Zamknij</button>
-      </div>
-    </ng-template>
-  </div>
-</div>
-
-<!-- ===== Lightbox galerii ===== -->
-<div class="sbs-lightbox-overlay" *ngIf="lightboxBicycle" (click)="closeLightbox()">
-  <button type="button" class="sbs-lightbox-close" aria-label="Zamknij" (click)="closeLightbox()">&times;</button>
-  <img
-    class="sbs-lightbox-img"
-    [src]="allPhotos(lightboxBicycle)[lightboxIndex]"
-    alt="Zdjęcie roweru"
-    (click)="$event.stopPropagation()"
-  />
-</div>
+    }

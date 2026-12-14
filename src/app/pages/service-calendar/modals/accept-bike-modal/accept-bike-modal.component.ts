@@ -1,12 +1,25 @@
-import { Component, Input, Output, EventEmitter, inject, OnInit, OnDestroy, HostListener } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import {
+  Component,
+  Input,
+  Output,
+  EventEmitter,
+  inject,
+  OnInit,
+  OnDestroy,
+  HostListener,
+  ChangeDetectionStrategy,
+} from '@angular/core';
+
 import { FormsModule } from '@angular/forms';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 import { I18nService } from '../../../../core/i18n.service';
 import { NotificationService } from '../../../../core/notification.service';
 import { EnumerationService } from '../../../../core/enumeration.service';
-import { ServiceCalendarService, ReturnTransportRequestDto } from '../../services/service-calendar.service';
+import {
+  ServiceCalendarService,
+  ReturnTransportRequestDto,
+} from '../../services/service-calendar.service';
 import {
   CalendarOrder,
   CreateCalendarOrderDto,
@@ -14,7 +27,7 @@ import {
   formatCalendarDate,
   ClientLookupResult,
   ClientBike,
-  Technician
+  Technician,
 } from '../../../../shared/models/service-calendar.models';
 import { ServiceStolenMatch } from '../../../../shared/models/stolen-bike.models';
 
@@ -25,9 +38,10 @@ type ModalMode = 'select' | 'new';
 @Component({
   selector: 'app-accept-bike-modal',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [FormsModule],
   templateUrl: './accept-bike-modal.component.html',
-  styleUrls: ['./accept-bike-modal.component.css']
+  changeDetection: ChangeDetectionStrategy.Eager,
+  styleUrls: ['./accept-bike-modal.component.css'],
 })
 export class AcceptBikeModalComponent implements OnInit, OnDestroy {
   private i18nService = inject(I18nService);
@@ -104,18 +118,30 @@ export class AcceptBikeModalComponent implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     this.enumerationService.getEnumeration('BRAND').subscribe({
-      next: (brands) => { this.allBrands = brands; },
-      error: (err) => { console.error('Error loading brands:', err); }
+      next: (brands) => {
+        this.allBrands = brands;
+      },
+      error: (err) => {
+        console.error('Error loading brands:', err);
+      },
     });
 
     this.enumerationService.getEnumeration('BIKE_TYPE').subscribe({
-      next: (types) => { this.bikeTypes = types; },
-      error: (err) => { console.error('Error loading bike types:', err); }
+      next: (types) => {
+        this.bikeTypes = types;
+      },
+      error: (err) => {
+        console.error('Error loading bike types:', err);
+      },
     });
 
     this.enumerationService.getCities().subscribe({
-      next: (cities) => { this.cities = cities; },
-      error: (err) => { console.error('Error loading cities:', err); }
+      next: (cities) => {
+        this.cities = cities;
+      },
+      error: (err) => {
+        console.error('Error loading cities:', err);
+      },
     });
 
     if (this.preselectedOrder) {
@@ -139,7 +165,9 @@ export class AcceptBikeModalComponent implements OnInit, OnDestroy {
     const query = (event.target as HTMLInputElement).value;
     this.bikeBrand = query;
     if (query.length >= 3) {
-      this.filteredBrands = this.allBrands.filter(b => b.toLowerCase().includes(query.toLowerCase()));
+      this.filteredBrands = this.allBrands.filter((b) =>
+        b.toLowerCase().includes(query.toLowerCase()),
+      );
       this.showBrandDropdown = this.filteredBrands.length > 0;
     } else {
       this.showBrandDropdown = false;
@@ -185,8 +213,15 @@ export class AcceptBikeModalComponent implements OnInit, OnDestroy {
 
   onEmailBlur(): void {
     if (this.foundClient || this.isLookingUpClient) return;
-    if (!this.clientEmail) { this.resetClientLookup(); return; }
-    if (this.clientEmail.length >= 5 && this.clientEmail.includes('@') && this.clientEmail.includes('.')) {
+    if (!this.clientEmail) {
+      this.resetClientLookup();
+      return;
+    }
+    if (
+      this.clientEmail.length >= 5 &&
+      this.clientEmail.includes('@') &&
+      this.clientEmail.includes('.')
+    ) {
       this.clientLookingBy = 'email';
       this.performClientLookup(this.clientEmail, undefined);
     }
@@ -194,7 +229,10 @@ export class AcceptBikeModalComponent implements OnInit, OnDestroy {
 
   onPhoneBlur(): void {
     if (this.foundClient || this.isLookingUpClient) return;
-    if (!this.clientPhone) { this.resetClientLookup(); return; }
+    if (!this.clientPhone) {
+      this.resetClientLookup();
+      return;
+    }
     const digits = this.clientPhone.replace(/\D/g, '');
     if (digits.length >= 9) {
       this.clientLookingBy = 'phone';
@@ -221,14 +259,18 @@ export class AcceptBikeModalComponent implements OnInit, OnDestroy {
         this.clientLookingBy = null;
         this.clientBikes = [];
         this.isLookingUpClient = false;
-      }
+      },
     });
   }
 
   private loadClientBikes(clientId: number): void {
     this.calendarService.getClientBikes(clientId).subscribe({
-      next: (bikes) => { this.clientBikes = bikes; },
-      error: () => { this.clientBikes = []; }
+      next: (bikes) => {
+        this.clientBikes = bikes;
+      },
+      error: () => {
+        this.clientBikes = [];
+      },
     });
   }
 
@@ -239,7 +281,7 @@ export class AcceptBikeModalComponent implements OnInit, OnDestroy {
       this.bikeType = '';
       return;
     }
-    const bike = this.clientBikes.find(b => b.id === bikeId);
+    const bike = this.clientBikes.find((b) => b.id === bikeId);
     if (bike) {
       this.bikeBrand = bike.brand;
       this.bikeModel = bike.model;
@@ -273,8 +315,10 @@ export class AcceptBikeModalComponent implements OnInit, OnDestroy {
   }
 
   get stolenCheckCriteriaMet(): boolean {
-    return this.frameNumber.trim().length >= MIN_FRAME_NUMBER_LENGTH
-      || (!!this.bikeBrand.trim() && !!this.bikeModel.trim());
+    return (
+      this.frameNumber.trim().length >= MIN_FRAME_NUMBER_LENGTH ||
+      (!!this.bikeBrand.trim() && !!this.bikeModel.trim())
+    );
   }
 
   get isStolenCheckStale(): boolean {
@@ -285,7 +329,7 @@ export class AcceptBikeModalComponent implements OnInit, OnDestroy {
     return [
       this.frameNumber.trim().toUpperCase(),
       this.bikeBrand.trim().toLowerCase(),
-      this.bikeModel.trim().toLowerCase()
+      this.bikeModel.trim().toLowerCase(),
     ].join('|');
   }
 
@@ -305,29 +349,34 @@ export class AcceptBikeModalComponent implements OnInit, OnDestroy {
     this.stolenResolution = null;
     this.stolenVerificationOpen = false;
     this.stolenCheckVerified = false;
-    this.calendarService.checkStolenForService(
-      this.serviceId,
-      frame.length >= MIN_FRAME_NUMBER_LENGTH ? frame : undefined,
-      brand || undefined,
-      model || undefined,
-      this.resolvedClientId
-    ).subscribe({
-      next: (response) => {
-        this.stolenMatches = response.results;
-        this.isCheckingStolen = false;
-        if (this.hasStolenHit && this.stolenMatches.every(match => match.ownedByClient)) {
-          this.stolenResolution = 'OWNED';
-        } else if (this.stolenMatches.some(match => !match.ownedByClient)) {
-          this.showStolenMatches = true;
-        }
-        onComplete?.();
-      },
-      error: () => {
-        this.stolenMatches = [];
-        this.isCheckingStolen = false;
-        onComplete?.();
-      }
-    });
+    this.calendarService
+      .checkStolenForService(
+        this.serviceId,
+        frame.length >= MIN_FRAME_NUMBER_LENGTH ? frame : undefined,
+        brand || undefined,
+        model || undefined,
+        this.resolvedClientId,
+      )
+      .subscribe({
+        next: (response) => {
+          this.stolenMatches = response.results;
+          this.isCheckingStolen = false;
+          if (
+            this.hasStolenHit &&
+            this.stolenMatches.every((match) => match.ownedByClient)
+          ) {
+            this.stolenResolution = 'OWNED';
+          } else if (this.stolenMatches.some((match) => !match.ownedByClient)) {
+            this.showStolenMatches = true;
+          }
+          onComplete?.();
+        },
+        error: () => {
+          this.stolenMatches = [];
+          this.isCheckingStolen = false;
+          onComplete?.();
+        },
+      });
   }
 
   get hasStolenHit(): boolean {
@@ -362,7 +411,10 @@ export class AcceptBikeModalComponent implements OnInit, OnDestroy {
 
   confirmNoneOfMatches(): void {
     const frame = this.stolenVerificationFrame.trim();
-    if (this.canEditVerificationFrame && frame.length >= MIN_FRAME_NUMBER_LENGTH) {
+    if (
+      this.canEditVerificationFrame &&
+      frame.length >= MIN_FRAME_NUMBER_LENGTH
+    ) {
       this.frameNumber = frame;
       this.stolenCheckVerified = true;
     }
@@ -379,18 +431,24 @@ export class AcceptBikeModalComponent implements OnInit, OnDestroy {
       return;
     }
     this.isReportingSighting = true;
-    this.calendarService.reportStolenSighting(this.serviceId, match.bicycleId).subscribe({
-      next: () => {
-        this.isReportingSighting = false;
-        this.stolenResolution = 'BLOCKED';
-        this.closeStolenMatches();
-        this.notificationService.info('Właściciel roweru został powiadomiony. Przyjęcie zablokowane.');
-      },
-      error: (err: any) => {
-        this.isReportingSighting = false;
-        this.notificationService.error(err?.error?.message ?? 'Nie udało się powiadomić właściciela.');
-      }
-    });
+    this.calendarService
+      .reportStolenSighting(this.serviceId, match.bicycleId)
+      .subscribe({
+        next: () => {
+          this.isReportingSighting = false;
+          this.stolenResolution = 'BLOCKED';
+          this.closeStolenMatches();
+          this.notificationService.info(
+            'Właściciel roweru został powiadomiony. Przyjęcie zablokowane.',
+          );
+        },
+        error: (err: any) => {
+          this.isReportingSighting = false;
+          this.notificationService.error(
+            err?.error?.message ?? 'Nie udało się powiadomić właściciela.',
+          );
+        },
+      });
   }
 
   // ============================================
@@ -409,7 +467,7 @@ export class AcceptBikeModalComponent implements OnInit, OnDestroy {
         console.error('Error loading full order details:', err);
         if (this.preselectedOrder) this.prefillFromOrder(this.preselectedOrder);
         this.isLoadingOrder = false;
-      }
+      },
     });
   }
 
@@ -417,7 +475,8 @@ export class AcceptBikeModalComponent implements OnInit, OnDestroy {
     this.bikeBrand = order.bicycle?.brand || order.bicycleBrand || '';
     this.bikeModel = order.bicycle?.model || order.bicycleModel || '';
     this.bikeType = order.bicycle?.type || order.bicycleType || '';
-    this.frameNumber = order.bicycle?.frameNumber || order.bicycleFrameNumber || '';
+    this.frameNumber =
+      order.bicycle?.frameNumber || order.bicycleFrameNumber || '';
     this.selectedTechnicianId = order.assignedTechnicianId ?? null;
 
     if (order.client) {
@@ -446,7 +505,9 @@ export class AcceptBikeModalComponent implements OnInit, OnDestroy {
   // FORM
   // ============================================
 
-  onClose(): void { this.close.emit(); }
+  onClose(): void {
+    this.close.emit();
+  }
 
   setMode(mode: ModalMode): void {
     this.mode = mode;
@@ -454,12 +515,13 @@ export class AcceptBikeModalComponent implements OnInit, OnDestroy {
   }
 
   get selectedOrder(): CalendarOrder | undefined {
-    return this.waitingOrders.find(o => o.id === this.selectedOrderId);
+    return this.waitingOrders.find((o) => o.id === this.selectedOrderId);
   }
 
   selectWaitingOrder(orderId: number): void {
     this.selectedOrderId = orderId;
-    this.selectedTechnicianId = this.selectedOrder?.assignedTechnicianId ?? null;
+    this.selectedTechnicianId =
+      this.selectedOrder?.assignedTechnicianId ?? null;
   }
 
   /**
@@ -480,21 +542,31 @@ export class AcceptBikeModalComponent implements OnInit, OnDestroy {
       return !!this.selectedOrder?.hasTransport;
     }
     if (this.preselectedOrder) {
-      return !!(this.fullOrderData?.hasTransport ?? this.preselectedOrder.hasTransport);
+      return !!(
+        this.fullOrderData?.hasTransport ?? this.preselectedOrder.hasTransport
+      );
     }
     return false;
   }
 
   get isDeliveryAddressValid(): boolean {
     if (this.pickupMethod !== 'delivery') return true;
-    return !!(this.deliveryStreet.trim() && this.deliveryBuilding.trim() && this.deliveryCity.trim());
+    return !!(
+      this.deliveryStreet.trim() &&
+      this.deliveryBuilding.trim() &&
+      this.deliveryCity.trim()
+    );
   }
 
   get isFormValid(): boolean {
     if (this.mode === 'select') {
       return this.selectedOrderId !== null && this.isDeliveryAddressValid;
     }
-    const hasClient = !!(this.foundClient || (this.clientEmail.trim() || this.clientPhone.trim()));
+    const hasClient = !!(
+      this.foundClient ||
+      this.clientEmail.trim() ||
+      this.clientPhone.trim()
+    );
     const hasBike = !!(this.selectedBikeId || this.bikeBrand.trim());
     const hasType = !!(this.selectedBikeId || this.bikeType.trim());
     return !!(hasClient && hasBike && hasType && this.isDeliveryAddressValid);
@@ -503,7 +575,10 @@ export class AcceptBikeModalComponent implements OnInit, OnDestroy {
   onSubmit(): void {
     if (this.isSubmitting) return;
     if (this.orderHasTransport) this.pickupMethod = 'self';
-    if (!this.isFormValid) { this.showValidation = true; return; }
+    if (!this.isFormValid) {
+      this.showValidation = true;
+      return;
+    }
 
     if (this.isStolenCheckStale) {
       if (this.stolenCheckCriteriaMet) {
@@ -518,12 +593,16 @@ export class AcceptBikeModalComponent implements OnInit, OnDestroy {
     }
     if (this.isCheckingStolen) return;
     if (this.stolenResolution === 'BLOCKED') {
-      this.notificationService.error('Rower zgłoszony jako skradziony — nie można go przyjąć. Postępuj zgodnie z zaleceniami.');
+      this.notificationService.error(
+        'Rower zgłoszony jako skradziony — nie można go przyjąć. Postępuj zgodnie z zaleceniami.',
+      );
       return;
     }
     if (this.hasStolenHit && this.stolenResolution === null) {
       this.showStolenMatches = true;
-      this.notificationService.warning('Rozstrzygnij, czy któryś z pasujących rowerów to przyjmowany rower.');
+      this.notificationService.warning(
+        'Rozstrzygnij, czy któryś z pasujących rowerów to przyjmowany rower.',
+      );
       return;
     }
 
@@ -550,67 +629,96 @@ export class AcceptBikeModalComponent implements OnInit, OnDestroy {
             firstName: firstName || undefined,
             lastName: lastName || undefined,
             email: this.clientEmail.trim() || undefined,
-            phone: this.clientPhone.trim() || undefined
-          }
-      ),
+            phone: this.clientPhone.trim() || undefined,
+          }),
       ...(this.selectedBikeId
         ? {
             existingBicycleId: this.selectedBikeId,
-            ...(this.stolenCheckVerified ? { frameNumber: this.frameNumber.trim(), stolenCheckVerified: true } : {})
+            ...(this.stolenCheckVerified
+              ? {
+                  frameNumber: this.frameNumber.trim(),
+                  stolenCheckVerified: true,
+                }
+              : {}),
           }
         : {
             brand: this.bikeBrand.trim(),
             model: this.bikeModel.trim() || undefined,
             type: this.bikeType.trim() || undefined,
             frameNumber: this.frameNumber.trim() || undefined,
-            stolenCheckVerified: this.frameNumber.trim() ? this.stolenCheckVerified : undefined
-          }
-      ),
+            stolenCheckVerified: this.frameNumber.trim()
+              ? this.stolenCheckVerified
+              : undefined,
+          }),
       description: this.description.trim() || undefined,
-      assignedTechnicianId: this.selectedTechnicianId ?? undefined
+      assignedTechnicianId: this.selectedTechnicianId ?? undefined,
     };
 
-    this.calendarService.updateOrder(this.serviceId, orderId, updateData).subscribe({
-      next: () => { this.changeStatusToInQueue(orderId); },
-      error: (err: any) => {
-        this.notificationService.error(this.t('service_calendar.errors.update_order_failed'));
-        this.isSubmitting = false;
-        console.error('Error updating order data:', err);
-      }
-    });
+    this.calendarService
+      .updateOrder(this.serviceId, orderId, updateData)
+      .subscribe({
+        next: () => {
+          this.changeStatusToInQueue(orderId);
+        },
+        error: (err: any) => {
+          this.notificationService.error(
+            this.t('service_calendar.errors.update_order_failed'),
+          );
+          this.isSubmitting = false;
+          console.error('Error updating order data:', err);
+        },
+      });
   }
 
   private assignTechnicianThenChangeStatus(orderId: number): void {
-    const currentTechnicianId = this.selectedOrder?.assignedTechnicianId ?? null;
-    if (this.selectedTechnicianId != null && this.selectedTechnicianId !== currentTechnicianId) {
-      this.calendarService.updateOrder(this.serviceId, orderId, { assignedTechnicianId: this.selectedTechnicianId }).subscribe({
-        next: () => { this.changeStatusToInQueue(orderId); },
-        // Nie blokujemy przyjęcia roweru z powodu nieudanego przypisania serwisanta.
-        error: () => { this.changeStatusToInQueue(orderId); }
-      });
+    const currentTechnicianId =
+      this.selectedOrder?.assignedTechnicianId ?? null;
+    if (
+      this.selectedTechnicianId != null &&
+      this.selectedTechnicianId !== currentTechnicianId
+    ) {
+      this.calendarService
+        .updateOrder(this.serviceId, orderId, {
+          assignedTechnicianId: this.selectedTechnicianId,
+        })
+        .subscribe({
+          next: () => {
+            this.changeStatusToInQueue(orderId);
+          },
+          // Nie blokujemy przyjęcia roweru z powodu nieudanego przypisania serwisanta.
+          error: () => {
+            this.changeStatusToInQueue(orderId);
+          },
+        });
     } else {
       this.changeStatusToInQueue(orderId);
     }
   }
 
   private changeStatusToInQueue(orderId: number): void {
-    this.calendarService.updateOrderStatus(this.serviceId, orderId, 'IN_QUEUE').subscribe({
-      next: () => {
-        if (this.pickupMethod === 'delivery') {
-          this.createReturnTransport(orderId);
-        } else {
-          this.notificationService.success(this.t('service_calendar.messages.bike_accepted'));
+    this.calendarService
+      .updateOrderStatus(this.serviceId, orderId, 'IN_QUEUE')
+      .subscribe({
+        next: () => {
+          if (this.pickupMethod === 'delivery') {
+            this.createReturnTransport(orderId);
+          } else {
+            this.notificationService.success(
+              this.t('service_calendar.messages.bike_accepted'),
+            );
+            this.isSubmitting = false;
+            this.bikeAccepted.emit();
+          }
+        },
+        error: (err: any) => {
+          const msg =
+            err?.error?.message ??
+            this.t('service_calendar.errors.accept_bike_failed');
+          this.notificationService.error(msg);
           this.isSubmitting = false;
-          this.bikeAccepted.emit();
-        }
-      },
-      error: (err: any) => {
-        const msg = err?.error?.message ?? this.t('service_calendar.errors.accept_bike_failed');
-        this.notificationService.error(msg);
-        this.isSubmitting = false;
-        console.error('Error accepting bike:', err);
-      }
-    });
+          console.error('Error accepting bike:', err);
+        },
+      });
   }
 
   private createReturnTransport(orderId: number): void {
@@ -618,20 +726,26 @@ export class AcceptBikeModalComponent implements OnInit, OnDestroy {
       deliveryStreet: this.deliveryStreet.trim(),
       deliveryBuilding: this.deliveryBuilding.trim(),
       deliveryCity: this.deliveryCity.trim(),
-      transportNotes: this.transportNotes.trim() || undefined
+      transportNotes: this.transportNotes.trim() || undefined,
     };
-    this.calendarService.createReturnTransport(this.serviceId, orderId, data).subscribe({
-      next: () => {
-        this.notificationService.success(this.t('service_calendar.messages.bike_accepted'));
-        this.isSubmitting = false;
-        this.bikeAccepted.emit();
-      },
-      error: (err: any) => {
-        this.notificationService.error(this.t('service_calendar.errors.return_transport_failed'));
-        this.isSubmitting = false;
-        console.error('Error creating return transport:', err);
-      }
-    });
+    this.calendarService
+      .createReturnTransport(this.serviceId, orderId, data)
+      .subscribe({
+        next: () => {
+          this.notificationService.success(
+            this.t('service_calendar.messages.bike_accepted'),
+          );
+          this.isSubmitting = false;
+          this.bikeAccepted.emit();
+        },
+        error: (err: any) => {
+          this.notificationService.error(
+            this.t('service_calendar.errors.return_transport_failed'),
+          );
+          this.isSubmitting = false;
+          console.error('Error creating return transport:', err);
+        },
+      });
   }
 
   private createWalkInOrder(): void {
@@ -642,52 +756,66 @@ export class AcceptBikeModalComponent implements OnInit, OnDestroy {
             email: this.clientEmail.trim() || undefined,
             phone: this.clientPhone.trim() || undefined,
             firstName: this.clientName.trim() || 'Klient',
-          }
-      ),
+          }),
       bicycles: [
         this.selectedBikeId
           ? {
               existingBicycleId: this.selectedBikeId,
-              ...(this.stolenCheckVerified ? { frameNumber: this.frameNumber.trim(), stolenCheckVerified: true } : {})
+              ...(this.stolenCheckVerified
+                ? {
+                    frameNumber: this.frameNumber.trim(),
+                    stolenCheckVerified: true,
+                  }
+                : {}),
             }
           : {
               brand: this.bikeBrand.trim(),
               model: this.bikeModel.trim() || undefined,
               type: this.bikeType.trim() || undefined,
               frameNumber: this.frameNumber.trim() || undefined,
-              stolenCheckVerified: this.frameNumber.trim() ? this.stolenCheckVerified : undefined
-            }
+              stolenCheckVerified: this.frameNumber.trim()
+                ? this.stolenCheckVerified
+                : undefined,
+            },
       ],
       plannedDate: formatCalendarDate(new Date()),
       description: this.description.trim() || undefined,
-      assignedTechnicianId: this.selectedTechnicianId ?? undefined
+      assignedTechnicianId: this.selectedTechnicianId ?? undefined,
     };
 
     this.calendarService.createOrder(this.serviceId, orderData).subscribe({
       next: (createdOrder) => {
-        this.calendarService.updateOrderStatus(this.serviceId, createdOrder.id, 'IN_QUEUE').subscribe({
-          next: () => {
-            if (this.pickupMethod === 'delivery') {
-              this.createReturnTransport(createdOrder.id);
-            } else {
-              this.notificationService.success(this.t('service_calendar.messages.bike_accepted'));
+        this.calendarService
+          .updateOrderStatus(this.serviceId, createdOrder.id, 'IN_QUEUE')
+          .subscribe({
+            next: () => {
+              if (this.pickupMethod === 'delivery') {
+                this.createReturnTransport(createdOrder.id);
+              } else {
+                this.notificationService.success(
+                  this.t('service_calendar.messages.bike_accepted'),
+                );
+                this.isSubmitting = false;
+                this.bikeAccepted.emit();
+              }
+            },
+            error: (err: any) => {
+              const msg =
+                err?.error?.message ??
+                this.t('service_calendar.errors.accept_bike_failed');
+              this.notificationService.error(msg);
               this.isSubmitting = false;
-              this.bikeAccepted.emit();
-            }
-          },
-          error: (err: any) => {
-            const msg = err?.error?.message ?? this.t('service_calendar.errors.accept_bike_failed');
-            this.notificationService.error(msg);
-            this.isSubmitting = false;
-            console.error('Error updating status after create:', err);
-          }
-        });
+              console.error('Error updating status after create:', err);
+            },
+          });
       },
       error: (err: any) => {
-        this.notificationService.error(this.t('service_calendar.errors.create_order_failed'));
+        this.notificationService.error(
+          this.t('service_calendar.errors.create_order_failed'),
+        );
         this.isSubmitting = false;
         console.error('Error creating walk-in order:', err);
-      }
+      },
     });
   }
 }

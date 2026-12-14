@@ -1,5 +1,11 @@
-import { Component, Input, OnInit, inject } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import {
+  Component,
+  Input,
+  OnInit,
+  inject,
+  ChangeDetectionStrategy,
+} from '@angular/core';
+
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { environment } from '../../../environments/environments';
 import { formatServiceDurationDays } from '../../../service-records/service-duration.util';
@@ -59,9 +65,10 @@ interface Page<T> {
 @Component({
   selector: 'app-service-admin-history',
   standalone: true,
-  imports: [CommonModule],
+  imports: [],
   templateUrl: './service-admin-history.component.html',
-  styleUrls: ['./service-admin-history.component.css']
+  changeDetection: ChangeDetectionStrategy.Eager,
+  styleUrls: ['./service-admin-history.component.css'],
 })
 export class ServiceAdminHistoryComponent implements OnInit {
   @Input() serviceId!: number;
@@ -105,14 +112,16 @@ export class ServiceAdminHistoryComponent implements OnInit {
       },
       error: (err) => {
         console.error('Error loading service records:', err);
-        this.error = 'Nie udało się załadować historii zleceń. Spróbuj ponownie.';
+        this.error =
+          'Nie udało się załadować historii zleceń. Spróbuj ponownie.';
         this.loading = false;
-      }
+      },
     });
   }
 
   toggleExpand(recordId: number): void {
-    this.expandedRecordId = this.expandedRecordId === recordId ? null : recordId;
+    this.expandedRecordId =
+      this.expandedRecordId === recordId ? null : recordId;
   }
 
   isExpanded(recordId: number): boolean {
@@ -134,7 +143,11 @@ export class ServiceAdminHistoryComponent implements OnInit {
   formatDate(dateStr: string): string {
     if (!dateStr) return '';
     const date = new Date(dateStr);
-    return date.toLocaleDateString('pl-PL', { year: 'numeric', month: 'long', day: 'numeric' });
+    return date.toLocaleDateString('pl-PL', {
+      year: 'numeric',
+      month: 'long',
+      day: 'numeric',
+    });
   }
 
   getClientName(record: ServiceRecordServiceDto): string {
@@ -159,7 +172,7 @@ export class ServiceAdminHistoryComponent implements OnInit {
     DRAFT: 'Szkic',
     SENT_TO_CLIENT: 'Wysłany do klienta',
     ACCEPTED: 'Zaakceptowany',
-    REJECTED: 'Odrzucony'
+    REJECTED: 'Odrzucony',
   };
 
   get firstRecord(): number {

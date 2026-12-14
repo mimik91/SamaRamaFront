@@ -1,191 +1,241 @@
 <div class="kanban-page" [class.has-bottom-bar]="isMobile">
 
   <!-- Pasek górny: serwis + wyszukiwarka (jak w kalendarzu) -->
-  <div class="kanban-top-bar" *ngIf="!isMobile || myServices.length > 1">
-    <div class="top-bar-left" *ngIf="myServices.length > 1">
-      <div class="service-selector">
-      <label>Wybierz serwis:</label>
-      <select class="service-select" aria-label="Serwis" (change)="onServiceChange(+$any($event.target).value)">
-        <option value="" disabled [selected]="!selectedServiceId">-- Wybierz serwis --</option>
-        <option *ngFor="let s of myServices" [value]="s.id" [selected]="s.id === selectedServiceId">{{ s.name }}</option>
-      </select>
-      </div>
+  @if (!isMobile || myServices.length > 1) {
+    <div class="kanban-top-bar">
+      @if (myServices.length > 1) {
+        <div class="top-bar-left">
+          <div class="service-selector">
+            <label>Wybierz serwis:</label>
+            <select class="service-select" aria-label="Serwis" (change)="onServiceChange(+$any($event.target).value)">
+              <option value="" disabled [selected]="!selectedServiceId">-- Wybierz serwis --</option>
+              @for (s of myServices; track s) {
+                <option [value]="s.id" [selected]="s.id === selectedServiceId">{{ s.name }}</option>
+              }
+            </select>
+          </div>
+        </div>
+      }
+      @if (selectedServiceId && !isMobile) {
+        <div class="top-bar-center">
+          <app-order-search [allOrders]="allOrders" (filterChange)="onSearchFilterChange($event)"></app-order-search>
+        </div>
+      }
     </div>
-    <div class="top-bar-center" *ngIf="selectedServiceId && !isMobile">
-      <app-order-search [allOrders]="allOrders" (filterChange)="onSearchFilterChange($event)"></app-order-search>
-    </div>
-  </div>
+  }
 
   <div class="kanban-content">
-  <app-orders-mobile-toolbar
-    *ngIf="isMobile && selectedServiceId"
-    view="statuses"
-    [maxBikesPerDay]="maxBikesPerDay ?? 10"
-    [technicians]="technicians"
-    [selectedTechnicianId]="selectedTechnicianId"
-    [allOrders]="allOrders"
-    (viewChange)="onMobileViewChange($event)"
-    (settingsClick)="goToCalendarSettings()"
-    (searchChange)="onSearchFilterChange($event)"
-    (technicianChange)="onTechnicianFilterChange($event)"
-    (reservationClick)="onAcceptReservationClick()"
-    (bikeClick)="onAcceptBikeClick()"
-  ></app-orders-mobile-toolbar>
+    @if (isMobile && selectedServiceId) {
+      <app-orders-mobile-toolbar
+        view="statuses"
+        [maxBikesPerDay]="maxBikesPerDay ?? 10"
+        [technicians]="technicians"
+        [selectedTechnicianId]="selectedTechnicianId"
+        [allOrders]="allOrders"
+        (viewChange)="onMobileViewChange($event)"
+        (settingsClick)="goToCalendarSettings()"
+        (searchChange)="onSearchFilterChange($event)"
+        (technicianChange)="onTechnicianFilterChange($event)"
+        (reservationClick)="onAcceptReservationClick()"
+        (bikeClick)="onAcceptBikeClick()"
+      ></app-orders-mobile-toolbar>
+    }
 
-  <app-calendar-header
-    *ngIf="!isMobile && selectedServiceId"
-    [statusesMode]="true"
-    [statusesSubtitle]="loading ? '' : totalActiveOrders() + ' aktywnych zleceń'"
-    [maxBikesPerDay]="maxBikesPerDay ?? 10"
-    [technicians]="technicians"
-    [selectedTechnicianId]="selectedTechnicianId"
-    [loading]="loading"
-    (technicianFilterChange)="onTechnicianFilterChange($event)"
-    (viewChange)="onViewChange($event)"
-    (limitClick)="goToCalendarSettings()"
-    (acceptReservationClick)="onAcceptReservationClick()"
-    (acceptBikeClick)="onAcceptBikeClick()"
-    (refreshClick)="loadKanbanData()"
-  ></app-calendar-header>
+    @if (!isMobile && selectedServiceId) {
+      <app-calendar-header
+        [statusesMode]="true"
+        [statusesSubtitle]="loading ? '' : totalActiveOrders() + ' aktywnych zleceń'"
+        [maxBikesPerDay]="maxBikesPerDay ?? 10"
+        [technicians]="technicians"
+        [selectedTechnicianId]="selectedTechnicianId"
+        [loading]="loading"
+        (technicianFilterChange)="onTechnicianFilterChange($event)"
+        (viewChange)="onViewChange($event)"
+        (limitClick)="goToCalendarSettings()"
+        (acceptReservationClick)="onAcceptReservationClick()"
+        (acceptBikeClick)="onAcceptBikeClick()"
+        (refreshClick)="loadKanbanData()"
+      ></app-calendar-header>
+    }
 
-  <div class="kanban-loading" *ngIf="loading">
-    <div class="spinner"></div>
-    <span>Ładowanie zleceń...</span>
-  </div>
+    @if (loading) {
+      <div class="kanban-loading">
+        <div class="spinner"></div>
+        <span>Ładowanie zleceń...</span>
+      </div>
+    }
 
-  <div class="kanban-empty-state" *ngIf="!loading && !selectedServiceId">
-    <p>Wybierz serwis, aby załadować zlecenia</p>
-    <select class="service-select service-select--large" (change)="onServiceChange(+$any($event.target).value)">
-      <option value="" disabled selected>-- Wybierz serwis --</option>
-      <option *ngFor="let s of myServices" [value]="s.id">{{ s.name }}</option>
-    </select>
-  </div>
+    @if (!loading && !selectedServiceId) {
+      <div class="kanban-empty-state">
+        <p>Wybierz serwis, aby załadować zlecenia</p>
+        <select class="service-select service-select--large" (change)="onServiceChange(+$any($event.target).value)">
+          <option value="" disabled selected>-- Wybierz serwis --</option>
+          @for (s of myServices; track s) {
+            <option [value]="s.id">{{ s.name }}</option>
+          }
+        </select>
+      </div>
+    }
 
-  <!-- Mobile: zakładki kolumn -->
-  <div class="mobile-col-tabs" *ngIf="!loading && selectedServiceId" role="tablist">
-    <button *ngFor="let col of filteredColumns" type="button" role="tab" class="mobile-col-tab"
+    <!-- Mobile: zakładki kolumn -->
+    @if (!loading && selectedServiceId) {
+      <div class="mobile-col-tabs" role="tablist">
+        @for (col of filteredColumns; track col) {
+          <button type="button" role="tab" class="mobile-col-tab"
             [class.active]="col.id === activeMobileColumnId" [attr.aria-selected]="col.id === activeMobileColumnId"
             [style.--col-color]="'var(' + col.colorVar + ')'" (click)="selectMobileColumn(col.id)">
-      <span class="tab-count">{{ col.orders.length }}<span class="tab-alert" *ngIf="col.needsAttention"></span></span>
-      <span class="tab-label">{{ col.mobileLabel }}</span>
-    </button>
-  </div>
-
-  <!-- Tablica -->
-  <div class="kanban-board" *ngIf="!loading && selectedServiceId" cdkDropListGroup>
-    <div class="kanban-column" *ngFor="let col of filteredColumns"
-         [class.mobile-active]="col.id === activeMobileColumnId"
-         [style.--col-color]="'var(' + col.colorVar + ')'">
-
-      <div class="col-header">
-        <span class="col-dot"></span>
-        <span class="col-label">{{ col.label }}</span>
-        <span class="col-count">{{ col.orders.length }}</span>
+            <span class="tab-count">{{ col.orders.length }}@if (col.needsAttention) {
+              <span class="tab-alert"></span>
+            }</span>
+            <span class="tab-label">{{ col.mobileLabel }}</span>
+          </button>
+        }
       </div>
+    }
 
-      <div class="col-cards" cdkDropList [cdkDropListData]="col.id" cdkDropListSortingDisabled
-           [cdkDropListDisabled]="isMobileView" [cdkDropListEnterPredicate]="canDropIn(col)"
-           (cdkDropListDropped)="onCardDrop($event, col)">
-        <!-- Karta zlecenia -->
-        <ng-template #card let-order let-col="col">
-          <article class="kanban-card" [class.held]="holdReason(order)" (click)="openOrderDetails(order)"
-            cdkDrag [cdkDragData]="order" [cdkDragDisabled]="isMobileView || !canDrag(order)">
-            <div class="kanban-card-placeholder" *cdkDragPlaceholder></div>
-            <div class="card-meta">
-              <strong class="card-date">{{ cardDate(order) }}</strong>
-              <span class="card-tech" [class.none]="!order.assignedTechnicianNickname">
-                {{ order.assignedTechnicianNickname || 'bez serwisanta' }}
-              </span>
-              <span class="card-unread" *ngIf="order.unreadMessageCount" title="Nowe wiadomości">{{ order.unreadMessageCount }}</span>
+    <!-- Tablica -->
+    @if (!loading && selectedServiceId) {
+      <div class="kanban-board" cdkDropListGroup>
+        @for (col of filteredColumns; track col) {
+          <div class="kanban-column"
+            [class.mobile-active]="col.id === activeMobileColumnId"
+            [style.--col-color]="'var(' + col.colorVar + ')'">
+            <div class="col-header">
+              <span class="col-dot"></span>
+              <span class="col-label">{{ col.label }}</span>
+              <span class="col-count">{{ col.orders.length }}</span>
             </div>
-            <div class="card-bike"><strong>{{ order.bicycleBrand }}</strong> {{ order.bicycleModel }}</div>
-            <div class="card-client">
-              <span *ngIf="hasName(order); else noName">{{ order.clientName }}</span>
-              <ng-template #noName><em class="no-name">Bez nazwiska</em></ng-template>
-              <ng-container *ngIf="order.clientPhone"> · <a class="phone" [href]="'tel:' + order.clientPhone" (click)="$event.stopPropagation()">{{ order.clientPhone }}</a></ng-container>
-            </div>
-            <div class="card-chips" *ngIf="order.estimatedPrice || holdReason(order) || longStayDays(order) !== null">
-              <span class="chip hold" *ngIf="holdReason(order)">&#8987; {{ holdReason(order) }}</span>
-              <span class="chip price" *ngIf="order.estimatedPrice" [class.unconfirmed]="!order.priceConfirmed">
-                {{ order.estimatedPrice | number:'1.0-2' }} zł<ng-container *ngIf="order.priceConfirmed"> ✓</ng-container>
-              </span>
-              <span class="chip long" *ngIf="longStayDays(order) !== null">{{ longStayDays(order) }} dni w serwisie</span>
-            </div>
-            <button *ngIf="action(order) as a" type="button" class="card-action" [ngClass]="a.cls" (click)="runAction(order, $event)">
-              {{ a.label }} <span aria-hidden="true" *ngIf="a.cls !== 'done'">&#8594;</span>
-            </button>
-          </article>
-        </ng-template>
-        <!-- Kolumna z sekcjami (Rezerwacje) -->
-        <ng-container *ngIf="col.sections; else flatCards">
-          <ng-container *ngFor="let section of col.sections">
-            <ng-container *ngIf="sectionOrders(col, section) as sectionList">
-              <div class="section" *ngIf="sectionList.length > 0" [style.--section-color]="'var(' + section.colorVar + ')'">
-                <h3 class="section-title"><span class="dot"></span>{{ section.label }} <span class="count">{{ sectionList.length }}</span></h3>
-                <ng-container *ngFor="let order of sectionList; trackBy: trackById">
-                  <ng-container *ngTemplateOutlet="card; context: { $implicit: order, col: col }"></ng-container>
-                </ng-container>
-              </div>
-            </ng-container>
-          </ng-container>
-        </ng-container>
-
-        <ng-template #flatCards>
-          <ng-container *ngFor="let order of col.orders; trackBy: trackById">
-            <ng-container *ngTemplateOutlet="card; context: { $implicit: order, col: col }"></ng-container>
-          </ng-container>
-        </ng-template>
-
-        <div class="col-empty" *ngIf="col.orders.length === 0">Brak zleceń</div>
+            <div class="col-cards" cdkDropList [cdkDropListData]="col.id" cdkDropListSortingDisabled
+              [cdkDropListDisabled]="isMobileView" [cdkDropListEnterPredicate]="canDropIn(col)"
+              (cdkDropListDropped)="onCardDrop($event, col)">
+              <!-- Karta zlecenia -->
+              <ng-template #card let-order let-col="col">
+                <article class="kanban-card" [class.held]="holdReason(order)" (click)="openOrderDetails(order)"
+                  cdkDrag [cdkDragData]="order" [cdkDragDisabled]="isMobileView || !canDrag(order)">
+                  <div class="kanban-card-placeholder" *cdkDragPlaceholder></div>
+                  <div class="card-meta">
+                    <strong class="card-date">{{ cardDate(order) }}</strong>
+                    <span class="card-tech" [class.none]="!order.assignedTechnicianNickname">
+                      {{ order.assignedTechnicianNickname || 'bez serwisanta' }}
+                    </span>
+                    @if (order.unreadMessageCount) {
+                      <span class="card-unread" title="Nowe wiadomości">{{ order.unreadMessageCount }}</span>
+                    }
+                  </div>
+                  <div class="card-bike"><strong>{{ order.bicycleBrand }}</strong> {{ order.bicycleModel }}</div>
+                  <div class="card-client">
+                    @if (hasName(order)) {
+                      <span>{{ order.clientName }}</span>
+                    } @else {
+                      <em class="no-name">Bez nazwiska</em>
+                    }
+                    @if (order.clientPhone) {
+                      · <a class="phone" [href]="'tel:' + order.clientPhone" (click)="$event.stopPropagation()">{{ order.clientPhone }}</a>
+                    }
+                  </div>
+                  @if (order.estimatedPrice || holdReason(order) || longStayDays(order) !== null) {
+                    <div class="card-chips">
+                      @if (holdReason(order)) {
+                        <span class="chip hold">&#8987; {{ holdReason(order) }}</span>
+                      }
+                      @if (order.estimatedPrice) {
+                        <span class="chip price" [class.unconfirmed]="!order.priceConfirmed">
+                          {{ order.estimatedPrice | number:'1.0-2' }} zł@if (order.priceConfirmed) {
+                          ✓
+                        }
+                      </span>
+                    }
+                    @if (longStayDays(order) !== null) {
+                      <span class="chip long">{{ longStayDays(order) }} dni w serwisie</span>
+                    }
+                  </div>
+                }
+                @if (action(order); as a) {
+                  <button type="button" class="card-action" [ngClass]="a.cls" (click)="runAction(order, $event)">
+                    {{ a.label }} @if (a.cls !== 'done') {
+                    <span aria-hidden="true">&#8594;</span>
+                  }
+                </button>
+              }
+            </article>
+          </ng-template>
+          <!-- Kolumna z sekcjami (Rezerwacje) -->
+          @if (col.sections) {
+            @for (section of col.sections; track section) {
+              @if (sectionOrders(col, section); as sectionList) {
+                @if (sectionList.length > 0) {
+                  <div class="section" [style.--section-color]="'var(' + section.colorVar + ')'">
+                    <h3 class="section-title"><span class="dot"></span>{{ section.label }} <span class="count">{{ sectionList.length }}</span></h3>
+                    @for (order of sectionList; track trackById($index, order)) {
+                      <ng-container *ngTemplateOutlet="card; context: { $implicit: order, col: col }"></ng-container>
+                    }
+                  </div>
+                }
+              }
+            }
+          } @else {
+            @for (order of col.orders; track trackById($index, order)) {
+              <ng-container *ngTemplateOutlet="card; context: { $implicit: order, col: col }"></ng-container>
+            }
+          }
+          @if (col.orders.length === 0) {
+            <div class="col-empty">Brak zleceń</div>
+          }
+        </div>
       </div>
-    </div>
+    }
   </div>
+}
 
-  </div>
+</div>
 
 </div>
 
 <!-- Modale -->
-<app-order-details-modal
-  *ngIf="showOrderDetails && selectedOrder && selectedServiceId"
-  [order]="selectedOrder"
-  [serviceId]="selectedServiceId!"
-  [technicians]="technicians"
-  [hasAnyTechnician]="hasAnyTechnician"
-  calendarMode="SIMPLE"
-  [reservationAvailable]="true"
-  [transportAvailable]="true"
-  (close)="onOrderDetailsClose()"
-  (orderUpdated)="onOrderUpdated()"
-  (acceptBike)="onAcceptBikeFromDetails($event)"
-></app-order-details-modal>
+@if (showOrderDetails && selectedOrder && selectedServiceId) {
+  <app-order-details-modal
+    [order]="selectedOrder"
+    [serviceId]="selectedServiceId!"
+    [technicians]="technicians"
+    [hasAnyTechnician]="hasAnyTechnician"
+    calendarMode="SIMPLE"
+    [reservationAvailable]="true"
+    [transportAvailable]="true"
+    (close)="onOrderDetailsClose()"
+    (orderUpdated)="onOrderUpdated()"
+    (acceptBike)="onAcceptBikeFromDetails($event)"
+  ></app-order-details-modal>
+}
 
-<app-accept-bike-modal
-  *ngIf="showAcceptBike && selectedServiceId"
-  [serviceId]="selectedServiceId!"
-  [waitingOrders]="waitingForBikeOrders"
-  [preselectedOrder]="preselectedOrderForAccept"
-  [technicians]="technicians"
-  [hasAnyTechnician]="hasAnyTechnician"
-  (close)="onAcceptBikeClose()"
-  (bikeAccepted)="onAcceptBikeClose()"
-></app-accept-bike-modal>
+@if (showAcceptBike && selectedServiceId) {
+  <app-accept-bike-modal
+    [serviceId]="selectedServiceId!"
+    [waitingOrders]="waitingForBikeOrders"
+    [preselectedOrder]="preselectedOrderForAccept"
+    [technicians]="technicians"
+    [hasAnyTechnician]="hasAnyTechnician"
+    (close)="onAcceptBikeClose()"
+    (bikeAccepted)="onAcceptBikeClose()"
+  ></app-accept-bike-modal>
+}
 
-<app-create-order-modal
-  *ngIf="showCreateOrder && selectedServiceId"
-  [serviceId]="selectedServiceId!"
-  [technicians]="technicians"
-  calendarMode="SIMPLE"
-  mode="reservation"
-  (close)="onCreateOrderClose()"
-  (orderCreated)="onOrderCreated()"
-></app-create-order-modal>
+@if (showCreateOrder && selectedServiceId) {
+  <app-create-order-modal
+    [serviceId]="selectedServiceId!"
+    [technicians]="technicians"
+    calendarMode="SIMPLE"
+    mode="reservation"
+    (close)="onCreateOrderClose()"
+    (orderCreated)="onOrderCreated()"
+  ></app-create-order-modal>
+}
 
-<app-mark-ready-modal
-  *ngIf="showMarkReadyModal && markReadyOrder && selectedServiceId"
-  [serviceId]="selectedServiceId!"
-  [order]="markReadyOrder"
-  [siblingOrders]="markReadySiblings"
-  (close)="onMarkReadyClose()"
-  (completed)="onMarkReadyCompleted($event)"
-></app-mark-ready-modal>
+@if (showMarkReadyModal && markReadyOrder && selectedServiceId) {
+  <app-mark-ready-modal
+    [serviceId]="selectedServiceId!"
+    [order]="markReadyOrder"
+    [siblingOrders]="markReadySiblings"
+    (close)="onMarkReadyClose()"
+    (completed)="onMarkReadyCompleted($event)"
+  ></app-mark-ready-modal>
+}

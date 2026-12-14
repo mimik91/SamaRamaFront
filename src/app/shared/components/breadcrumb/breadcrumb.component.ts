@@ -1,5 +1,5 @@
-import { Component, Input } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
+
 import { RouterLink } from '@angular/router';
 
 export interface BreadcrumbItem {
@@ -10,9 +10,10 @@ export interface BreadcrumbItem {
 @Component({
   selector: 'app-breadcrumb',
   standalone: true,
-  imports: [CommonModule, RouterLink],
+  imports: [RouterLink],
   templateUrl: './breadcrumb.component.html',
-  styleUrls: ['./breadcrumb.component.css']
+  changeDetection: ChangeDetectionStrategy.Eager,
+  styleUrls: ['./breadcrumb.component.css'],
 })
 export class BreadcrumbComponent {
   @Input({ required: true }) items!: BreadcrumbItem[];

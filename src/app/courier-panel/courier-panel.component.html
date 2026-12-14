@@ -14,38 +14,49 @@
 
   <div class="content">
     <!-- Loading state -->
-    <div *ngIf="isLoading" class="loading">
-      <div class="spinner"></div>
-      <p>Ładowanie zamówień...</p>
-    </div>
+    @if (isLoading) {
+      <div class="loading">
+        <div class="spinner"></div>
+        <p>Ładowanie zamówień...</p>
+      </div>
+    }
 
     <!-- Error state -->
-    <div *ngIf="error && !isLoading" class="error">
-      <p>{{ error }}</p>
-      <button (click)="loadOrders()">Spróbuj ponownie</button>
-    </div>
+    @if (error && !isLoading) {
+      <div class="error">
+        <p>{{ error }}</p>
+        <button (click)="loadOrders()">Spróbuj ponownie</button>
+      </div>
+    }
 
     <!-- Orders -->
-    <div *ngIf="!isLoading && !error" class="orders-container">
-      <div class="orders-summary">
-        <span>{{ orders.length }} zamówień</span>
-        <div class="sort-bar">
-          <span class="sort-label">Sortuj:</span>
-          <button class="sort-chip" [class.active]="sortField === 'pickupDate'" (click)="setSortField('pickupDate')">
-            Data odbioru <span *ngIf="sortField === 'pickupDate'">{{ sortDirection === 'asc' ? '↑' : '↓' }}</span>
+    @if (!isLoading && !error) {
+      <div class="orders-container">
+        <div class="orders-summary">
+          <span>{{ orders.length }} zamówień</span>
+          <div class="sort-bar">
+            <span class="sort-label">Sortuj:</span>
+            <button class="sort-chip" [class.active]="sortField === 'pickupDate'" (click)="setSortField('pickupDate')">
+              Data odbioru @if (sortField === 'pickupDate') {
+              <span>{{ sortDirection === 'asc' ? '↑' : '↓' }}</span>
+            }
           </button>
           <button class="sort-chip" [class.active]="sortField === 'status'" (click)="setSortField('status')">
-            Status <span *ngIf="sortField === 'status'">{{ sortDirection === 'asc' ? '↑' : '↓' }}</span>
-          </button>
-          <button class="sort-chip" [class.active]="sortField === 'orderDate'" (click)="setSortField('orderDate')">
-            Data zam. <span *ngIf="sortField === 'orderDate'">{{ sortDirection === 'asc' ? '↑' : '↓' }}</span>
-          </button>
-        </div>
-      </div>
-
-      <div class="orders-list" *ngIf="orders.length > 0">
-        <div class="order-card" *ngFor="let order of orders">
-
+            Status @if (sortField === 'status') {
+            <span>{{ sortDirection === 'asc' ? '↑' : '↓' }}</span>
+          }
+        </button>
+        <button class="sort-chip" [class.active]="sortField === 'orderDate'" (click)="setSortField('orderDate')">
+          Data zam. @if (sortField === 'orderDate') {
+          <span>{{ sortDirection === 'asc' ? '↑' : '↓' }}</span>
+        }
+      </button>
+    </div>
+  </div>
+  @if (orders.length > 0) {
+    <div class="orders-list">
+      @for (order of orders; track order) {
+        <div class="order-card">
           <!-- Card header: ID + status -->
           <div class="card-header">
             <div class="card-id-date">
@@ -56,27 +67,32 @@
               {{ getStatusText(order.status) }}
             </span>
           </div>
-
           <!-- Card body: info rows -->
           <div class="card-body">
             <div class="info-row">
               <span class="info-label">Rower</span>
               <span class="info-value bike-name">
                 {{ order.bikeBrand || 'Brak danych' }}
-                <span *ngIf="order.bikeModel" class="bike-model"> {{ order.bikeModel }}</span>
+                @if (order.bikeModel) {
+                  <span class="bike-model"> {{ order.bikeModel }}</span>
+                }
               </span>
             </div>
             <div class="info-row">
               <span class="info-label">Data odbioru</span>
               <span class="info-value">
                 {{ order.pickupDate | date:'dd.MM.yyyy' }}
-                <span *ngIf="order.pickupTimeWindow" class="time-window"> · {{ order.pickupTimeWindow }}</span>
+                @if (order.pickupTimeWindow) {
+                  <span class="time-window"> · {{ order.pickupTimeWindow }}</span>
+                }
               </span>
             </div>
-            <div class="info-row" *ngIf="order.pickupOfficeName">
-              <span class="info-label">Kompleks biurowy</span>
-              <span class="info-value office-name">{{ order.pickupOfficeName }}</span>
-            </div>
+            @if (order.pickupOfficeName) {
+              <div class="info-row">
+                <span class="info-label">Kompleks biurowy</span>
+                <span class="info-value office-name">{{ order.pickupOfficeName }}</span>
+              </div>
+            }
             <div class="info-row">
               <span class="info-label">Adres odbioru</span>
               <span class="info-value">{{ order.pickupAddress }}</span>
@@ -85,153 +101,170 @@
               <span class="info-label">Cel dostawy</span>
               <span class="info-value">{{ order.deliveryAddress }}</span>
             </div>
-            <div class="info-row" *ngIf="order.clientPhone">
-              <span class="info-label">Telefon klienta</span>
-              <span class="info-value">
-                <a href="tel:{{ order.clientPhone }}">{{ order.clientPhone }}</a>
-              </span>
-            </div>
-            <div class="info-row transport-notes-row" *ngIf="order.transportNotes">
-              <span class="info-label">Uwagi</span>
-              <span class="info-value transport-notes">{{ order.transportNotes }}</span>
-            </div>
+            @if (order.clientPhone) {
+              <div class="info-row">
+                <span class="info-label">Telefon klienta</span>
+                <span class="info-value">
+                  <a href="tel:{{ order.clientPhone }}">{{ order.clientPhone }}</a>
+                </span>
+              </div>
+            }
+            @if (order.transportNotes) {
+              <div class="info-row transport-notes-row">
+                <span class="info-label">Uwagi</span>
+                <span class="info-value transport-notes">{{ order.transportNotes }}</span>
+              </div>
+            }
           </div>
-
           <!-- Card action -->
           <div class="card-actions">
-            <button
-              *ngIf="order.status === 'CONFIRMED'"
-              class="action-btn pickup-btn"
-              (click)="markAsPickedUp(order.id)">
-              <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <polyline points="20 6 9 17 4 12"></polyline>
-              </svg>
-              Rower odebrany
-            </button>
-
-            <button
-              *ngIf="order.status === 'PICKED_UP'"
-              class="action-btn ontheway-btn"
-              (click)="markAsOnTheWay(order.id)">
-              <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <line x1="5" y1="12" x2="19" y2="12"></line>
-                <polyline points="12 5 19 12 12 19"></polyline>
-              </svg>
-              W drodze
-            </button>
-
-            <button
-              *ngIf="order.status === 'ON_THE_WAY'"
-              class="action-btn delivered-btn"
-              (click)="markAsDelivered(order.id)">
-              <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
-                <polyline points="22 4 12 14.01 9 11.01"></polyline>
-              </svg>
-              Dostarczono
-            </button>
-
-            <span *ngIf="order.status === 'DELIVERED'" class="delivered-label">
-              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
-                <polyline points="22 4 12 14.01 9 11.01"></polyline>
-              </svg>
-              Dostarczony do serwisu
-            </span>
-
-            <button
-              *ngIf="order.status === 'READY_FOR_RETURN'"
-              class="action-btn returning-btn"
-              (click)="markAsReturning(order.id)">
-              <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <polyline points="1 4 1 10 7 10"></polyline>
-                <path d="M3.51 15a9 9 0 1 0 .49-3"></path>
-              </svg>
-              W drodze powrotnej
-            </button>
-
-            <button
-              *ngIf="order.status === 'RETURNING' || order.status === 'ON_THE_WAY_BACK'"
-              class="action-btn complete-btn"
-              (click)="openPickupCodeModal(order.id)">
-              <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
-                <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
-              </svg>
-              Zakończ — wpisz kod
-            </button>
-
-            <span *ngIf="order.status === 'COMPLETED'" class="completed-label">
-              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
-                <polyline points="22 4 12 14.01 9 11.01"></polyline>
-              </svg>
-              Zakończone
-            </span>
+            @if (order.status === 'CONFIRMED') {
+              <button
+                class="action-btn pickup-btn"
+                (click)="markAsPickedUp(order.id)">
+                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="20 6 9 17 4 12"></polyline>
+                </svg>
+                Rower odebrany
+              </button>
+            }
+            @if (order.status === 'PICKED_UP') {
+              <button
+                class="action-btn ontheway-btn"
+                (click)="markAsOnTheWay(order.id)">
+                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <line x1="5" y1="12" x2="19" y2="12"></line>
+                  <polyline points="12 5 19 12 12 19"></polyline>
+                </svg>
+                W drodze
+              </button>
+            }
+            @if (order.status === 'ON_THE_WAY') {
+              <button
+                class="action-btn delivered-btn"
+                (click)="markAsDelivered(order.id)">
+                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+                  <polyline points="22 4 12 14.01 9 11.01"></polyline>
+                </svg>
+                Dostarczono
+              </button>
+            }
+            @if (order.status === 'DELIVERED') {
+              <span class="delivered-label">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+                  <polyline points="22 4 12 14.01 9 11.01"></polyline>
+                </svg>
+                Dostarczony do serwisu
+              </span>
+            }
+            @if (order.status === 'READY_FOR_RETURN') {
+              <button
+                class="action-btn returning-btn"
+                (click)="markAsReturning(order.id)">
+                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="1 4 1 10 7 10"></polyline>
+                  <path d="M3.51 15a9 9 0 1 0 .49-3"></path>
+                </svg>
+                W drodze powrotnej
+              </button>
+            }
+            @if (order.status === 'RETURNING' || order.status === 'ON_THE_WAY_BACK') {
+              <button
+                class="action-btn complete-btn"
+                (click)="openPickupCodeModal(order.id)">
+                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                  <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                </svg>
+                Zakończ — wpisz kod
+              </button>
+            }
+            @if (order.status === 'COMPLETED') {
+              <span class="completed-label">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+                  <polyline points="22 4 12 14.01 9 11.01"></polyline>
+                </svg>
+                Zakończone
+              </span>
+            }
           </div>
-
         </div>
-      </div>
-
-      <!-- Empty state -->
-      <div *ngIf="orders.length === 0" class="empty-state">
-        <svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round">
-          <circle cx="12" cy="12" r="10"></circle>
-          <path d="M16 16s-1.5-2-4-2-4 2-4 2"></path>
-          <line x1="9" y1="9" x2="9.01" y2="9"></line>
-          <line x1="15" y1="9" x2="15.01" y2="9"></line>
-        </svg>
-        <h3>Brak zamówień</h3>
-        <p>Nie ma obecnie żadnych aktywnych zamówień.</p>
-      </div>
+      }
     </div>
-  </div>
+  }
+  <!-- Empty state -->
+  @if (orders.length === 0) {
+    <div class="empty-state">
+      <svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="10"></circle>
+        <path d="M16 16s-1.5-2-4-2-4 2-4 2"></path>
+        <line x1="9" y1="9" x2="9.01" y2="9"></line>
+        <line x1="15" y1="9" x2="15.01" y2="9"></line>
+      </svg>
+      <h3>Brak zamówień</h3>
+      <p>Nie ma obecnie żadnych aktywnych zamówień.</p>
+    </div>
+  }
+</div>
+}
+</div>
 </div>
 
 <!-- Modal weryfikacji kodu odbioru -->
-<div *ngIf="pickupCodeModal" class="modal-overlay" (click)="closePickupCodeModal()">
-  <div class="modal-box" (click)="$event.stopPropagation()">
-    <div class="modal-header">
-      <h3>Weryfikacja odbioru</h3>
-      <button class="modal-close-btn" (click)="closePickupCodeModal()">
-        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <line x1="18" y1="6" x2="6" y2="18"></line>
-          <line x1="6" y1="6" x2="18" y2="18"></line>
-        </svg>
-      </button>
-    </div>
-    <div class="modal-body">
-      <p class="modal-desc">Poproś klienta o podanie 6-cyfrowego kodu odbioru roweru.</p>
-      <div class="code-input-group">
-        <input
-          type="text"
-          [(ngModel)]="pickupCodeModal.code"
-          maxlength="6"
-          inputmode="numeric"
-          placeholder="000000"
-          class="code-input"
-          [disabled]="pickupCodeModal.isVerifying"
-          (keydown.enter)="confirmPickupCode()" />
+@if (pickupCodeModal) {
+  <div class="modal-overlay" (click)="closePickupCodeModal()">
+    <div class="modal-box" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <h3>Weryfikacja odbioru</h3>
+        <button class="modal-close-btn" (click)="closePickupCodeModal()">
+          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
       </div>
-      <p *ngIf="pickupCodeModal.error" class="modal-error">{{ pickupCodeModal.error }}</p>
+      <div class="modal-body">
+        <p class="modal-desc">Poproś klienta o podanie 6-cyfrowego kodu odbioru roweru.</p>
+        <div class="code-input-group">
+          <input
+            type="text"
+            [(ngModel)]="pickupCodeModal.code"
+            maxlength="6"
+            inputmode="numeric"
+            placeholder="000000"
+            class="code-input"
+            [disabled]="pickupCodeModal.isVerifying"
+            (keydown.enter)="confirmPickupCode()" />
+          </div>
+          @if (pickupCodeModal.error) {
+            <p class="modal-error">{{ pickupCodeModal.error }}</p>
+          }
+        </div>
+        <div class="modal-footer">
+          <button
+            class="btn-modal-cancel"
+            (click)="closePickupCodeModal()"
+            [disabled]="pickupCodeModal.isVerifying">
+            Anuluj
+          </button>
+          <button
+            class="btn-modal-confirm"
+            (click)="confirmPickupCode()"
+            [disabled]="pickupCodeModal.isVerifying || pickupCodeModal.code.length !== 6">
+            @if (!pickupCodeModal.isVerifying) {
+              <span>Potwierdź odbiór</span>
+            }
+            @if (pickupCodeModal.isVerifying) {
+              <span class="verifying-inner">
+                <div class="button-spinner"></div>
+                Weryfikacja...
+              </span>
+            }
+          </button>
+        </div>
+      </div>
     </div>
-    <div class="modal-footer">
-      <button
-        class="btn-modal-cancel"
-        (click)="closePickupCodeModal()"
-        [disabled]="pickupCodeModal.isVerifying">
-        Anuluj
-      </button>
-      <button
-        class="btn-modal-confirm"
-        (click)="confirmPickupCode()"
-        [disabled]="pickupCodeModal.isVerifying || pickupCodeModal.code.length !== 6">
-        <span *ngIf="!pickupCodeModal.isVerifying">Potwierdź odbiór</span>
-        <span *ngIf="pickupCodeModal.isVerifying" class="verifying-inner">
-          <div class="button-spinner"></div>
-          Weryfikacja...
-        </span>
-      </button>
-    </div>
-  </div>
-</div>
+  }

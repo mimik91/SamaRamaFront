@@ -1,15 +1,28 @@
-import { Component, OnInit, inject } from '@angular/core';
-import { CommonModule } from '@angular/common';
-import { ReactiveFormsModule, FormBuilder, FormGroup, Validators, AbstractControl, ValidationErrors } from '@angular/forms';
+import {
+  Component,
+  OnInit,
+  inject,
+  ChangeDetectionStrategy,
+} from '@angular/core';
+
+import {
+  ReactiveFormsModule,
+  FormBuilder,
+  FormGroup,
+  Validators,
+  AbstractControl,
+  ValidationErrors,
+} from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { AuthService } from '../auth.service';
 
 @Component({
   selector: 'app-complete-registration',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, RouterLink],
+  imports: [ReactiveFormsModule, RouterLink],
   templateUrl: './complete-registration.component.html',
-  styleUrls: ['./complete-registration.component.css']
+  changeDetection: ChangeDetectionStrategy.Eager,
+  styleUrls: ['./complete-registration.component.css'],
 })
 export class CompleteRegistrationComponent implements OnInit {
   private fb = inject(FormBuilder);
@@ -29,15 +42,25 @@ export class CompleteRegistrationComponent implements OnInit {
     'Nieprawidłowy token aktywacyjny',
     'Token został już wykorzystany',
     'Token wygasł',
-    'Hasło zostało już ustawione'
+    'Hasło zostało już ustawione',
   ];
 
   constructor() {
-    this.registrationForm = this.fb.group({
-      password: ['', [Validators.required, Validators.minLength(6)]],
-      confirmPassword: ['', [Validators.required]],
-      privacyAccepted: [false, Validators.requiredTrue]
-    }, { validators: this.passwordMatchValidator });
+    this.registrationForm = this.fb.group(
+      {
+        password: [
+          '',
+          [
+            Validators.required,
+            Validators.minLength(8),
+            Validators.maxLength(72),
+          ],
+        ],
+        confirmPassword: ['', [Validators.required]],
+        privacyAccepted: [false, Validators.requiredTrue],
+      },
+      { validators: this.passwordMatchValidator },
+    );
   }
 
   ngOnInit(): void {
@@ -61,24 +84,29 @@ export class CompleteRegistrationComponent implements OnInit {
       this.authService.completeRegistration(this.token, password).subscribe({
         next: (response) => {
           this.isSubmitting = false;
-          this.successMessage = response?.message || 'Hasło zostało ustawione. Możesz się teraz zalogować.';
+          this.successMessage =
+            response?.message ||
+            'Hasło zostało ustawione. Możesz się teraz zalogować.';
           setTimeout(() => {
             this.router.navigate(['/login']);
           }, 3000);
         },
         error: (error) => {
           this.isSubmitting = false;
-          const message: string = error.error?.message || 'Wystąpił błąd podczas aktywacji konta.';
-          const isTerminal = this.terminalMessages.some(t => message.startsWith(t));
+          const message: string =
+            error.error?.message || 'Wystąpił błąd podczas aktywacji konta.';
+          const isTerminal = this.terminalMessages.some((t) =>
+            message.startsWith(t),
+          );
           if (isTerminal) {
             this.terminalError = message;
           } else {
             this.errorMessage = message;
           }
-        }
+        },
       });
     } else {
-      Object.keys(this.registrationForm.controls).forEach(key => {
+      Object.keys(this.registrationForm.controls).forEach((key) => {
         this.registrationForm.get(key)?.markAsTouched();
       });
     }
@@ -86,12 +114,12 @@ export class CompleteRegistrationComponent implements OnInit {
 
   isFieldInvalid(fieldName: string): boolean {
     const field = this.registrationForm.get(fieldName);
-    return field ? (field.invalid && field.touched) : false;
+    return field ? field.invalid && field.touched : false;
   }
 
   hasError(fieldName: string, errorType: string): boolean {
     const field = this.registrationForm.get(fieldName);
-    return field ? (field.hasError(errorType) && field.touched) : false;
+    return field ? field.hasError(errorType) && field.touched : false;
   }
 
   goToLogin(): void {

@@ -1,7 +1,17 @@
-import { AfterViewInit, Component, DoCheck, Input, ViewChild } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import {
+  AfterViewInit,
+  Component,
+  DoCheck,
+  Input,
+  ViewChild,
+  ChangeDetectionStrategy,
+} from '@angular/core';
+
 import { MatCalendar, MatDatepickerModule } from '@angular/material/datepicker';
-import { MAT_DATE_LOCALE, provideNativeDateAdapter } from '@angular/material/core';
+import {
+  MAT_DATE_LOCALE,
+  provideNativeDateAdapter,
+} from '@angular/material/core';
 import { ReservationFormStore } from '../../reservation-form.store';
 import { dateToStr, formatWeekdayDate } from '../../reservation-form.utils';
 
@@ -9,13 +19,17 @@ import { dateToStr, formatWeekdayDate } from '../../reservation-form.utils';
 @Component({
   selector: 'app-reservation-date-picker',
   standalone: true,
-  imports: [CommonModule, MatDatepickerModule],
+  imports: [MatDatepickerModule],
   providers: [
     provideNativeDateAdapter(),
-    { provide: MAT_DATE_LOCALE, useValue: 'pl-PL' }
+    { provide: MAT_DATE_LOCALE, useValue: 'pl-PL' },
   ],
   templateUrl: './reservation-date-picker.component.html',
-  styleUrls: ['../../reservation-form.shared.css', './reservation-date-picker.component.css']
+  changeDetection: ChangeDetectionStrategy.Eager,
+  styleUrls: [
+    '../../reservation-form.shared.css',
+    './reservation-date-picker.component.css',
+  ],
 })
 export class ReservationDatePickerComponent implements AfterViewInit, DoCheck {
   @Input({ required: true }) store!: ReservationFormStore;
@@ -47,7 +61,9 @@ export class ReservationDatePickerComponent implements AfterViewInit, DoCheck {
     const key = dateToStr(selected);
     if (key === this.lastShownKey) return;
     this.lastShownKey = key;
-    Promise.resolve().then(() => { if (this.calendar) this.calendar.activeDate = selected; });
+    Promise.resolve().then(() => {
+      if (this.calendar) this.calendar.activeDate = selected;
+    });
   }
 
   get invalid(): boolean {

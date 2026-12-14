@@ -1,7 +1,20 @@
-import { Component, OnInit, OnDestroy, inject, PLATFORM_ID, HostListener } from '@angular/core';
+import {
+  Component,
+  OnInit,
+  OnDestroy,
+  inject,
+  PLATFORM_ID,
+  HostListener,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { isPlatformBrowser, CommonModule } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
-import { ActivatedRoute, Router, NavigationStart, RouterModule } from '@angular/router';
+import {
+  ActivatedRoute,
+  Router,
+  NavigationStart,
+  RouterModule,
+} from '@angular/router';
 import { Subscription, forkJoin, of } from 'rxjs';
 import { filter, catchError } from 'rxjs/operators';
 import {
@@ -9,7 +22,7 @@ import {
   ServicePackageDto,
   PackageLevel,
   ALL_PACKAGE_LEVELS,
-  filterPackagesByBikeType
+  filterPackagesByBikeType,
 } from '../shared/models/service-packages.models';
 import { SessionSyncService } from '../core/session-sync.service';
 import { SeoService } from '../core/seo.service';
@@ -20,12 +33,25 @@ import { EnumerationService } from '../core/enumeration.service';
 import { environment } from '../environments/environments';
 import { TRANSPORT_PRICING } from '../shared/constants/transport-pricing.constants';
 import { DiscountService } from '../shared/services/discount.service';
-import { formatServiceDurationBucket, getServiceDurationBucket, ServiceDurationBucket } from '../service-records/service-duration.util';
+import {
+  formatServiceDurationBucket,
+  getServiceDurationBucket,
+  ServiceDurationBucket,
+} from '../service-records/service-duration.util';
 import { AuthService } from '../auth/auth.service';
 import { BicycleService } from '../pages/client-panel/bicycle.service';
-import { ReservationSuccessData, storeReservationSuccess } from '../pages/reservation-success/reservation-success.model';
-import { PaymentNavigationState, PaymentSummaryDetails } from '../shared/models/payment.models';
-import { ReservationApiService, PublicServiceDetails } from './shared/reservation-api.service';
+import {
+  ReservationSuccessData,
+  storeReservationSuccess,
+} from '../pages/reservation-success/reservation-success.model';
+import {
+  PaymentNavigationState,
+  PaymentSummaryDetails,
+} from '../shared/models/payment.models';
+import {
+  ReservationApiService,
+  PublicServiceDetails,
+} from './shared/reservation-api.service';
 import { ReservationDraftService } from './shared/reservation-draft.service';
 import { ReservationFormStore } from './shared/reservation-form.store';
 import {
@@ -34,17 +60,21 @@ import {
   DeliveryType,
   ReservationDraft,
   ReservationFormConfig,
-  SummaryCardView
+  SummaryCardView,
 } from './shared/reservation-form.models';
 import {
   formatDatePL,
   formatWeekdayDate,
-  formatWeekdayShort
+  formatWeekdayShort,
 } from './shared/reservation-form.utils';
 import { ReservationStepperComponent } from './shared/components/reservation-stepper/reservation-stepper.component';
 import { ReservationBikesComponent } from './shared/components/reservation-bikes/reservation-bikes.component';
 import { ReservationDatePickerComponent } from './shared/components/reservation-date-picker/reservation-date-picker.component';
-import { DeliverySelectorComponent, DeliveryOption, deliveryOptions } from './shared/components/delivery-selector/delivery-selector.component';
+import {
+  DeliverySelectorComponent,
+  DeliveryOption,
+  deliveryOptions,
+} from './shared/components/delivery-selector/delivery-selector.component';
 import { PickupAddressComponent } from './shared/components/pickup-address/pickup-address.component';
 import { ContactFieldsComponent } from './shared/components/contact-fields/contact-fields.component';
 import { ReservationAsideComponent } from './shared/components/reservation-aside/reservation-aside.component';
@@ -69,7 +99,7 @@ const GUEST_FORM_CONFIG: ReservationFormConfig = {
   defaultDelivery: 'DOOR_TO_DOOR',
   additionalInfoRequired: true,
   weekendsAlwaysBlocked: false,
-  clampPickupToToday: false
+  clampPickupToToday: false,
 };
 
 @Component({
@@ -88,10 +118,14 @@ const GUEST_FORM_CONFIG: ReservationFormConfig = {
     ReservationAsideComponent,
     ReservationSummaryComponent,
     CouponInputComponent,
-    PackageCardComponent
+    PackageCardComponent,
   ],
   templateUrl: './guest-reservation-form.component.html',
-  styleUrls: ['./shared/reservation-form.shared.css', './guest-reservation-form.component.css']
+  changeDetection: ChangeDetectionStrategy.Eager,
+  styleUrls: [
+    './shared/reservation-form.shared.css',
+    './guest-reservation-form.component.css',
+  ],
 })
 export class GuestReservationFormComponent implements OnInit, OnDestroy {
   private fb = inject(FormBuilder);
@@ -120,7 +154,7 @@ export class GuestReservationFormComponent implements OnInit, OnDestroy {
     enumerationService: this.enumerationService,
     config: GUEST_FORM_CONFIG,
     clientMode: this.authService.isClient(),
-    defaultMaxBikes: 0
+    defaultMaxBikes: 0,
   });
 
   loading = false;
@@ -169,18 +203,20 @@ export class GuestReservationFormComponent implements OnInit, OnDestroy {
     }
 
     if (isPlatformBrowser(this.platformId)) {
-      this.routerSub = this.router.events.pipe(
-        filter(e => e instanceof NavigationStart)
-      ).subscribe(() => this.sendSessionSync());
+      this.routerSub = this.router.events
+        .pipe(filter((e) => e instanceof NavigationStart))
+        .subscribe(() => this.sendSessionSync());
     }
 
     // Bez transportu kupon nie ma nic do obniżenia — czyścimy wyliczone ceny.
-    this.store.reservationForm.get('deliveryType')?.valueChanges.subscribe((val: DeliveryType) => {
-      if (val === 'SELF') {
-        this.finalTransportPrice = null;
-        this.discountedAdditionalBikePrice = null;
-      }
-    });
+    this.store.reservationForm
+      .get('deliveryType')
+      ?.valueChanges.subscribe((val: DeliveryType) => {
+        if (val === 'SELF') {
+          this.finalTransportPrice = null;
+          this.discountedAdditionalBikePrice = null;
+        }
+      });
   }
 
   @HostListener('window:beforeunload')
@@ -212,9 +248,11 @@ export class GuestReservationFormComponent implements OnInit, OnDestroy {
         this.loadingCities = false;
       },
       error: () => {
-        this.cities = this.sortCitiesKrakowFirst(environment.settings.fallback.cities);
+        this.cities = this.sortCitiesKrakowFirst(
+          environment.settings.fallback.cities,
+        );
         this.loadingCities = false;
-      }
+      },
     });
   }
 
@@ -236,13 +274,17 @@ export class GuestReservationFormComponent implements OnInit, OnDestroy {
       // wewnętrzną nawigację SPA, więc jest bezpieczny nawet bez isPlatformBrowser.
       if (this.route.snapshot.routeConfig?.path === 'reserve-service/:suffix') {
         if (isPlatformBrowser(this.platformId)) {
-          this.router.navigate(['/', suffix, 'zarezerwuj'], { replaceUrl: true });
+          this.router.navigate(['/', suffix, 'zarezerwuj'], {
+            replaceUrl: true,
+          });
         }
         return;
       }
       this.serviceSuffix = suffix;
       this.pendingDraft = this.draftService.consume(this.draftKey);
-      const stateServiceId = isPlatformBrowser(this.platformId) ? window.history.state?.serviceId : null;
+      const stateServiceId = isPlatformBrowser(this.platformId)
+        ? window.history.state?.serviceId
+        : null;
       if (stateServiceId) {
         this.loadServiceDetails(+stateServiceId);
       } else {
@@ -264,7 +306,7 @@ export class GuestReservationFormComponent implements OnInit, OnDestroy {
             this.send404();
             this.notificationService.error('Nie znaleziono serwisu.');
             this.loading = false;
-          }
+          },
         });
       }
     } else if (isPlatformBrowser(this.platformId)) {
@@ -272,13 +314,15 @@ export class GuestReservationFormComponent implements OnInit, OnDestroy {
       // backendu (serviceId -> suffix), więc nie da się tego bezpiecznie przekierować
       // podczas SSR bez większej przebudowy - ograniczone do przeglądarki (te URL-e
       // z query-param praktycznie nie mają wartości SEO/backlinków).
-      this.route.queryParams.subscribe(params => {
+      this.route.queryParams.subscribe((params) => {
         const serviceId = params['serviceId'];
         if (serviceId) {
           this.api.getSuffixByServiceId(serviceId).subscribe({
             next: (response) => {
               if (response.suffix) {
-                this.router.navigate(['/', response.suffix, 'zarezerwuj'], { replaceUrl: true });
+                this.router.navigate(['/', response.suffix, 'zarezerwuj'], {
+                  replaceUrl: true,
+                });
               } else {
                 this.notificationService.error('Nie znaleziono serwisu.');
                 this.router.navigate([environment.links.servicesMap]);
@@ -287,7 +331,7 @@ export class GuestReservationFormComponent implements OnInit, OnDestroy {
             error: () => {
               this.notificationService.error('Nie znaleziono serwisu.');
               this.router.navigate([environment.links.servicesMap]);
-            }
+            },
           });
         } else {
           this.notificationService.error('Nie znaleziono serwisu.');
@@ -303,7 +347,9 @@ export class GuestReservationFormComponent implements OnInit, OnDestroy {
       next: (d) => {
         if (d.reservationAvailable === false) {
           if (d.transportAvailable) {
-            this.router.navigate(['/', this.serviceSuffix, 'zamow-transport'], { replaceUrl: true });
+            this.router.navigate(['/', this.serviceSuffix, 'zamow-transport'], {
+              replaceUrl: true,
+            });
             return;
           }
           this.reservationUnavailable = true;
@@ -329,13 +375,16 @@ export class GuestReservationFormComponent implements OnInit, OnDestroy {
           transportCost: d.transportCost ?? null,
           averageRating: null,
           reviewCount: 0,
-          medianServiceDurationHours: null
+          medianServiceDurationHours: null,
         };
 
-        this.store.availabilityFetcher = (dateStr) => this.api.getServiceDayAvailability(serviceId, dateStr);
+        this.store.availabilityFetcher = (dateStr) =>
+          this.api.getServiceDayAvailability(serviceId, dateStr);
 
         if (!d.transportAvailable) {
-          this.store.reservationForm.get('deliveryType')?.setValue('SELF' as DeliveryType);
+          this.store.reservationForm
+            .get('deliveryType')
+            ?.setValue('SELF' as DeliveryType);
         }
 
         this.injectReservationSchema(d);
@@ -350,10 +399,12 @@ export class GuestReservationFormComponent implements OnInit, OnDestroy {
       },
       error: () => {
         this.send404();
-        this.notificationService.error('Nie udało się załadować danych serwisu.');
+        this.notificationService.error(
+          'Nie udało się załadować danych serwisu.',
+        );
         this.router.navigate([environment.links.servicesMap]);
         this.loading = false;
-      }
+      },
     });
   }
 
@@ -365,10 +416,10 @@ export class GuestReservationFormComponent implements OnInit, OnDestroy {
           ...this.serviceInfo,
           averageRating: info.averageRating ?? null,
           reviewCount: info.reviewCount ?? 0,
-          medianServiceDurationHours: info.medianServiceDurationHours ?? null
+          medianServiceDurationHours: info.medianServiceDurationHours ?? null,
         };
       },
-      error: () => {}
+      error: () => {},
     });
   }
 
@@ -378,16 +429,20 @@ export class GuestReservationFormComponent implements OnInit, OnDestroy {
         this.store.applySettings(settings);
         this.store.preselectNearestAvailableDate();
       },
-      error: () => {}
+      error: () => {},
     });
   }
 
   get waitingTimeLabel(): string {
-    return formatServiceDurationBucket(this.serviceInfo?.medianServiceDurationHours);
+    return formatServiceDurationBucket(
+      this.serviceInfo?.medianServiceDurationHours,
+    );
   }
 
   get waitingTimeBucket(): ServiceDurationBucket | null {
-    return getServiceDurationBucket(this.serviceInfo?.medianServiceDurationHours);
+    return getServiceDurationBucket(
+      this.serviceInfo?.medianServiceDurationHours,
+    );
   }
 
   // ===== Powrót z płatności (wersja robocza) =====
@@ -415,7 +470,9 @@ export class GuestReservationFormComponent implements OnInit, OnDestroy {
       this.scrollTop();
     } else {
       this.store.markStep1Touched();
-      this.notificationService.warning('Wypełnij wszystkie wymagane pola poprawnie.');
+      this.notificationService.warning(
+        'Wypełnij wszystkie wymagane pola poprawnie.',
+      );
     }
   }
 
@@ -434,7 +491,11 @@ export class GuestReservationFormComponent implements OnInit, OnDestroy {
 
   onSubmit(): void {
     const store = this.store;
-    if (!store.isStep1Valid() || !store.termsControl.valid || !this.serviceInfo) {
+    if (
+      !store.isStep1Valid() ||
+      !store.termsControl.valid ||
+      !this.serviceInfo
+    ) {
       store.termsControl.markAsTouched();
       this.notificationService.warning('Zaakceptuj regulamin aby kontynuować.');
       return;
@@ -460,7 +521,10 @@ export class GuestReservationFormComponent implements OnInit, OnDestroy {
         totalPrice: this.effectiveTransportPrice,
         bikeCount: store.bikesArray.length,
         details: this.buildSummaryDetails(),
-        returnTo: { url: `/${this.serviceSuffix}/zarezerwuj`, label: 'Wróć do zamówienia' }
+        returnTo: {
+          url: `/${this.serviceSuffix}/zarezerwuj`,
+          label: 'Wróć do zamówienia',
+        },
       };
       this.router.navigate(['/platnosc/podsumowanie'], { state });
       return;
@@ -475,27 +539,31 @@ export class GuestReservationFormComponent implements OnInit, OnDestroy {
       phone: (rv.phone ?? '').trim() || null,
       bicycles: store.bikesPayload(null),
       plannedDate: store.plannedDateStr,
-      description: store.bikesPayload(null)[0]?.additionalInfo || null
+      description: store.bikesPayload(null)[0]?.additionalInfo || null,
     };
 
     this.api.sendDebugReport('reservation', reservationPayload);
 
-    this.api.createReservation(this.serviceInfo.id, reservationPayload).subscribe({
-      next: (res) => {
-        if (store.withTransport) {
-          // effectiveTransportPrice tutaj zawsze === 0 — płatny transport obsłużony wyżej, przed
-          // utworzeniem rezerwacji.
-          this.submitTransport(rv, res.orderIds);
-        } else {
-          this.onSuccess();
-        }
-      },
-      error: (err) => {
-        store.submitting = false;
-        const msg = err.error?.message || 'Nie udało się złożyć rezerwacji. Spróbuj ponownie.';
-        this.notificationService.error(msg);
-      }
-    });
+    this.api
+      .createReservation(this.serviceInfo.id, reservationPayload)
+      .subscribe({
+        next: (res) => {
+          if (store.withTransport) {
+            // effectiveTransportPrice tutaj zawsze === 0 — płatny transport obsłużony wyżej, przed
+            // utworzeniem rezerwacji.
+            this.submitTransport(rv, res.orderIds);
+          } else {
+            this.onSuccess();
+          }
+        },
+        error: (err) => {
+          store.submitting = false;
+          const msg =
+            err.error?.message ||
+            'Nie udało się złożyć rezerwacji. Spróbuj ponownie.';
+          this.notificationService.error(msg);
+        },
+      });
   }
 
   /** Podsumowanie wybranych opcji na ekran płatności (tylko do wyświetlenia). */
@@ -504,11 +572,17 @@ export class GuestReservationFormComponent implements OnInit, OnDestroy {
     return {
       ...store.paymentDetailsBase(),
       serviceName: this.serviceInfo?.name,
-      discountCoupon: this.finalTransportPrice !== null ? (store.couponControl.value ?? undefined) : undefined
+      discountCoupon:
+        this.finalTransportPrice !== null
+          ? (store.couponControl.value ?? undefined)
+          : undefined,
     };
   }
 
-  private submitTransport(rv: Record<string, unknown>, serviceOrderIds: number[]): void {
+  private submitTransport(
+    rv: Record<string, unknown>,
+    serviceOrderIds: number[],
+  ): void {
     const payload = this.buildTransportPayload(rv, serviceOrderIds);
     this.api.sendDebugReport('transport', payload);
 
@@ -519,17 +593,21 @@ export class GuestReservationFormComponent implements OnInit, OnDestroy {
           status: err?.status,
           message: err?.error?.message || err?.message,
           error: err?.error,
-          sentPayload: payload
+          sentPayload: payload,
         });
         this.store.submitting = false;
-        const msg = err.error?.message ||
+        const msg =
+          err.error?.message ||
           'Rezerwacja serwisu złożona, ale nie udało się zarezerwować transportu. Skontaktuj się z serwisem.';
         this.notificationService.error(msg);
-      }
+      },
     });
   }
 
-  private buildTransportPayload(rv: Record<string, unknown>, serviceOrderIds: number[]): Record<string, unknown> {
+  private buildTransportPayload(
+    rv: Record<string, unknown>,
+    serviceOrderIds: number[],
+  ): Record<string, unknown> {
     const store = this.store;
     const tv = store.transportForm.value;
 
@@ -554,8 +632,9 @@ export class GuestReservationFormComponent implements OnInit, OnDestroy {
       transportPrice: this.effectiveTransportPrice,
       transportNotes: store.courierNotes,
       additionalNotes: '',
-      discountCoupon: this.finalTransportPrice !== null ? store.couponControl.value : null,
-      pickupOfficeName: store.officeLabel
+      discountCoupon:
+        this.finalTransportPrice !== null ? store.couponControl.value : null,
+      pickupOfficeName: store.officeLabel,
     };
   }
 
@@ -565,7 +644,10 @@ export class GuestReservationFormComponent implements OnInit, OnDestroy {
     if (isPlatformBrowser(this.platformId)) {
       storeReservationSuccess(reservation);
     }
-    this.router.navigate(['/sukces'], { replaceUrl: true, state: { reservation } });
+    this.router.navigate(['/sukces'], {
+      replaceUrl: true,
+      state: { reservation },
+    });
   }
 
   /** Dane do ekranu /sukces. Wołane po udanym wysłaniu, gdy formularz nadal ma wartości. */
@@ -576,7 +658,7 @@ export class GuestReservationFormComponent implements OnInit, OnDestroy {
       serviceAddress: this.serviceInfo?.address ?? '',
       logoUrl: this.serviceInfo?.logoUrl ?? null,
       suffix: this.serviceSuffix,
-      withTransport: this.store.withTransport
+      withTransport: this.store.withTransport,
     };
   }
 
@@ -587,7 +669,8 @@ export class GuestReservationFormComponent implements OnInit, OnDestroy {
     const coupon = store.couponControl.value?.trim();
     // !this.serviceInfo?.transportCost celowo odrzuca też transportCost === 0 (transport już
     // darmowy dla wszystkich rowerów — kupon nie ma nic do obniżenia).
-    if (!coupon || store.coupon.applying || !this.serviceInfo?.transportCost) return;
+    if (!coupon || store.coupon.applying || !this.serviceInfo?.transportCost)
+      return;
 
     if (!store.reservationForm.get('plannedDate')?.value) {
       this.notificationService.warning('Wybierz najpierw datę serwisu.');
@@ -599,30 +682,35 @@ export class GuestReservationFormComponent implements OnInit, OnDestroy {
     store.coupon.invalid = false;
 
     const additionalBikes = Math.max(0, store.bikesArray.length - 1);
-    const remainderPrice = additionalBikes * this.transportPricing.additionalBikeCost;
+    const remainderPrice =
+      additionalBikes * this.transportPricing.additionalBikeCost;
 
-    this.discountService.applyDiscount({
-      coupon,
-      scope: 'TRANSPORT',
-      firstUnitPrice: this.serviceInfo.transportCost,
-      remainderPrice,
-      orderDate: store.transportDate
-    }).subscribe({
-      next: (res) => {
-        this.finalTransportPrice = res.firstUnitPrice;
-        this.discountedAdditionalBikePrice = additionalBikes > 0 ? res.remainderPrice / additionalBikes : null;
-        store.coupon.message = `Kupon zastosowany! Nowa cena: ${res.totalPrice} PLN`;
-        store.coupon.invalid = false;
-        store.coupon.applying = false;
-      },
-      error: (err) => {
-        this.finalTransportPrice = null;
-        this.discountedAdditionalBikePrice = null;
-        store.coupon.message = err.error?.message || 'Kupon jest nieprawidłowy lub już wygasł.';
-        store.coupon.invalid = true;
-        store.coupon.applying = false;
-      }
-    });
+    this.discountService
+      .applyDiscount({
+        coupon,
+        scope: 'TRANSPORT',
+        firstUnitPrice: this.serviceInfo.transportCost,
+        remainderPrice,
+        orderDate: store.transportDate,
+      })
+      .subscribe({
+        next: (res) => {
+          this.finalTransportPrice = res.firstUnitPrice;
+          this.discountedAdditionalBikePrice =
+            additionalBikes > 0 ? res.remainderPrice / additionalBikes : null;
+          store.coupon.message = `Kupon zastosowany! Nowa cena: ${res.totalPrice} PLN`;
+          store.coupon.invalid = false;
+          store.coupon.applying = false;
+        },
+        error: (err) => {
+          this.finalTransportPrice = null;
+          this.discountedAdditionalBikePrice = null;
+          store.coupon.message =
+            err.error?.message || 'Kupon jest nieprawidłowy lub już wygasł.';
+          store.coupon.invalid = true;
+          store.coupon.applying = false;
+        },
+      });
   }
 
   get effectiveTransportPrice(): number {
@@ -631,11 +719,16 @@ export class GuestReservationFormComponent implements OnInit, OnDestroy {
     if (this.serviceInfo?.transportCost === 0) {
       return 0;
     }
-    const basePrice = this.finalTransportPrice ?? this.serviceInfo?.transportCost ?? this.transportPricing.partnerCost;
+    const basePrice =
+      this.finalTransportPrice ??
+      this.serviceInfo?.transportCost ??
+      this.transportPricing.partnerCost;
     const additionalBikes = Math.max(0, this.store.bikesArray.length - 1);
     // Kupon WHOLE_ORDER może obniżyć też cenę dodatkowych rowerów — jeśli tak, discountedAdditionalBikePrice
     // jest ustawione (per sztuka); w przeciwnym razie dodatkowe rowery kosztują tyle co bez kuponu.
-    const additionalBikeUnitPrice = this.discountedAdditionalBikePrice ?? this.transportPricing.additionalBikeCost;
+    const additionalBikeUnitPrice =
+      this.discountedAdditionalBikePrice ??
+      this.transportPricing.additionalBikeCost;
     return basePrice + additionalBikes * additionalBikeUnitPrice;
   }
 
@@ -646,7 +739,10 @@ export class GuestReservationFormComponent implements OnInit, OnDestroy {
   // ===== Widoki (modele dla klocków) =====
 
   get deliveryOptions(): DeliveryOption[] {
-    return deliveryOptions(this.store.config.allowedDeliveryTypes, this.transportCostLabel);
+    return deliveryOptions(
+      this.store.config.allowedDeliveryTypes,
+      this.transportCostLabel,
+    );
   }
 
   get asideRows(): AsideRowView[] {
@@ -656,30 +752,36 @@ export class GuestReservationFormComponent implements OnInit, OnDestroy {
       {
         label: store.summaryBikes.length > 1 ? 'Rowery' : 'Rower',
         values: store.summaryBikes,
-        placeholder: 'uzupełnij dane roweru'
+        placeholder: 'uzupełnij dane roweru',
       },
       {
         label: 'Termin',
-        values: store.selectedDateObj ? [formatWeekdayDate(store.selectedDateObj, true)] : [],
-        placeholder: 'wybierz termin'
-      }
+        values: store.selectedDateObj
+          ? [formatWeekdayDate(store.selectedDateObj, true)]
+          : [],
+        placeholder: 'wybierz termin',
+      },
     ];
     if (this.serviceInfo?.transportAvailable) {
-      rows.push(store.withTransport
-        ? {
-            label: 'Transport',
-            values: [`${store.isOfficePick ? 'Spod biurowca' : 'Door-to-door'} · ${this.effectiveTransportPrice} zł`],
-            note: store.transportDate
-              ? `odbiór ${formatWeekdayShort(store.transportDate)}, ${store.pickupWindow}`
-              : undefined
-          }
-        : { label: 'Transport', values: ['Przywiozę rower sam'] });
+      rows.push(
+        store.withTransport
+          ? {
+              label: 'Transport',
+              values: [
+                `${store.isOfficePick ? 'Spod biurowca' : 'Door-to-door'} · ${this.effectiveTransportPrice} zł`,
+              ],
+              note: store.transportDate
+                ? `odbiór ${formatWeekdayShort(store.transportDate)}, ${store.pickupWindow}`
+                : undefined,
+            }
+          : { label: 'Transport', values: ['Przywiozę rower sam'] },
+      );
     }
     if (!store.clientMode) {
       rows.push({
         label: 'Kontakt',
         values: store.summaryContactName ? [store.summaryContactName] : [],
-        placeholder: 'uzupełnij dane'
+        placeholder: 'uzupełnij dane',
       });
     }
     return rows;
@@ -696,41 +798,73 @@ export class GuestReservationFormComponent implements OnInit, OnDestroy {
       title: 'Termin serwisu',
       icon: 'calendar',
       rows: [
-        { label: 'Data serwisu:', value: formatDatePL(store.plannedDateStr), highlight: true },
-        { label: 'Serwis:', value: this.serviceInfo?.name ?? '' }
-      ]
+        {
+          label: 'Data serwisu:',
+          value: formatDatePL(store.plannedDateStr),
+          highlight: true,
+        },
+        { label: 'Serwis:', value: this.serviceInfo?.name ?? '' },
+      ],
     });
 
     if (store.withTransport) {
-      const rows = [] as { label: string; value: string; highlight?: boolean }[];
+      const rows = [] as {
+        label: string;
+        value: string;
+        highlight?: boolean;
+      }[];
       if (store.isOfficePick && store.selectedOffice) {
-        rows.push({ label: 'Kompleks biurowy:', value: store.selectedOffice.name });
+        rows.push({
+          label: 'Kompleks biurowy:',
+          value: store.selectedOffice.name,
+        });
       }
       rows.push(
-        { label: 'Data odbioru:', value: formatDatePL(store.transportDate), highlight: true },
+        {
+          label: 'Data odbioru:',
+          value: formatDatePL(store.transportDate),
+          highlight: true,
+        },
         {
           label: 'Adres odbioru:',
-          value: `${tv.pickupStreet} ${tv.pickupBuildingNumber}, ${tv.pickupCity} ${tv.pickupPostalCode ?? ''}`.trim()
-        }
+          value:
+            `${tv.pickupStreet} ${tv.pickupBuildingNumber}, ${tv.pickupCity} ${tv.pickupPostalCode ?? ''}`.trim(),
+        },
       );
-      if (tv.transportNotes?.trim()) rows.push({ label: 'Uwagi:', value: tv.transportNotes });
-      cards.push({ title: 'Transport roweru', icon: 'truck', rows, wide: true });
+      if (tv.transportNotes?.trim())
+        rows.push({ label: 'Uwagi:', value: tv.transportNotes });
+      cards.push({
+        title: 'Transport roweru',
+        icon: 'truck',
+        rows,
+        wide: true,
+      });
     }
     return cards;
   }
 
   get costLines(): CostLineView[] {
     const store = this.store;
-    const lines: CostLineView[] = [{ label: 'Koszt serwisu:', value: 'Płatność w serwisie', neutral: true }];
+    const lines: CostLineView[] = [
+      { label: 'Koszt serwisu:', value: 'Płatność w serwisie', neutral: true },
+    ];
     if (store.withTransport) {
-      const original = this.serviceInfo?.transportCost && this.finalTransportPrice !== null
-        ? `${this.serviceInfo.transportCost} PLN` : undefined;
-      lines.push({ label: 'Koszt transportu:', value: `${this.effectiveTransportPrice} PLN`, original });
+      const original =
+        this.serviceInfo?.transportCost && this.finalTransportPrice !== null
+          ? `${this.serviceInfo.transportCost} PLN`
+          : undefined;
+      lines.push({
+        label: 'Koszt transportu:',
+        value: `${this.effectiveTransportPrice} PLN`,
+        original,
+      });
     }
     lines.push({
       label: 'Łącznie do zapłaty teraz:',
-      value: store.withTransport ? `${this.effectiveTransportPrice} PLN` : '0 PLN',
-      total: true
+      value: store.withTransport
+        ? `${this.effectiveTransportPrice} PLN`
+        : '0 PLN',
+      total: true,
     });
     return lines;
   }
@@ -745,7 +879,11 @@ export class GuestReservationFormComponent implements OnInit, OnDestroy {
   }
 
   get contactCardNumber(): number {
-    return this.store.bikesArray.length + 2 + (this.serviceInfo?.transportAvailable ? 1 : 0);
+    return (
+      this.store.bikesArray.length +
+      2 +
+      (this.serviceInfo?.transportAvailable ? 1 : 0)
+    );
   }
 
   get pickupHint(): string {
@@ -769,7 +907,7 @@ export class GuestReservationFormComponent implements OnInit, OnDestroy {
   }
 
   getPackageForLevel(level: PackageLevel): ServicePackageDto | null {
-    return this.filteredPackages.find(p => p.packageLevel === level) || null;
+    return this.filteredPackages.find((p) => p.packageLevel === level) || null;
   }
 
   getPackageDisplayName(pkg: ServicePackageDto): string {
@@ -778,23 +916,34 @@ export class GuestReservationFormComponent implements OnInit, OnDestroy {
 
   private loadPackages(serviceId: number): void {
     forkJoin({
-      config: this.api.getPackagesConfig(serviceId).pipe(catchError(() => of(null))),
-      bikeTypes: this.api.getBikeTypes(serviceId).pipe(catchError(() => of([] as string[])))
+      config: this.api
+        .getPackagesConfig(serviceId)
+        .pipe(catchError(() => of(null))),
+      bikeTypes: this.api
+        .getBikeTypes(serviceId)
+        .pipe(catchError(() => of([] as string[]))),
     }).subscribe({
       next: ({ config, bikeTypes }) => {
-        if (!config?.packages?.some(p => p.active)) return;
+        if (!config?.packages?.some((p) => p.active)) return;
 
         this.packagesConfig = config;
-        this.packages = config.packages.filter(p => p.active);
+        this.packages = config.packages.filter((p) => p.active);
 
-        const derivedTypes = bikeTypes.length > 0
-          ? bikeTypes
-          : [...new Set(this.packages.flatMap(p => p.bikeTypes))].sort((a, b) => a.localeCompare(b, 'pl'));
+        const derivedTypes =
+          bikeTypes.length > 0
+            ? bikeTypes
+            : [...new Set(this.packages.flatMap((p) => p.bikeTypes))].sort(
+                (a, b) => a.localeCompare(b, 'pl'),
+              );
 
         this.bikeTypes = derivedTypes;
-        this.selectedBikeType = config.defaultBikeType || derivedTypes[0] || null;
-        this.filteredPackages = filterPackagesByBikeType(this.packages, this.selectedBikeType);
-      }
+        this.selectedBikeType =
+          config.defaultBikeType || derivedTypes[0] || null;
+        this.filteredPackages = filterPackagesByBikeType(
+          this.packages,
+          this.selectedBikeType,
+        );
+      },
     });
   }
 
@@ -814,10 +963,16 @@ export class GuestReservationFormComponent implements OnInit, OnDestroy {
         title: `Rezerwacja wizyty – ${serviceName} | CycloPick`,
         description: `Zarezerwuj wizytę w serwisie rowerowym ${serviceName}${city ? ' w ' + city : ''}. Wybierz termin online – szybko i wygodnie.`,
         type: 'website',
-        keywords: ['rezerwacja serwis rowerowy', serviceName, city, 'umów wizytę rowerowy', 'serwis rowerowy online']
+        keywords: [
+          'rezerwacja serwis rowerowy',
+          serviceName,
+          city,
+          'umów wizytę rowerowy',
+          'serwis rowerowy online',
+        ],
       },
       // Canonical wskazuje na profil serwisu – strona rezerwacji nie konkuruje z nim w wynikach.
-      `/${this.serviceSuffix}`
+      `/${this.serviceSuffix}`,
     );
   }
 
@@ -831,17 +986,21 @@ export class GuestReservationFormComponent implements OnInit, OnDestroy {
       name: d.name,
       url: serviceUrl,
       address: {
-        street: `${d.street || ''} ${d.building || ''}${d.flat ? '/' + d.flat : ''}`.trim(),
+        street:
+          `${d.street || ''} ${d.building || ''}${d.flat ? '/' + d.flat : ''}`.trim(),
         city: d.city || '',
         postalCode: d.postalCode || '',
-        country: 'PL'
+        country: 'PL',
       },
       image: d.logoUrl || undefined,
       telephone: d.phoneNumber || undefined,
-      email: d.email || undefined
+      email: d.email || undefined,
     };
 
-    const schema = SchemaOrgHelper.generateBookableLocalBusiness(schemaData, bookingUrl);
+    const schema = SchemaOrgHelper.generateBookableLocalBusiness(
+      schemaData,
+      bookingUrl,
+    );
     if (schema) {
       this.seoService.addStructuredData(schema);
     }
@@ -858,7 +1017,7 @@ export class GuestReservationFormComponent implements OnInit, OnDestroy {
       firstName: rv.firstName?.trim() || '',
       lastName: rv.lastName?.trim() || '',
       email: rv.email?.trim() || '',
-      phone: rv.phone?.trim() || ''
+      phone: rv.phone?.trim() || '',
     });
   }
 }

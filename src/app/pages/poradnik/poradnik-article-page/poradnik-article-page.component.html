@@ -1,65 +1,74 @@
-<div class="poradnik-article-container" *ngIf="notFound" style="text-align:center; padding: 60px 20px;">
-  <h1>Nie znaleziono artykułu</h1>
-  <p>Artykuł, którego szukasz, nie istnieje lub został przeniesiony.</p>
-  <a href="/poradnik">Wróć do poradnika</a>
-</div>
+@if (notFound) {
+  <div class="poradnik-article-container" style="text-align:center; padding: 60px 20px;">
+    <h1>Nie znaleziono artykułu</h1>
+    <p>Artykuł, którego szukasz, nie istnieje lub został przeniesiony.</p>
+    <a href="/poradnik">Wróć do poradnika</a>
+  </div>
+}
 
-<article class="poradnik-article-container" *ngIf="article">
-  <div class="poradnik-layout-top">
-    <app-breadcrumb
-      [items]="[{ label: 'Strona główna', url: '/' }, { label: 'Poradnik rowerowy', url: '/poradnik' }, { label: article.title }]"
-    ></app-breadcrumb>
-
-    <header class="poradnik-article-header">
-      <span class="poradnik-kicker">Poradnik rowerowy</span>
-      <h1>{{ article.title }}</h1>
-      <p class="poradnik-article-subtitle" *ngIf="article.subtitle">{{ article.subtitle }}</p>
-      <div class="poradnik-article-meta">
-        <span>Dominik Lach</span>
-        <span class="poradnik-article-meta-dot">·</span>
-        <span>{{ article.publishedDate | date: 'd MMMM y' }}</span>
-        <span class="poradnik-article-meta-dot">·</span>
-        <span>{{ article.readingTimeMinutes }} min czytania</span>
+@if (article) {
+  <article class="poradnik-article-container">
+    <div class="poradnik-layout-top">
+      <app-breadcrumb
+        [items]="[{ label: 'Strona główna', url: '/' }, { label: 'Poradnik rowerowy', url: '/poradnik' }, { label: article.title }]"
+      ></app-breadcrumb>
+      <header class="poradnik-article-header">
+        <span class="poradnik-kicker">Poradnik rowerowy</span>
+        <h1>{{ article.title }}</h1>
+        @if (article.subtitle) {
+          <p class="poradnik-article-subtitle">{{ article.subtitle }}</p>
+        }
+        <div class="poradnik-article-meta">
+          <span>Dominik Lach</span>
+          <span class="poradnik-article-meta-dot">·</span>
+          <span>{{ article.publishedDate | date: 'd MMMM y' }}</span>
+          <span class="poradnik-article-meta-dot">·</span>
+          <span>{{ article.readingTimeMinutes }} min czytania</span>
+        </div>
+      </header>
+      <div class="poradnik-article-cover-wrap">
+        <img
+          [src]="article.coverImage"
+          [alt]="article.coverImageAlt"
+          class="poradnik-article-cover"
+          width="900"
+          height="600"
+          (click)="openLightbox(article.coverImage, article.coverImageAlt)"
+          />
+        </div>
       </div>
-    </header>
-
-    <div class="poradnik-article-cover-wrap">
-      <img
-        [src]="article.coverImage"
-        [alt]="article.coverImageAlt"
-        class="poradnik-article-cover"
-        width="900"
-        height="600"
-        (click)="openLightbox(article.coverImage, article.coverImageAlt)"
-      />
-    </div>
-  </div>
-
-  <div class="poradnik-article-body">
-  <nav class="poradnik-toc" *ngIf="tocItems.length > 1" aria-label="Spis treści">
-    <p class="poradnik-toc-label">Spis treści</p>
-    <ol>
-      <li *ngFor="let item of tocItems">
-        <a [href]="'#' + item.id" (click)="onTocLinkClick($event, item.id)">{{ item.text }}</a>
-      </li>
-    </ol>
-  </nav>
-
-  <div class="poradnik-article-content" [innerHTML]="safeContentHtml" (click)="onContentClick($event)"></div>
-  </div>
-
-  <section class="poradnik-related-section" *ngIf="relatedArticles.length > 0">
-    <h2>Powiązane porady</h2>
-    <div class="poradnik-related-grid">
-      <app-poradnik-article-card
-        *ngFor="let related of relatedArticles"
-        [article]="related"
-      ></app-poradnik-article-card>
-    </div>
-  </section>
-
-  <div class="poradnik-lightbox-overlay" *ngIf="lightboxOpen" (click)="closeLightbox()">
-    <button class="poradnik-lightbox-close" (click)="closeLightbox()" title="Zamknij">✕</button>
-    <img [src]="lightboxSrc" [alt]="lightboxAlt" class="poradnik-lightbox-img" (click)="$event.stopPropagation()" />
-  </div>
-</article>
+      <div class="poradnik-article-body">
+        @if (tocItems.length > 1) {
+          <nav class="poradnik-toc" aria-label="Spis treści">
+            <p class="poradnik-toc-label">Spis treści</p>
+            <ol>
+              @for (item of tocItems; track item) {
+                <li>
+                  <a [href]="'#' + item.id" (click)="onTocLinkClick($event, item.id)">{{ item.text }}</a>
+                </li>
+              }
+            </ol>
+          </nav>
+        }
+        <div class="poradnik-article-content" [innerHTML]="safeContentHtml" (click)="onContentClick($event)"></div>
+      </div>
+      @if (relatedArticles.length > 0) {
+        <section class="poradnik-related-section">
+          <h2>Powiązane porady</h2>
+          <div class="poradnik-related-grid">
+            @for (related of relatedArticles; track related) {
+              <app-poradnik-article-card
+                [article]="related"
+              ></app-poradnik-article-card>
+            }
+          </div>
+        </section>
+      }
+      @if (lightboxOpen) {
+        <div class="poradnik-lightbox-overlay" (click)="closeLightbox()">
+          <button class="poradnik-lightbox-close" (click)="closeLightbox()" title="Zamknij">✕</button>
+          <img [src]="lightboxSrc" [alt]="lightboxAlt" class="poradnik-lightbox-img" (click)="$event.stopPropagation()" />
+        </div>
+      }
+    </article>
+  }

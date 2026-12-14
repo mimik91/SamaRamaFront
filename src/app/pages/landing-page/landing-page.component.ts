@@ -2,7 +2,7 @@ import {
   Component, OnInit, OnDestroy, HostListener, inject, ChangeDetectionStrategy, ChangeDetectorRef,
   Inject, PLATFORM_ID, NgZone, ViewChild, ElementRef
 } from '@angular/core';
-import { CommonModule, isPlatformBrowser } from '@angular/common';
+import { isPlatformBrowser } from '@angular/common';
 import { Router, RouterModule } from '@angular/router';
 import { Meta, Title, DomSanitizer, SafeStyle } from '@angular/platform-browser';
 import { Subject, takeUntil, debounceTime } from 'rxjs';
@@ -23,7 +23,7 @@ import { PORADNIK_ARTICLES } from '../poradnik/poradnik-articles.data';
 @Component({
   selector: 'app-landing-page',
   standalone: true,
-  imports: [CommonModule, RouterModule, FormsModule, ServiceSearchFiltersComponent, PoradnikArticleCardComponent],
+  imports: [RouterModule, FormsModule, ServiceSearchFiltersComponent, PoradnikArticleCardComponent],
   templateUrl: './landing-page.component.html',
   styleUrls: ['./landing-page.component.css'],
   changeDetection: ChangeDetectionStrategy.OnPush

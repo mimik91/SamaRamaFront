@@ -6,790 +6,902 @@
           <h2>{{ t('service_calendar.order_details.title') }}</h2>
           <span class="order-id">#{{ fullOrder.id || order.id }}</span>
         </div>
-        <div class="header-subtitle" *ngIf="headerSubtitle">{{ headerSubtitle }}</div>
+        @if (headerSubtitle) {
+          <div class="header-subtitle">{{ headerSubtitle }}</div>
+        }
       </div>
 
       <!-- Status + akcje główne (zawsze widoczne, niezależnie od zakładki) -->
-      <div class="header-controls" *ngIf="fullOrder">
-        <div class="status-pill" [style.--status-color]="statusColor">
-          <span class="status-dot" aria-hidden="true"></span>
-          <select
-            [(ngModel)]="selectedStatus"
-            (change)="onStatusChange()"
-            [disabled]="isUpdating"
-            class="status-select"
-            [attr.aria-label]="t('service_calendar.order_details.status')"
-          >
-            <option *ngFor="let status of statuses" [value]="status.value">
-              {{ getStatusLabel(status.value) }}
-            </option>
-          </select>
+      @if (fullOrder) {
+        <div class="header-controls">
+          <div class="status-pill" [style.--status-color]="statusColor">
+            <span class="status-dot" aria-hidden="true"></span>
+            <select
+              [(ngModel)]="selectedStatus"
+              (change)="onStatusChange()"
+              [disabled]="isUpdating"
+              class="status-select"
+              [attr.aria-label]="t('service_calendar.order_details.status')"
+              >
+              @for (status of statuses; track status) {
+                <option [value]="status.value">
+                  {{ getStatusLabel(status.value) }}
+                </option>
+              }
+            </select>
+          </div>
+          @if (canAcceptBike) {
+            <button
+              class="btn-accept-bike"
+              (click)="onAcceptBikeClick()"
+              [disabled]="isUpdating"
+              >
+              {{ t('service_calendar.buttons.accept_bike') }}
+            </button>
+          }
+          @if (canStartWork) {
+            <button
+              class="btn-accept-bike"
+              (click)="onStartWorkClick()"
+              [disabled]="isUpdating"
+              >
+              {{ t('service_calendar.buttons.start_work') }}
+            </button>
+          }
         </div>
-        <button
-          *ngIf="canAcceptBike"
-          class="btn-accept-bike"
-          (click)="onAcceptBikeClick()"
-          [disabled]="isUpdating"
-        >
-          {{ t('service_calendar.buttons.accept_bike') }}
-        </button>
-        <button
-          *ngIf="canStartWork"
-          class="btn-accept-bike"
-          (click)="onStartWorkClick()"
-          [disabled]="isUpdating"
-        >
-          {{ t('service_calendar.buttons.start_work') }}
-        </button>
-      </div>
+      }
 
       <button class="close-btn" (click)="onClose()" aria-label="Zamknij">&times;</button>
     </div>
 
     <!-- Loading state -->
-    <div class="modal-loading" *ngIf="isLoading">
-      <div class="spinner"></div>
-    </div>
-
-    <div class="modal-body" *ngIf="!isLoading && fullOrder">
-
-      <!-- Pasek zakładek — desktop: Zlecenie / Sposób zwrotu / Historia roweru -->
-      <div class="tab-bar tab-bar--desktop">
-        <button
-          class="tab-btn"
-          [class.active]="isMainTab"
-          (click)="onMainTabClick()"
-        >
-          <span class="tab-label">Zlecenie</span>
-        </button>
-        <button
-          *ngIf="showReturnTab"
-          class="tab-btn"
-          [class.active]="activeTab === 'return'"
-          (click)="onReturnTabClick()"
-        >
-          <span class="tab-label">
-            Sposób zwrotu
-            <span class="return-badge" *ngIf="hasReturnTransport">&#10003;</span>
-          </span>
-        </button>
-        <button
-          class="tab-btn"
-          [class.active]="activeTab === 'historia'"
-          (click)="onHistoryTabClick()"
-        >
-          <span class="tab-label">
-            Historia roweru
-            <span class="count-badge" *ngIf="historyLoaded && historyRecords.length > 0">{{ historyRecords.length }}</span>
-          </span>
-        </button>
+    @if (isLoading) {
+      <div class="modal-loading">
+        <div class="spinner"></div>
       </div>
+    }
 
-      <!-- Pasek zakładek — mobile: menu obrazkowe (ikony zamiast napisów) -->
-      <div class="tab-bar tab-bar--mobile">
-        <button
-          class="tab-btn"
-          [class.active]="activeTab === 'details'"
-          (click)="activeTab = 'details'"
-          title="Szczegóły zlecenia"
-        >
-          <span class="tab-icon" aria-hidden="true">📋</span>
-          <span class="tab-label">Szczegóły</span>
-        </button>
-        <button
-          class="tab-btn"
-          [class.active]="activeTab === 'repair-plan'"
-          (click)="activeTab = 'repair-plan'"
-          title="Plan naprawy"
-        >
-          <span class="tab-icon" aria-hidden="true">🔧</span>
-          <span class="tab-label">Plan naprawy</span>
-        </button>
-        <button
-          class="tab-btn"
-          [class.active]="activeTab === 'messages'"
-          (click)="activeTab = 'messages'"
-          title="Wiadomości"
-        >
-          <span class="tab-icon" aria-hidden="true">
-            💬
-            <span class="unread-dot" *ngIf="messagesUnreadCount > 0"></span>
-          </span>
-          <span class="tab-label">
-            Wiadomości
-            <span class="unread-badge" *ngIf="messagesUnreadCount > 0">{{ messagesUnreadCount }}</span>
-          </span>
-        </button>
-        <button
-          *ngIf="showReturnTab"
-          class="tab-btn"
-          [class.active]="activeTab === 'return'"
-          (click)="onReturnTabClick()"
-          title="Sposób zwrotu"
-        >
-          <span class="tab-icon" aria-hidden="true">
-            🚚
-            <span class="return-dot" *ngIf="hasReturnTransport"></span>
-          </span>
-          <span class="tab-label">
-            Sposób zwrotu
-            <span class="return-badge" *ngIf="hasReturnTransport">&#10003;</span>
-          </span>
-        </button>
-        <button
-          class="tab-btn"
-          [class.active]="activeTab === 'historia'"
-          (click)="onHistoryTabClick()"
-          title="Historia roweru w tym serwisie"
-        >
-          <span class="tab-icon" aria-hidden="true">🕓</span>
-          <span class="tab-label">Historia</span>
-        </button>
-      </div>
-
-      <!-- ===== Widok "Zlecenie": szczegóły | plan naprawy | wiadomości (desktop: 3 kolumny, mobile: jedna na raz) ===== -->
-      <div class="order-layout" *ngIf="isMainTab">
-
-        <!-- Kolumna 1: Dane zlecenia -->
-        <section class="panel panel--details" [class.is-active]="activeTab === 'details'">
-          <h3 class="panel-title">Dane zlecenia</h3>
-
-          <!-- Akcje potwierdzenia (tylko dla PENDING_CONFIRMATION) -->
-          <div class="form-block pending-actions" *ngIf="isPendingConfirmation">
-            <h4 class="block-title">Akcje</h4>
-
-            <div class="pending-buttons">
-              <button class="btn-confirm-order" (click)="onConfirmOrder()" [disabled]="isUpdating">
-                Potwierdź zlecenie
-              </button>
-              <button class="btn-reject-order" (click)="onRejectOrder()" [disabled]="isUpdating">
-                Odrzuć zlecenie
-              </button>
-              <button class="btn-propose-date" (click)="showProposeDateForm = !showProposeDateForm" [disabled]="isUpdating">
-                Zaproponuj zmianę daty
-              </button>
-            </div>
-
-            <div class="propose-date-form" *ngIf="showProposeDateForm">
-              <label class="propose-date-label">Proponowana data wizyty</label>
-              <div class="propose-date-row">
-                <input
-                  type="date"
-                  [(ngModel)]="proposedDate"
-                  [min]="minDate"
-                  class="date-input"
-                  [disabled]="isUpdating"
-                />
-                <button
-                  class="btn-send-proposal"
-                  (click)="onSubmitProposeDate()"
-                  [disabled]="!proposedDate || isUpdating"
-                >
-                  {{ isUpdating ? '...' : 'Wyślij propozycję' }}
-                </button>
-              </div>
-            </div>
-          </div>
-
-          <!-- Opis zlecenia -->
-          <div class="form-block">
-            <h4 class="block-title">Opis zlecenia</h4>
-            <div class="description-box" [class.expanded]="descriptionExpanded" [class.description-box--empty]="!orderDescription">{{ orderDescription || 'Brak opisu zlecenia' }}</div>
-            <button
-              type="button"
-              class="description-toggle"
-              *ngIf="orderDescription.length > 200"
-              (click)="descriptionExpanded = !descriptionExpanded"
+    @if (!isLoading && fullOrder) {
+      <div class="modal-body">
+        <!-- Pasek zakładek — desktop: Zlecenie / Sposób zwrotu / Historia roweru -->
+        <div class="tab-bar tab-bar--desktop">
+          <button
+            class="tab-btn"
+            [class.active]="isMainTab"
+            (click)="onMainTabClick()"
             >
-              {{ descriptionExpanded ? 'Zwiń ▴' : 'Pokaż całość ▾' }}
+            <span class="tab-label">Zlecenie</span>
+          </button>
+          @if (showReturnTab) {
+            <button
+              class="tab-btn"
+              [class.active]="activeTab === 'return'"
+              (click)="onReturnTabClick()"
+              >
+              <span class="tab-label">
+                Sposób zwrotu
+                @if (hasReturnTransport) {
+                  <span class="return-badge">&#10003;</span>
+                }
+              </span>
             </button>
-          </div>
-
-          <!-- Klient -->
-          <div class="form-block">
-            <h4 class="block-title">{{ t('service_calendar.order_details.customer') }}</h4>
-            <div class="field">
-              <label class="field-label">Imię i nazwisko</label>
-              <input type="text" class="field-input" readonly [value]="fullOrder.clientName || ''" placeholder="Nie podano" />
-            </div>
-            <div class="field-row">
-              <div class="field">
-                <label class="field-label">{{ t('service_calendar.order_details.email') }}</label>
-                <input type="text" class="field-input" readonly [value]="displayEmail" placeholder="Nie podano" />
-              </div>
-              <div class="field">
-                <label class="field-label">{{ t('service_calendar.order_details.phone') }}</label>
-                <input type="text" class="field-input" readonly [value]="fullOrder.clientPhone || ''" placeholder="Nie podano" />
-              </div>
-            </div>
-          </div>
-
-          <!-- Rower -->
-          <div class="form-block">
-            <h4 class="block-title">{{ t('service_calendar.order_details.bike') }}</h4>
-            <div class="field-row">
-              <div class="field">
-                <label class="field-label">Marka</label>
-                <input type="text" [(ngModel)]="editBikeBrand" class="field-input" placeholder="np. Trek" />
-              </div>
-              <div class="field">
-                <label class="field-label">Model</label>
-                <input type="text" [(ngModel)]="editBikeModel" class="field-input" placeholder="np. FX3" />
-              </div>
-            </div>
-            <div class="field-row">
-              <div class="field">
-                <label class="field-label">Typ roweru</label>
-                <select [(ngModel)]="editBikeType" class="field-input">
-                  <option value="">— brak —</option>
-                  <option *ngFor="let bt of bikeTypes" [value]="bt">{{ bt }}</option>
-                </select>
-              </div>
-              <div class="field">
-                <label class="field-label">Materiał ramy</label>
-                <select [(ngModel)]="editBikeFrameMaterial" class="field-input">
-                  <option value="">— brak —</option>
-                  <option *ngFor="let fm of frameMaterials" [value]="fm">{{ fm }}</option>
-                </select>
-              </div>
-            </div>
-            <div class="field">
-              <label class="field-label" for="orderFrameNumber">{{ t('service_calendar.order_details.frame_number') }}</label>
-              <input
-                id="orderFrameNumber"
-                type="text"
-                class="field-input field-input--mono"
-                [readOnly]="!canEditFrameNumber"
-                [ngModel]="editBikeFrameNumber"
-                (ngModelChange)="onFrameNumberInput($event)"
-                [ngModelOptions]="{ standalone: true }"
-                [placeholder]="canEditFrameNumber ? 'Wpisz numer ramy' : 'Nie podano'"
-                autocomplete="off"
-              />
-
-              <ng-container *ngIf="canEditFrameNumber">
-                <span class="frame-hint frame-hint--warn" *ngIf="frameNumberTooShort">Numer ramy musi mieć co najmniej 4 znaki.</span>
-
-                <div class="frame-check-row" *ngIf="frameCheck === 'idle' && canCheckFrameNumber">
-                  <button type="button" class="frame-check-btn" (click)="runFrameCheck()">
-                    Sprawdź w Bazie skradzionych rowerów
-                  </button>
-                </div>
-
-                <span class="frame-hint" *ngIf="frameCheck === 'checking'">Sprawdzanie numeru ramy…</span>
-                <span class="frame-hint frame-hint--ok" *ngIf="isFrameCheckClean">✓ Nie figuruje w Bazie skradzionych rowerów</span>
-                <span class="frame-hint frame-hint--error" *ngIf="frameCheck === 'hit'">
-                  ⚠ Ten numer figuruje w Bazie skradzionych rowerów ({{ frameCheckHits }}) — nie zostanie zapisany.
-                  Rozstrzygnięcie zgłoszenia jest dostępne przy przyjmowaniu roweru.
-                </span>
-                <span class="frame-hint frame-hint--error" *ngIf="frameCheck === 'error'">
-                  Nie udało się sprawdzić numeru ramy.
-                  <button type="button" class="frame-check-link" (click)="runFrameCheck()">Spróbuj ponownie</button>
-                </span>
-                <span class="frame-hint" *ngIf="frameCheck === 'idle' && !canCheckFrameNumber && !frameNumberTooShort && !editBikeFrameNumber.trim()">
-                  Numer wpiszesz raz — zostanie sprawdzony w bazie skradzionych rowerów przed zapisem.
-                </span>
-              </ng-container>
-            </div>
-          </div>
-
-          <!-- Termin i serwisant -->
-          <div class="form-block">
-            <h4 class="block-title">Termin i serwisant</h4>
-            <div class="field-row">
-              <div class="field">
-                <label class="field-label">{{ t('service_calendar.order_details.date') }}</label>
-                <input
-                  *ngIf="!canShowImages && !isPendingConfirmation; else readonlyDate"
-                  type="date"
-                  [(ngModel)]="selectedDate"
-                  [min]="minDate"
-                  class="field-input"
-                />
-                <ng-template #readonlyDate>
-                  <input type="text" class="field-input" readonly
-                         [value]="(fullOrder.plannedDate | date:'dd.MM.yyyy') || ''" placeholder="Nie podano" />
-                </ng-template>
-              </div>
-              <div class="field" *ngIf="!canShowImages && !isPendingConfirmation && canEditTime">
-                <label class="field-label">{{ t('service_calendar.create_order.time') }}</label>
-                <div class="time-select-row">
-                  <select [(ngModel)]="selectedHour" class="field-input time-select">
-                    <option *ngFor="let h of hours" [value]="h">{{ h }}</option>
-                  </select>
-                  <span class="time-colon">:</span>
-                  <select [(ngModel)]="selectedMinute" class="field-input time-select">
-                    <option *ngFor="let m of minutes" [value]="m">{{ m }}</option>
-                  </select>
-                </div>
-              </div>
-              <div class="field" *ngIf="(canShowImages || isPendingConfirmation || !canEditTime) && fullOrder.plannedTime">
-                <label class="field-label">{{ t('service_calendar.create_order.time') }}</label>
-                <input type="text" class="field-input" readonly [value]="fullOrder.plannedTime" />
-              </div>
-            </div>
-            <div class="field" *ngIf="showTechnicianSelector && !isPendingConfirmation">
-              <label class="field-label">{{ t('service_calendar.order_details.technician') }}</label>
-              <select [(ngModel)]="selectedTechnicianId" class="field-input">
-                <option [ngValue]="null">{{ t('service_calendar.order_details.no_technician') }}</option>
-                <option *ngFor="let tech of technicians" [ngValue]="tech.id">
-                  {{ tech.nickname }}
-                </option>
-              </select>
-            </div>
-          </div>
-
-          <!-- Notatka wewnętrzna (niewidoczna dla klienta) -->
-          <div class="internal-note" *ngIf="!isPendingConfirmation">
-            <div class="internal-note-title"><span aria-hidden="true">🔒</span> Notatka wewnętrzna</div>
-            <div class="internal-note-hint">Widzi tylko serwis – klient jej nie zobaczy.</div>
-            <textarea
-              #noteTextarea
-              [(ngModel)]="maintenanceAdvice"
-              placeholder="Uwagi dla mechanika..."
-              rows="4"
-            ></textarea>
-          </div>
-        </section>
-
-        <!-- Kolumna 2: Plan naprawy -->
-        <section class="panel panel--plan" [class.is-active]="activeTab === 'repair-plan'">
-          <app-repair-plan-tab [order]="fullOrder" [serviceId]="serviceId" />
-        </section>
-
-        <!-- Kolumna 3: Wiadomości + zdjęcia i notatka dla klienta -->
-        <div class="side-col" [class.is-active]="activeTab === 'messages'">
-
-          <section class="panel panel--messages">
-            <div class="panel-title-row">
-              <h3 class="panel-title">Wiadomości z klientem</h3>
-              <span class="unread-badge" *ngIf="messagesUnreadCount > 0">{{ messagesUnreadCount }}</span>
-            </div>
-
-            <div class="messages-loading" *ngIf="isLoadingMessages">
-              <div class="spinner-small"></div>
-            </div>
-
-            <ng-container *ngIf="!isLoadingMessages">
-              <div class="messages-thread">
-                <div
-                  *ngFor="let msg of messages"
-                  class="message-item"
-                  [class.message-service]="msg.senderType === 'SERVICE'"
-                  [class.message-client]="msg.senderType === 'CLIENT'"
-                >
-                  <span class="message-meta">
-                    {{ msg.senderType === 'SERVICE' ? 'Ty (serwis)' : 'Klient' }} · {{ msg.createdAt | date:'dd.MM HH:mm' }}
-                  </span>
-                  <p class="message-content">{{ msg.content }}</p>
-                </div>
-                <div class="no-messages" *ngIf="messages.length === 0">
-                  Brak wiadomości
-                </div>
-              </div>
-
-              <div class="message-input-row">
-                <input
-                  type="text"
-                  class="message-input"
-                  [(ngModel)]="newMessageContent"
-                  placeholder="Napisz wiadomość do klienta..."
-                  [disabled]="isSendingMessage"
-                  (keydown.enter)="sendMessage()"
-                >
-                <button
-                  class="message-send-btn"
-                  (click)="sendMessage()"
-                  [disabled]="!newMessageContent.trim() || isSendingMessage"
-                >
-                  {{ isSendingMessage ? '...' : 'Wyślij' }}
-                </button>
-              </div>
-            </ng-container>
-          </section>
-
-          <section class="panel panel--photos" *ngIf="!isPendingConfirmation">
-            <div class="panel-title-row">
-              <h3 class="panel-title">{{ canShowImages ? 'Zdjęcia i notatka dla klienta' : 'Notatka dla klienta' }}</h3>
-              <span class="images-count" *ngIf="canShowImages && images.length > 0">({{ images.length }})</span>
-            </div>
-
-            <!-- Zdjęcia (dostępne od statusu IN_PROGRESS) -->
-            <ng-container *ngIf="canShowImages">
-              <div class="images-loading" *ngIf="isLoadingImages">
-                <div class="spinner-small"></div>
-              </div>
-
-              <div class="images-grid" *ngIf="!isLoadingImages && images.length > 0">
-                <div class="image-item" *ngFor="let image of images; let i = index">
-                  <img
-                    [src]="image.thumbnailUrl || image.url"
-                    [alt]="t('service_calendar.order_details.order_image')"
-                    (click)="openLightbox(i)"
-                    class="image-clickable"
-                  >
-                  <button
-                    class="image-delete-btn"
-                    (click)="deleteImage(image)"
-                    [title]="t('common.delete')"
-                  >
-                    &times;
-                  </button>
-                </div>
-              </div>
-
-              <div class="no-images" *ngIf="!isLoadingImages && images.length === 0 && selectedFiles.length === 0">
-                <span>{{ t('service_calendar.order_details.no_images') }}</span>
-              </div>
-
-              <div class="image-upload-section">
-                <div class="selected-previews" *ngIf="selectedFiles.length > 0">
-                  <div class="preview-item" *ngFor="let preview of selectedPreviews; let i = index">
-                    <img [src]="preview" alt="Preview">
-                    <button class="preview-remove-btn" (click)="removeSelectedFile(i)">&times;</button>
-                  </div>
-                </div>
-
-                <div class="upload-controls" *ngIf="!isUploadingImage">
-                  <input
-                    #imageInput
-                    type="file"
-                    accept="image/*"
-                    multiple
-                    (change)="onImagesSelected($event)"
-                    class="file-input"
-                    [disabled]="isUploadingImage"
-                  >
-                  <button
-                    class="btn-select-image"
-                    (click)="imageInput.click()"
-                    [disabled]="isUploadingImage"
-                  >
-                    <svg class="icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor"
-                         stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                      <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
-                      <circle cx="12" cy="13" r="4"/>
-                    </svg>
-                    {{ t('service_calendar.order_details.select_image') }}
-                  </button>
-                  <button
-                    class="btn-upload-image"
-                    *ngIf="selectedFiles.length > 0"
-                    (click)="uploadAllImages()"
-                    [disabled]="isUploadingImage"
-                  >
-                    {{ t('service_calendar.order_details.upload_image') }} ({{ selectedFiles.length }})
-                  </button>
-                </div>
-
-                <div class="upload-progress" *ngIf="isUploadingImage">
-                  <div class="progress-bar">
-                    <div class="progress-fill" [style.width.%]="uploadProgress"></div>
-                  </div>
-                  <span class="progress-text">
-                    {{ isCompressingImage ? t('service_calendar.order_details.compressing') : t('service_calendar.order_details.uploading') }}
-                    {{ uploadCurrentIndex + 1 }}/{{ uploadTotalCount }}
-                    ({{ uploadProgress | number:'1.0-0' }}%)
-                  </span>
-                </div>
-              </div>
-            </ng-container>
-
-            <!-- Notatka serwisowa dla klienta -->
-            <div class="client-note" [class.client-note--separated]="canShowImages">
-              <label class="field-label">
-                Notatka dla klienta
-                <span class="field-label-hint">· widoczna po zakończeniu serwisu</span>
-              </label>
-              <textarea
-                #noteTextarea
-                [(ngModel)]="notes"
-                placeholder="Np. zalecenia po naprawie..."
-                rows="4"
-              ></textarea>
-            </div>
-          </section>
+          }
+          <button
+            class="tab-btn"
+            [class.active]="activeTab === 'historia'"
+            (click)="onHistoryTabClick()"
+            >
+            <span class="tab-label">
+              Historia roweru
+              @if (historyLoaded && historyRecords.length > 0) {
+                <span class="count-badge">{{ historyRecords.length }}</span>
+              }
+            </span>
+          </button>
         </div>
-      </div><!-- /order-layout -->
-
-      <!-- Tab: Sposób zwrotu -->
-      <div class="tab-content" *ngIf="activeTab === 'return'">
-        <section class="panel panel--wide">
-
-          <!-- Ładowanie -->
-          <div class="return-loading" *ngIf="isLoadingReturnTransport">
-            <div class="spinner-small"></div>
-          </div>
-
-          <ng-container *ngIf="!isLoadingReturnTransport">
-
-          <!-- Transport już przypisany — pokaż szczegóły -->
-          <div *ngIf="hasReturnTransport; else returnTransportForm">
-            <div class="detail-section">
-              <div class="return-transport-assigned">
-                <div class="return-transport-icon">🚚</div>
-                <h3 class="return-transport-title">Transport zwrotny zlecony</h3>
-                <p class="return-transport-subtitle">Rower zostanie dostarczony pod wskazany adres</p>
-              </div>
-              <div class="detail-grid detail-grid--cols">
-                <div class="detail-item">
-                  <span class="detail-label">Ulica</span>
-                  <span class="detail-value">{{ transportAddress!.street }}</span>
-                </div>
-                <div class="detail-item">
-                  <span class="detail-label">Nr budynku</span>
-                  <span class="detail-value">{{ transportAddress!.building }}</span>
-                </div>
-                <div class="detail-item" *ngIf="transportAddress!.city">
-                  <span class="detail-label">Miasto</span>
-                  <span class="detail-value">{{ transportAddress!.city }}</span>
-                </div>
-                <div class="detail-item detail-item--full" *ngIf="transportAddress!.transportNotes">
-                  <span class="detail-label">Uwagi</span>
-                  <span class="detail-value">{{ transportAddress!.transportNotes }}</span>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <!-- Formularz wyboru sposobu zwrotu -->
-          <ng-template #returnTransportForm>
-            <div class="detail-section">
-              <p class="section-hint">Wybierz w jaki sposób klient odbierze rower po zakończeniu serwisu.</p>
-
-              <div class="pickup-options">
-                <label class="pickup-option" [class.active]="returnPickupMethod === 'self'">
-                  <input type="radio" name="returnPickupMethod" value="self" [(ngModel)]="returnPickupMethod" />
-                  <span class="pickup-icon">🚴</span>
-                  <span>Odbiór osobisty</span>
-                </label>
-                <label class="pickup-option" [class.active]="returnPickupMethod === 'delivery'">
-                  <input type="radio" name="returnPickupMethod" value="delivery" [(ngModel)]="returnPickupMethod" />
-                  <span class="pickup-icon">🚚</span>
-                  <span>Podwózka pod dom</span>
-                </label>
-              </div>
-
-              <div class="self-pickup-info" *ngIf="returnPickupMethod === 'self'">
-                <p>Klient odbierze rower osobiście w warsztacie. Żadne dodatkowe działania nie są wymagane.</p>
-              </div>
-
-              <div class="delivery-fields" *ngIf="returnPickupMethod === 'delivery'">
-                <div class="form-row delivery-address-row">
-                  <div class="form-group">
-                    <label for="retDeliveryStreet">Ulica *</label>
-                    <input
-                      type="text"
-                      id="retDeliveryStreet"
-                      [(ngModel)]="returnDeliveryStreet"
-                      name="retDeliveryStreet"
-                      placeholder="np. Długa"
-                    />
+        <!-- Pasek zakładek — mobile: menu obrazkowe (ikony zamiast napisów) -->
+        <div class="tab-bar tab-bar--mobile">
+          <button
+            class="tab-btn"
+            [class.active]="activeTab === 'details'"
+            (click)="activeTab = 'details'"
+            title="Szczegóły zlecenia"
+            >
+            <span class="tab-icon" aria-hidden="true">📋</span>
+            <span class="tab-label">Szczegóły</span>
+          </button>
+          <button
+            class="tab-btn"
+            [class.active]="activeTab === 'repair-plan'"
+            (click)="activeTab = 'repair-plan'"
+            title="Plan naprawy"
+            >
+            <span class="tab-icon" aria-hidden="true">🔧</span>
+            <span class="tab-label">Plan naprawy</span>
+          </button>
+          <button
+            class="tab-btn"
+            [class.active]="activeTab === 'messages'"
+            (click)="activeTab = 'messages'"
+            title="Wiadomości"
+            >
+            <span class="tab-icon" aria-hidden="true">
+              💬
+              @if (messagesUnreadCount > 0) {
+                <span class="unread-dot"></span>
+              }
+            </span>
+            <span class="tab-label">
+              Wiadomości
+              @if (messagesUnreadCount > 0) {
+                <span class="unread-badge">{{ messagesUnreadCount }}</span>
+              }
+            </span>
+          </button>
+          @if (showReturnTab) {
+            <button
+              class="tab-btn"
+              [class.active]="activeTab === 'return'"
+              (click)="onReturnTabClick()"
+              title="Sposób zwrotu"
+              >
+              <span class="tab-icon" aria-hidden="true">
+                🚚
+                @if (hasReturnTransport) {
+                  <span class="return-dot"></span>
+                }
+              </span>
+              <span class="tab-label">
+                Sposób zwrotu
+                @if (hasReturnTransport) {
+                  <span class="return-badge">&#10003;</span>
+                }
+              </span>
+            </button>
+          }
+          <button
+            class="tab-btn"
+            [class.active]="activeTab === 'historia'"
+            (click)="onHistoryTabClick()"
+            title="Historia roweru w tym serwisie"
+            >
+            <span class="tab-icon" aria-hidden="true">🕓</span>
+            <span class="tab-label">Historia</span>
+          </button>
+        </div>
+        <!-- ===== Widok "Zlecenie": szczegóły | plan naprawy | wiadomości (desktop: 3 kolumny, mobile: jedna na raz) ===== -->
+        @if (isMainTab) {
+          <div class="order-layout">
+            <!-- Kolumna 1: Dane zlecenia -->
+            <section class="panel panel--details" [class.is-active]="activeTab === 'details'">
+              <h3 class="panel-title">Dane zlecenia</h3>
+              <!-- Akcje potwierdzenia (tylko dla PENDING_CONFIRMATION) -->
+              @if (isPendingConfirmation) {
+                <div class="form-block pending-actions">
+                  <h4 class="block-title">Akcje</h4>
+                  <div class="pending-buttons">
+                    <button class="btn-confirm-order" (click)="onConfirmOrder()" [disabled]="isUpdating">
+                      Potwierdź zlecenie
+                    </button>
+                    <button class="btn-reject-order" (click)="onRejectOrder()" [disabled]="isUpdating">
+                      Odrzuć zlecenie
+                    </button>
+                    <button class="btn-propose-date" (click)="showProposeDateForm = !showProposeDateForm" [disabled]="isUpdating">
+                      Zaproponuj zmianę daty
+                    </button>
                   </div>
-                  <div class="form-group">
-                    <label for="retDeliveryBuilding">Nr budynku *</label>
-                    <input
-                      type="text"
-                      id="retDeliveryBuilding"
-                      [(ngModel)]="returnDeliveryBuilding"
-                      name="retDeliveryBuilding"
-                      placeholder="np. 12A"
-                    />
-                  </div>
-                  <div class="form-group">
-                    <label for="retDeliveryCity">Miasto *</label>
-                    <select
-                      id="retDeliveryCity"
-                      [(ngModel)]="returnDeliveryCity"
-                      name="retDeliveryCity"
-                    >
-                      <option *ngFor="let city of cities" [value]="city">{{ city }}</option>
-                    </select>
-                  </div>
-                </div>
-                <div class="form-group">
-                  <label for="retTransportNotes">Uwagi do transportu</label>
-                  <textarea
-                    id="retTransportNotes"
-                    [(ngModel)]="returnTransportNotes"
-                    name="retTransportNotes"
-                    rows="2"
-                    placeholder="Dodatkowe informacje dla kuriera..."
-                  ></textarea>
-                </div>
-              </div>
-
-              <div class="return-save-action" *ngIf="returnPickupMethod === 'delivery'">
-                <button
-                  class="btn-save-return"
-                  (click)="onSaveReturnTransport()"
-                  [disabled]="!isReturnDeliveryFormValid || isSavingReturnTransport"
-                >
-                  {{ isSavingReturnTransport ? 'Zlecanie...' : 'Zlec transport zwrotny' }}
-                </button>
-              </div>
-            </div>
-          </ng-template>
-
-          </ng-container>
-        </section>
-      </div><!-- /tab-content return -->
-
-      <!-- Tab: Historia roweru (tylko w tym serwisie) -->
-      <div class="tab-content" *ngIf="activeTab === 'historia'">
-        <section class="panel panel--wide">
-          <h3 class="panel-title">Historia roweru w Twoim serwisie</h3>
-
-          <div class="messages-loading" *ngIf="isLoadingHistory">
-            <div class="spinner-small"></div>
-          </div>
-
-          <ng-container *ngIf="!isLoadingHistory">
-            <div class="no-messages no-messages--box" *ngIf="historyRecords.length === 0">
-              Brak wcześniejszych zleceń tego roweru w Twoim serwisie.
-            </div>
-
-            <div class="history-list" *ngIf="historyRecords.length > 0">
-              <div class="history-card" *ngFor="let record of historyRecords" [class.expanded]="expandedHistoryRecordId === record.id">
-                <div class="history-card-header" (click)="toggleHistoryRecord(record)">
-                  <div class="history-card-title">
-                    <span class="history-date">{{ record.serviceDate | date:'dd.MM.yyyy' }}</span>
-                    <span class="history-client">{{ historyRecordClientName(record) }}</span>
-                  </div>
-                  <div class="history-card-summary">
-                    <span class="history-price-badge" *ngIf="record.totalPrice != null">{{ record.totalPrice | currency:'PLN':'symbol':'1.2-2' }}</span>
-                    <span class="expand-icon">{{ expandedHistoryRecordId === record.id ? '▲' : '▼' }}</span>
-                  </div>
-                </div>
-
-                <div class="history-card-body" *ngIf="expandedHistoryRecordId === record.id">
-                  <div *ngIf="record.items && record.items.length > 0" class="history-items">
-                    <h5>Wykonane usługi / części</h5>
-                    <table class="items-table">
-                      <thead><tr><th>Nazwa</th><th>Ilość</th><th>Cena</th></tr></thead>
-                      <tbody>
-                        <tr *ngFor="let item of record.items">
-                          <td>{{ item.name }}</td>
-                          <td>{{ item.quantity }}</td>
-                          <td>{{ item.price | currency:'PLN':'symbol':'1.2-2' }}</td>
-                        </tr>
-                      </tbody>
-                    </table>
-                  </div>
-
-                  <div *ngIf="record.repairPlan" class="history-repair-plan">
-                    <h5>Plan naprawy</h5>
-                    <table class="items-table" *ngIf="record.repairPlan.items.length > 0 || record.repairPlan.packageName">
-                      <thead><tr><th>Pozycja</th><th>Cena</th></tr></thead>
-                      <tbody>
-                        <tr *ngIf="record.repairPlan.packageName">
-                          <td>{{ record.repairPlan.packageName }}</td>
-                          <td>&mdash;</td>
-                        </tr>
-                        <tr *ngFor="let item of record.repairPlan.items">
-                          <td>{{ item.name }}</td>
-                          <td>{{ item.price | currency:'PLN':'symbol':'1.2-2' }}</td>
-                        </tr>
-                      </tbody>
-                      <tfoot>
-                        <tr><td><strong>Suma</strong></td><td><strong>{{ record.repairPlan.totalPrice | currency:'PLN':'symbol':'1.2-2' }}</strong></td></tr>
-                      </tfoot>
-                    </table>
-                  </div>
-
-                  <div *ngIf="record.review" class="history-note">
-                    <h5>Ocena klienta</h5>
-                    <span class="history-price-badge">{{ record.review.totalScore }} / 5</span>
-                    <p *ngIf="record.review.comment">{{ record.review.comment }}</p>
-                  </div>
-
-                  <div *ngIf="record.orderNotes" class="history-note">
-                    <h5>Uwagi do zlecenia</h5>
-                    <p>{{ record.orderNotes }}</p>
-                  </div>
-                  <div *ngIf="record.serviceNotes" class="history-note">
-                    <h5>Notatki serwisanta</h5>
-                    <p>{{ record.serviceNotes }}</p>
-                  </div>
-                  <div *ngIf="record.maintenanceAdvice" class="history-note">
-                    <h5>Zalecenia obsługi</h5>
-                    <p>{{ record.maintenanceAdvice }}</p>
-                  </div>
-                  <div *ngIf="record.recommendedRepairs" class="history-note">
-                    <h5>Zalecane naprawy</h5>
-                    <p>{{ record.recommendedRepairs }}</p>
-                  </div>
-
-                  <div class="history-messages" *ngIf="record.serviceOrderId != null">
-                    <h5>Korespondencja z tego zlecenia</h5>
-                    <div class="messages-loading" *ngIf="loadingHistoryMessagesRecordId === record.id">
-                      <div class="spinner-small"></div>
-                    </div>
-                    <ng-container *ngIf="loadingHistoryMessagesRecordId !== record.id">
-                      <div class="messages-thread" *ngIf="(historyMessagesByRecordId[record.id]?.length ?? 0) > 0">
-                        <div
-                          *ngFor="let msg of historyMessagesByRecordId[record.id]"
-                          class="message-item"
-                          [class.message-service]="msg.senderType === 'SERVICE'"
-                          [class.message-client]="msg.senderType === 'CLIENT'"
-                        >
-                          <span class="message-meta">
-                            {{ msg.senderType === 'SERVICE' ? 'Ty (serwis)' : 'Klient' }} · {{ msg.createdAt | date:'dd.MM HH:mm' }}
-                          </span>
-                          <p class="message-content">{{ msg.content }}</p>
+                  @if (showProposeDateForm) {
+                    <div class="propose-date-form">
+                      <label class="propose-date-label">Proponowana data wizyty</label>
+                      <div class="propose-date-row">
+                        <input
+                          type="date"
+                          [(ngModel)]="proposedDate"
+                          [min]="minDate"
+                          class="date-input"
+                          [disabled]="isUpdating"
+                          />
+                          <button
+                            class="btn-send-proposal"
+                            (click)="onSubmitProposeDate()"
+                            [disabled]="!proposedDate || isUpdating"
+                            >
+                            {{ isUpdating ? '...' : 'Wyślij propozycję' }}
+                          </button>
                         </div>
                       </div>
-                      <div class="no-messages" *ngIf="(historyMessagesByRecordId[record.id]?.length ?? 0) === 0">
-                        Brak wiadomości w tym zleceniu.
-                      </div>
-                    </ng-container>
+                    }
+                  </div>
+                }
+                <!-- Opis zlecenia -->
+                <div class="form-block">
+                  <h4 class="block-title">Opis zlecenia</h4>
+                  <div class="description-box" [class.expanded]="descriptionExpanded" [class.description-box--empty]="!orderDescription">{{ orderDescription || 'Brak opisu zlecenia' }}</div>
+                  @if (orderDescription.length > 200) {
+                    <button
+                      type="button"
+                      class="description-toggle"
+                      (click)="descriptionExpanded = !descriptionExpanded"
+                      >
+                      {{ descriptionExpanded ? 'Zwiń ▴' : 'Pokaż całość ▾' }}
+                    </button>
+                  }
+                </div>
+                <!-- Klient -->
+                <div class="form-block">
+                  <h4 class="block-title">{{ t('service_calendar.order_details.customer') }}</h4>
+                  <div class="field">
+                    <label class="field-label">Imię i nazwisko</label>
+                    <input type="text" class="field-input" readonly [value]="fullOrder.clientName || ''" placeholder="Nie podano" />
+                  </div>
+                  <div class="field-row">
+                    <div class="field">
+                      <label class="field-label">{{ t('service_calendar.order_details.email') }}</label>
+                      <input type="text" class="field-input" readonly [value]="displayEmail" placeholder="Nie podano" />
+                    </div>
+                    <div class="field">
+                      <label class="field-label">{{ t('service_calendar.order_details.phone') }}</label>
+                      <input type="text" class="field-input" readonly [value]="fullOrder.clientPhone || ''" placeholder="Nie podano" />
+                    </div>
                   </div>
                 </div>
-              </div>
-            </div>
-          </ng-container>
-        </section>
-      </div>
+                <!-- Rower -->
+                <div class="form-block">
+                  <h4 class="block-title">{{ t('service_calendar.order_details.bike') }}</h4>
+                  <div class="field-row">
+                    <div class="field">
+                      <label class="field-label">Marka</label>
+                      <input type="text" [(ngModel)]="editBikeBrand" class="field-input" placeholder="np. Trek" />
+                    </div>
+                    <div class="field">
+                      <label class="field-label">Model</label>
+                      <input type="text" [(ngModel)]="editBikeModel" class="field-input" placeholder="np. FX3" />
+                    </div>
+                  </div>
+                  <div class="field-row">
+                    <div class="field">
+                      <label class="field-label">Typ roweru</label>
+                      <select [(ngModel)]="editBikeType" class="field-input">
+                        <option value="">— brak —</option>
+                        @for (bt of bikeTypes; track bt) {
+                          <option [value]="bt">{{ bt }}</option>
+                        }
+                      </select>
+                    </div>
+                    <div class="field">
+                      <label class="field-label">Materiał ramy</label>
+                      <select [(ngModel)]="editBikeFrameMaterial" class="field-input">
+                        <option value="">— brak —</option>
+                        @for (fm of frameMaterials; track fm) {
+                          <option [value]="fm">{{ fm }}</option>
+                        }
+                      </select>
+                    </div>
+                  </div>
+                  <div class="field">
+                    <label class="field-label" for="orderFrameNumber">{{ t('service_calendar.order_details.frame_number') }}</label>
+                    <input
+                      id="orderFrameNumber"
+                      type="text"
+                      class="field-input field-input--mono"
+                      [readOnly]="!canEditFrameNumber"
+                      [ngModel]="editBikeFrameNumber"
+                      (ngModelChange)="onFrameNumberInput($event)"
+                      [ngModelOptions]="{ standalone: true }"
+                      [placeholder]="canEditFrameNumber ? 'Wpisz numer ramy' : 'Nie podano'"
+                      autocomplete="off"
+                      />
+                      @if (canEditFrameNumber) {
+                        @if (frameNumberTooShort) {
+                          <span class="frame-hint frame-hint--warn">Numer ramy musi mieć co najmniej 4 znaki.</span>
+                        }
+                        @if (frameCheck === 'idle' && canCheckFrameNumber) {
+                          <div class="frame-check-row">
+                            <button type="button" class="frame-check-btn" (click)="runFrameCheck()">
+                              Sprawdź w Bazie skradzionych rowerów
+                            </button>
+                          </div>
+                        }
+                        @if (frameCheck === 'checking') {
+                          <span class="frame-hint">Sprawdzanie numeru ramy…</span>
+                        }
+                        @if (isFrameCheckClean) {
+                          <span class="frame-hint frame-hint--ok">✓ Nie figuruje w Bazie skradzionych rowerów</span>
+                        }
+                        @if (frameCheck === 'hit') {
+                          <span class="frame-hint frame-hint--error">
+                            ⚠ Ten numer figuruje w Bazie skradzionych rowerów ({{ frameCheckHits }}) — nie zostanie zapisany.
+                            Rozstrzygnięcie zgłoszenia jest dostępne przy przyjmowaniu roweru.
+                          </span>
+                        }
+                        @if (frameCheck === 'error') {
+                          <span class="frame-hint frame-hint--error">
+                            Nie udało się sprawdzić numeru ramy.
+                            <button type="button" class="frame-check-link" (click)="runFrameCheck()">Spróbuj ponownie</button>
+                          </span>
+                        }
+                        @if (frameCheck === 'idle' && !canCheckFrameNumber && !frameNumberTooShort && !editBikeFrameNumber.trim()) {
+                          <span class="frame-hint">
+                            Numer wpiszesz raz — zostanie sprawdzony w bazie skradzionych rowerów przed zapisem.
+                          </span>
+                        }
+                      }
+                    </div>
+                  </div>
+                  <!-- Termin i serwisant -->
+                  <div class="form-block">
+                    <h4 class="block-title">Termin i serwisant</h4>
+                    <div class="field-row">
+                      <div class="field">
+                        <label class="field-label">{{ t('service_calendar.order_details.date') }}</label>
+                        @if (!canShowImages && !isPendingConfirmation) {
+                          <input
+                            type="date"
+                            [(ngModel)]="selectedDate"
+                            [min]="minDate"
+                            class="field-input"
+                            />
+                        } @else {
+                          <input type="text" class="field-input" readonly
+                            [value]="(fullOrder.plannedDate | date:'dd.MM.yyyy') || ''" placeholder="Nie podano" />
+                          }
+                        </div>
+                        @if (!canShowImages && !isPendingConfirmation && canEditTime) {
+                          <div class="field">
+                            <label class="field-label">{{ t('service_calendar.create_order.time') }}</label>
+                            <div class="time-select-row">
+                              <select [(ngModel)]="selectedHour" class="field-input time-select">
+                                @for (h of hours; track h) {
+                                  <option [value]="h">{{ h }}</option>
+                                }
+                              </select>
+                              <span class="time-colon">:</span>
+                              <select [(ngModel)]="selectedMinute" class="field-input time-select">
+                                @for (m of minutes; track m) {
+                                  <option [value]="m">{{ m }}</option>
+                                }
+                              </select>
+                            </div>
+                          </div>
+                        }
+                        @if ((canShowImages || isPendingConfirmation || !canEditTime) && fullOrder.plannedTime) {
+                          <div class="field">
+                            <label class="field-label">{{ t('service_calendar.create_order.time') }}</label>
+                            <input type="text" class="field-input" readonly [value]="fullOrder.plannedTime" />
+                          </div>
+                        }
+                      </div>
+                      @if (showTechnicianSelector && !isPendingConfirmation) {
+                        <div class="field">
+                          <label class="field-label">{{ t('service_calendar.order_details.technician') }}</label>
+                          <select [(ngModel)]="selectedTechnicianId" class="field-input">
+                            <option [ngValue]="null">{{ t('service_calendar.order_details.no_technician') }}</option>
+                            @for (tech of technicians; track tech) {
+                              <option [ngValue]="tech.id">
+                                {{ tech.nickname }}
+                              </option>
+                            }
+                          </select>
+                        </div>
+                      }
+                    </div>
+                    <!-- Notatka wewnętrzna (niewidoczna dla klienta) -->
+                    @if (!isPendingConfirmation) {
+                      <div class="internal-note">
+                        <div class="internal-note-title"><span aria-hidden="true">🔒</span> Notatka wewnętrzna</div>
+                        <div class="internal-note-hint">Widzi tylko serwis – klient jej nie zobaczy.</div>
+                        <textarea
+                          #noteTextarea
+                          [(ngModel)]="maintenanceAdvice"
+                          placeholder="Uwagi dla mechanika..."
+                          rows="4"
+                        ></textarea>
+                      </div>
+                    }
+                  </section>
+                  <!-- Kolumna 2: Plan naprawy -->
+                  <section class="panel panel--plan" [class.is-active]="activeTab === 'repair-plan'">
+                    <app-repair-plan-tab [order]="fullOrder" [serviceId]="serviceId" />
+                  </section>
+                  <!-- Kolumna 3: Wiadomości + zdjęcia i notatka dla klienta -->
+                  <div class="side-col" [class.is-active]="activeTab === 'messages'">
+                    <section class="panel panel--messages">
+                      <div class="panel-title-row">
+                        <h3 class="panel-title">Wiadomości z klientem</h3>
+                        @if (messagesUnreadCount > 0) {
+                          <span class="unread-badge">{{ messagesUnreadCount }}</span>
+                        }
+                      </div>
+                      @if (isLoadingMessages) {
+                        <div class="messages-loading">
+                          <div class="spinner-small"></div>
+                        </div>
+                      }
+                      @if (!isLoadingMessages) {
+                        <div class="messages-thread">
+                          @for (msg of messages; track msg) {
+                            <div
+                              class="message-item"
+                              [class.message-service]="msg.senderType === 'SERVICE'"
+                              [class.message-client]="msg.senderType === 'CLIENT'"
+                              >
+                              <span class="message-meta">
+                                {{ msg.senderType === 'SERVICE' ? 'Ty (serwis)' : 'Klient' }} · {{ msg.createdAt | date:'dd.MM HH:mm' }}
+                              </span>
+                              <p class="message-content">{{ msg.content }}</p>
+                            </div>
+                          }
+                          @if (messages.length === 0) {
+                            <div class="no-messages">
+                              Brak wiadomości
+                            </div>
+                          }
+                        </div>
+                        <div class="message-input-row">
+                          <input
+                            type="text"
+                            class="message-input"
+                            [(ngModel)]="newMessageContent"
+                            placeholder="Napisz wiadomość do klienta..."
+                            [disabled]="isSendingMessage"
+                            (keydown.enter)="sendMessage()"
+                            >
+                            <button
+                              class="message-send-btn"
+                              (click)="sendMessage()"
+                              [disabled]="!newMessageContent.trim() || isSendingMessage"
+                              >
+                              {{ isSendingMessage ? '...' : 'Wyślij' }}
+                            </button>
+                          </div>
+                        }
+                      </section>
+                      @if (!isPendingConfirmation) {
+                        <section class="panel panel--photos">
+                          <div class="panel-title-row">
+                            <h3 class="panel-title">{{ canShowImages ? 'Zdjęcia i notatka dla klienta' : 'Notatka dla klienta' }}</h3>
+                            @if (canShowImages && images.length > 0) {
+                              <span class="images-count">({{ images.length }})</span>
+                            }
+                          </div>
+                          <!-- Zdjęcia (dostępne od statusu IN_PROGRESS) -->
+                          @if (canShowImages) {
+                            @if (isLoadingImages) {
+                              <div class="images-loading">
+                                <div class="spinner-small"></div>
+                              </div>
+                            }
+                            @if (!isLoadingImages && images.length > 0) {
+                              <div class="images-grid">
+                                @for (image of images; track image; let i = $index) {
+                                  <div class="image-item">
+                                    <img
+                                      [src]="image.thumbnailUrl || image.url"
+                                      [alt]="t('service_calendar.order_details.order_image')"
+                                      (click)="openLightbox(i)"
+                                      class="image-clickable"
+                                      >
+                                      <button
+                                        class="image-delete-btn"
+                                        (click)="deleteImage(image)"
+                                        [title]="t('common.delete')"
+                                        >
+                                        &times;
+                                      </button>
+                                    </div>
+                                  }
+                                </div>
+                              }
+                              @if (!isLoadingImages && images.length === 0 && selectedFiles.length === 0) {
+                                <div class="no-images">
+                                  <span>{{ t('service_calendar.order_details.no_images') }}</span>
+                                </div>
+                              }
+                              <div class="image-upload-section">
+                                @if (selectedFiles.length > 0) {
+                                  <div class="selected-previews">
+                                    @for (preview of selectedPreviews; track preview; let i = $index) {
+                                      <div class="preview-item">
+                                        <img [src]="preview" alt="Preview">
+                                        <button class="preview-remove-btn" (click)="removeSelectedFile(i)">&times;</button>
+                                      </div>
+                                    }
+                                  </div>
+                                }
+                                @if (!isUploadingImage) {
+                                  <div class="upload-controls">
+                                    <input
+                                      #imageInput
+                                      type="file"
+                                      accept="image/*"
+                                      multiple
+                                      (change)="onImagesSelected($event)"
+                                      class="file-input"
+                                      [disabled]="isUploadingImage"
+                                      >
+                                      <button
+                                        class="btn-select-image"
+                                        (click)="imageInput.click()"
+                                        [disabled]="isUploadingImage"
+                                        >
+                                        <svg class="icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor"
+                                          stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                          <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
+                                          <circle cx="12" cy="13" r="4"/>
+                                        </svg>
+                                        {{ t('service_calendar.order_details.select_image') }}
+                                      </button>
+                                      @if (selectedFiles.length > 0) {
+                                        <button
+                                          class="btn-upload-image"
+                                          (click)="uploadAllImages()"
+                                          [disabled]="isUploadingImage"
+                                          >
+                                          {{ t('service_calendar.order_details.upload_image') }} ({{ selectedFiles.length }})
+                                        </button>
+                                      }
+                                    </div>
+                                  }
+                                  @if (isUploadingImage) {
+                                    <div class="upload-progress">
+                                      <div class="progress-bar">
+                                        <div class="progress-fill" [style.width.%]="uploadProgress"></div>
+                                      </div>
+                                      <span class="progress-text">
+                                        {{ isCompressingImage ? t('service_calendar.order_details.compressing') : t('service_calendar.order_details.uploading') }}
+                                        {{ uploadCurrentIndex + 1 }}/{{ uploadTotalCount }}
+                                        ({{ uploadProgress | number:'1.0-0' }}%)
+                                      </span>
+                                    </div>
+                                  }
+                                </div>
+                              }
+                              <!-- Notatka serwisowa dla klienta -->
+                              <div class="client-note" [class.client-note--separated]="canShowImages">
+                                <label class="field-label">
+                                  Notatka dla klienta
+                                  <span class="field-label-hint">· widoczna po zakończeniu serwisu</span>
+                                </label>
+                                <textarea
+                                  #noteTextarea
+                                  [(ngModel)]="notes"
+                                  placeholder="Np. zalecenia po naprawie..."
+                                  rows="4"
+                                ></textarea>
+                              </div>
+                            </section>
+                          }
+                        </div>
+                      </div>
+                      }<!-- /order-layout -->
+                      <!-- Tab: Sposób zwrotu -->
+                      @if (activeTab === 'return') {
+                        <div class="tab-content">
+                          <section class="panel panel--wide">
+                            <!-- Ładowanie -->
+                            @if (isLoadingReturnTransport) {
+                              <div class="return-loading">
+                                <div class="spinner-small"></div>
+                              </div>
+                            }
+                            @if (!isLoadingReturnTransport) {
+                              <!-- Transport już przypisany — pokaż szczegóły -->
+                              @if (hasReturnTransport) {
+                                <div>
+                                  <div class="detail-section">
+                                    <div class="return-transport-assigned">
+                                      <div class="return-transport-icon">🚚</div>
+                                      <h3 class="return-transport-title">Transport zwrotny zlecony</h3>
+                                      <p class="return-transport-subtitle">Rower zostanie dostarczony pod wskazany adres</p>
+                                    </div>
+                                    <div class="detail-grid detail-grid--cols">
+                                      <div class="detail-item">
+                                        <span class="detail-label">Ulica</span>
+                                        <span class="detail-value">{{ transportAddress!.street }}</span>
+                                      </div>
+                                      <div class="detail-item">
+                                        <span class="detail-label">Nr budynku</span>
+                                        <span class="detail-value">{{ transportAddress!.building }}</span>
+                                      </div>
+                                      @if (transportAddress!.city) {
+                                        <div class="detail-item">
+                                          <span class="detail-label">Miasto</span>
+                                          <span class="detail-value">{{ transportAddress!.city }}</span>
+                                        </div>
+                                      }
+                                      @if (transportAddress!.transportNotes) {
+                                        <div class="detail-item detail-item--full">
+                                          <span class="detail-label">Uwagi</span>
+                                          <span class="detail-value">{{ transportAddress!.transportNotes }}</span>
+                                        </div>
+                                      }
+                                    </div>
+                                  </div>
+                                </div>
+                              } @else {
+                                <div class="detail-section">
+                                  <p class="section-hint">Wybierz w jaki sposób klient odbierze rower po zakończeniu serwisu.</p>
+                                  <div class="pickup-options">
+                                    <label class="pickup-option" [class.active]="returnPickupMethod === 'self'">
+                                      <input type="radio" name="returnPickupMethod" value="self" [(ngModel)]="returnPickupMethod" />
+                                      <span class="pickup-icon">🚴</span>
+                                      <span>Odbiór osobisty</span>
+                                    </label>
+                                    <label class="pickup-option" [class.active]="returnPickupMethod === 'delivery'">
+                                      <input type="radio" name="returnPickupMethod" value="delivery" [(ngModel)]="returnPickupMethod" />
+                                      <span class="pickup-icon">🚚</span>
+                                      <span>Podwózka pod dom</span>
+                                    </label>
+                                  </div>
+                                  @if (returnPickupMethod === 'self') {
+                                    <div class="self-pickup-info">
+                                      <p>Klient odbierze rower osobiście w warsztacie. Żadne dodatkowe działania nie są wymagane.</p>
+                                    </div>
+                                  }
+                                  @if (returnPickupMethod === 'delivery') {
+                                    <div class="delivery-fields">
+                                      <div class="form-row delivery-address-row">
+                                        <div class="form-group">
+                                          <label for="retDeliveryStreet">Ulica *</label>
+                                          <input
+                                            type="text"
+                                            id="retDeliveryStreet"
+                                            [(ngModel)]="returnDeliveryStreet"
+                                            name="retDeliveryStreet"
+                                            placeholder="np. Długa"
+                                            />
+                                          </div>
+                                          <div class="form-group">
+                                            <label for="retDeliveryBuilding">Nr budynku *</label>
+                                            <input
+                                              type="text"
+                                              id="retDeliveryBuilding"
+                                              [(ngModel)]="returnDeliveryBuilding"
+                                              name="retDeliveryBuilding"
+                                              placeholder="np. 12A"
+                                              />
+                                            </div>
+                                            <div class="form-group">
+                                              <label for="retDeliveryCity">Miasto *</label>
+                                              <select
+                                                id="retDeliveryCity"
+                                                [(ngModel)]="returnDeliveryCity"
+                                                name="retDeliveryCity"
+                                                >
+                                                @for (city of cities; track city) {
+                                                  <option [value]="city">{{ city }}</option>
+                                                }
+                                              </select>
+                                            </div>
+                                          </div>
+                                          <div class="form-group">
+                                            <label for="retTransportNotes">Uwagi do transportu</label>
+                                            <textarea
+                                              id="retTransportNotes"
+                                              [(ngModel)]="returnTransportNotes"
+                                              name="retTransportNotes"
+                                              rows="2"
+                                              placeholder="Dodatkowe informacje dla kuriera..."
+                                            ></textarea>
+                                          </div>
+                                        </div>
+                                      }
+                                      @if (returnPickupMethod === 'delivery') {
+                                        <div class="return-save-action">
+                                          <button
+                                            class="btn-save-return"
+                                            (click)="onSaveReturnTransport()"
+                                            [disabled]="!isReturnDeliveryFormValid || isSavingReturnTransport"
+                                            >
+                                            {{ isSavingReturnTransport ? 'Zlecanie...' : 'Zlec transport zwrotny' }}
+                                          </button>
+                                        </div>
+                                      }
+                                    </div>
+                                  }
+                                  <!-- Formularz wyboru sposobu zwrotu -->
+                                }
+                              </section>
+                            </div>
+                            }<!-- /tab-content return -->
+                            <!-- Tab: Historia roweru (tylko w tym serwisie) -->
+                            @if (activeTab === 'historia') {
+                              <div class="tab-content">
+                                <section class="panel panel--wide">
+                                  <h3 class="panel-title">Historia roweru w Twoim serwisie</h3>
+                                  @if (isLoadingHistory) {
+                                    <div class="messages-loading">
+                                      <div class="spinner-small"></div>
+                                    </div>
+                                  }
+                                  @if (!isLoadingHistory) {
+                                    @if (historyRecords.length === 0) {
+                                      <div class="no-messages no-messages--box">
+                                        Brak wcześniejszych zleceń tego roweru w Twoim serwisie.
+                                      </div>
+                                    }
+                                    @if (historyRecords.length > 0) {
+                                      <div class="history-list">
+                                        @for (record of historyRecords; track record) {
+                                          <div class="history-card" [class.expanded]="expandedHistoryRecordId === record.id">
+                                            <div class="history-card-header" (click)="toggleHistoryRecord(record)">
+                                              <div class="history-card-title">
+                                                <span class="history-date">{{ record.serviceDate | date:'dd.MM.yyyy' }}</span>
+                                                <span class="history-client">{{ historyRecordClientName(record) }}</span>
+                                              </div>
+                                              <div class="history-card-summary">
+                                                @if (record.totalPrice != null) {
+                                                  <span class="history-price-badge">{{ record.totalPrice | currency:'PLN':'symbol':'1.2-2' }}</span>
+                                                }
+                                                <span class="expand-icon">{{ expandedHistoryRecordId === record.id ? '▲' : '▼' }}</span>
+                                              </div>
+                                            </div>
+                                            @if (expandedHistoryRecordId === record.id) {
+                                              <div class="history-card-body">
+                                                @if (record.items && record.items.length > 0) {
+                                                  <div class="history-items">
+                                                    <h5>Wykonane usługi / części</h5>
+                                                    <table class="items-table">
+                                                      <thead><tr><th>Nazwa</th><th>Ilość</th><th>Cena</th></tr></thead>
+                                                      <tbody>
+                                                        @for (item of record.items; track item) {
+                                                          <tr>
+                                                            <td>{{ item.name }}</td>
+                                                            <td>{{ item.quantity }}</td>
+                                                            <td>{{ item.price | currency:'PLN':'symbol':'1.2-2' }}</td>
+                                                          </tr>
+                                                        }
+                                                      </tbody>
+                                                    </table>
+                                                  </div>
+                                                }
+                                                @if (record.repairPlan) {
+                                                  <div class="history-repair-plan">
+                                                    <h5>Plan naprawy</h5>
+                                                    @if (record.repairPlan.items.length > 0 || record.repairPlan.packageName) {
+                                                      <table class="items-table">
+                                                        <thead><tr><th>Pozycja</th><th>Cena</th></tr></thead>
+                                                        <tbody>
+                                                          @if (record.repairPlan.packageName) {
+                                                            <tr>
+                                                              <td>{{ record.repairPlan.packageName }}</td>
+                                                              <td>&mdash;</td>
+                                                            </tr>
+                                                          }
+                                                          @for (item of record.repairPlan.items; track item) {
+                                                            <tr>
+                                                              <td>{{ item.name }}</td>
+                                                              <td>{{ item.price | currency:'PLN':'symbol':'1.2-2' }}</td>
+                                                            </tr>
+                                                          }
+                                                        </tbody>
+                                                        <tfoot>
+                                                          <tr><td><strong>Suma</strong></td><td><strong>{{ record.repairPlan.totalPrice | currency:'PLN':'symbol':'1.2-2' }}</strong></td></tr>
+                                                        </tfoot>
+                                                      </table>
+                                                    }
+                                                  </div>
+                                                }
+                                                @if (record.review) {
+                                                  <div class="history-note">
+                                                    <h5>Ocena klienta</h5>
+                                                    <span class="history-price-badge">{{ record.review.totalScore }} / 5</span>
+                                                    @if (record.review.comment) {
+                                                      <p>{{ record.review.comment }}</p>
+                                                    }
+                                                  </div>
+                                                }
+                                                @if (record.orderNotes) {
+                                                  <div class="history-note">
+                                                    <h5>Uwagi do zlecenia</h5>
+                                                    <p>{{ record.orderNotes }}</p>
+                                                  </div>
+                                                }
+                                                @if (record.serviceNotes) {
+                                                  <div class="history-note">
+                                                    <h5>Notatki serwisanta</h5>
+                                                    <p>{{ record.serviceNotes }}</p>
+                                                  </div>
+                                                }
+                                                @if (record.maintenanceAdvice) {
+                                                  <div class="history-note">
+                                                    <h5>Zalecenia obsługi</h5>
+                                                    <p>{{ record.maintenanceAdvice }}</p>
+                                                  </div>
+                                                }
+                                                @if (record.recommendedRepairs) {
+                                                  <div class="history-note">
+                                                    <h5>Zalecane naprawy</h5>
+                                                    <p>{{ record.recommendedRepairs }}</p>
+                                                  </div>
+                                                }
+                                                @if (record.serviceOrderId != null) {
+                                                  <div class="history-messages">
+                                                    <h5>Korespondencja z tego zlecenia</h5>
+                                                    @if (loadingHistoryMessagesRecordId === record.id) {
+                                                      <div class="messages-loading">
+                                                        <div class="spinner-small"></div>
+                                                      </div>
+                                                    }
+                                                    @if (loadingHistoryMessagesRecordId !== record.id) {
+                                                      @if ((historyMessagesByRecordId[record.id]?.length ?? 0) > 0) {
+                                                        <div class="messages-thread">
+                                                          @for (msg of historyMessagesByRecordId[record.id]; track msg) {
+                                                            <div
+                                                              class="message-item"
+                                                              [class.message-service]="msg.senderType === 'SERVICE'"
+                                                              [class.message-client]="msg.senderType === 'CLIENT'"
+                                                              >
+                                                              <span class="message-meta">
+                                                                {{ msg.senderType === 'SERVICE' ? 'Ty (serwis)' : 'Klient' }} · {{ msg.createdAt | date:'dd.MM HH:mm' }}
+                                                              </span>
+                                                              <p class="message-content">{{ msg.content }}</p>
+                                                            </div>
+                                                          }
+                                                        </div>
+                                                      }
+                                                      @if ((historyMessagesByRecordId[record.id]?.length ?? 0) === 0) {
+                                                        <div class="no-messages">
+                                                          Brak wiadomości w tym zleceniu.
+                                                        </div>
+                                                      }
+                                                    }
+                                                  </div>
+                                                }
+                                              </div>
+                                            }
+                                          </div>
+                                        }
+                                      </div>
+                                    }
+                                  }
+                                </section>
+                              </div>
+                            }
+                          </div>
+                        }
 
-    </div>
+                        <div class="modal-footer">
+                          <p class="footer-note">
+                            Zmiany zapisują się po kliknięciu „Zapisz i zamknij”. „Anuluj” cofa zmiany z tego otwarcia okna.
+                            @if (fullOrder) {
+                              · {{ t('service_calendar.order_details.created') }} {{ fullOrder.createdAt | date:'d.M.yyyy, HH:mm' }}
+                              · {{ t('service_calendar.order_details.updated') }} {{ fullOrder.updatedAt | date:'d.M.yyyy, HH:mm' }}
+                            }
+                          </p>
+                          <div class="footer-actions">
+                            <span class="save-state" [class.save-state--dirty]="isDirty">
+                              {{ isDirty ? '● Niezapisane zmiany' : '✓ Zapisano' }}
+                            </span>
+                            <button class="btn-cancel" (click)="onCancelAndClose()" [disabled]="isUpdating">Anuluj</button>
+                            <button class="btn-save" (click)="onSaveAndClose()" [disabled]="isUpdating">
+                              {{ isUpdating ? 'Zapisywanie...' : 'Zapisz i zamknij' }}
+                            </button>
+                          </div>
+                        </div>
 
-    <div class="modal-footer">
-      <p class="footer-note">
-        Zmiany zapisują się po kliknięciu „Zapisz i zamknij”. „Anuluj” cofa zmiany z tego otwarcia okna.
-        <ng-container *ngIf="fullOrder">
-          · {{ t('service_calendar.order_details.created') }} {{ fullOrder.createdAt | date:'d.M.yyyy, HH:mm' }}
-          · {{ t('service_calendar.order_details.updated') }} {{ fullOrder.updatedAt | date:'d.M.yyyy, HH:mm' }}
-        </ng-container>
-      </p>
-      <div class="footer-actions">
-        <span class="save-state" [class.save-state--dirty]="isDirty">
-          {{ isDirty ? '● Niezapisane zmiany' : '✓ Zapisano' }}
-        </span>
-        <button class="btn-cancel" (click)="onCancelAndClose()" [disabled]="isUpdating">Anuluj</button>
-        <button class="btn-save" (click)="onSaveAndClose()" [disabled]="isUpdating">
-          {{ isUpdating ? 'Zapisywanie...' : 'Zapisz i zamknij' }}
-        </button>
-      </div>
-    </div>
+                      </div>
+                    </div>
 
-  </div>
-</div>
-
-<!-- Lightbox / Galeria -->
-<div class="lightbox-overlay" *ngIf="lightboxOpen && images.length > 0" (click)="onLightboxOverlayClick($event)">
-  <button class="lightbox-close" (click)="closeLightbox()">&times;</button>
-
-  <button class="lightbox-nav lightbox-prev" (click)="lightboxPrev()" *ngIf="images.length > 1">&#8249;</button>
-
-  <img
-    class="lightbox-image"
-    [src]="images[lightboxIndex].url"
-    [alt]="t('service_calendar.order_details.order_image')"
-  >
-
-  <button class="lightbox-nav lightbox-next" (click)="lightboxNext()" *ngIf="images.length > 1">&#8250;</button>
-
-  <div class="lightbox-counter" *ngIf="images.length > 1">
-    {{ lightboxIndex + 1 }} / {{ images.length }}
-  </div>
-</div>
+                    <!-- Lightbox / Galeria -->
+                    @if (lightboxOpen && images.length > 0) {
+                      <div class="lightbox-overlay" (click)="onLightboxOverlayClick($event)">
+                        <button class="lightbox-close" (click)="closeLightbox()">&times;</button>
+                        @if (images.length > 1) {
+                          <button class="lightbox-nav lightbox-prev" (click)="lightboxPrev()">&#8249;</button>
+                        }
+                        <img
+                          class="lightbox-image"
+                          [src]="images[lightboxIndex].url"
+                          [alt]="t('service_calendar.order_details.order_image')"
+                          >
+                          @if (images.length > 1) {
+                            <button class="lightbox-nav lightbox-next" (click)="lightboxNext()">&#8250;</button>
+                          }
+                          @if (images.length > 1) {
+                            <div class="lightbox-counter">
+                              {{ lightboxIndex + 1 }} / {{ images.length }}
+                            </div>
+                          }
+                        </div>
+                      }

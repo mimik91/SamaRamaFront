@@ -1,17 +1,20 @@
 <div class="reservations-container">
 
-  <div *ngIf="isLoading" class="loading-state">
-    <div class="spinner"></div>
-    <p>Ładowanie ustawień...</p>
-  </div>
+  @if (isLoading) {
+    <div class="loading-state">
+      <div class="spinner"></div>
+      <p>Ładowanie ustawień...</p>
+    </div>
+  }
 
-  <div *ngIf="loadError && !isLoading" class="error-state">
-    <p>{{ loadError }}</p>
-    <button type="button" (click)="load()" class="retry-btn">Spróbuj ponownie</button>
-  </div>
+  @if (loadError && !isLoading) {
+    <div class="error-state">
+      <p>{{ loadError }}</p>
+      <button type="button" (click)="load()" class="retry-btn">Spróbuj ponownie</button>
+    </div>
+  }
 
-  <ng-container *ngIf="!isLoading && !loadError">
-
+  @if (!isLoading && !loadError) {
     <!-- Rezerwacja online -->
     <section class="card">
       <div class="card-head">
@@ -25,22 +28,24 @@
           <span class="toggle-text">{{ reservationAvailable ? 'Włączona' : 'Wyłączona' }}</span>
         </label>
       </div>
-      <div *ngIf="reservationAvailable" class="summary-bar">
-        <span>
-          ✓ Formularz przyjmuje rezerwacje: <strong>{{ summaryDays }}</strong>,
-          max <strong>{{ maxBikesPerDay }} {{ maxBikesPerDay === 1 ? 'rower' : 'rowerów' }}</strong> dziennie.
-        </span>
-        <a *ngIf="serviceDetails?.suffix" class="summary-link" [href]="'/' + serviceDetails.suffix + '/zarezerwuj'" target="_blank" rel="noopener">
-          Zobacz formularz jak klient ↗
-        </a>
-      </div>
+      @if (reservationAvailable) {
+        <div class="summary-bar">
+          <span>
+            ✓ Formularz przyjmuje rezerwacje: <strong>{{ summaryDays }}</strong>,
+            max <strong>{{ maxBikesPerDay }} {{ maxBikesPerDay === 1 ? 'rower' : 'rowerów' }}</strong> dziennie.
+          </span>
+          @if (serviceDetails?.suffix) {
+            <a class="summary-link" [href]="'/' + serviceDetails.suffix + '/zarezerwuj'" target="_blank" rel="noopener">
+              Zobacz formularz jak klient ↗
+            </a>
+          }
+        </div>
+      }
     </section>
-
     <!-- Dostępność -->
     <section class="card">
       <h2>Dostępność</h2>
       <p class="hint">Decyduje, które dni klient widzi jako wolne w formularzu i jak liczy się „13 / {{ maxBikesPerDay }}" w kalendarzu.</p>
-
       <div class="field-row">
         <div class="field-label">
           <strong>Szacowana data realizacji</strong>
@@ -49,13 +54,16 @@
         <div class="field-control">
           <div class="inline-controls">
             <input type="date" class="date-input" [(ngModel)]="estimatedReservationDay">
-            <span *ngIf="estimatedPassed" class="pill-muted">minęła – nic nie blokuje</span>
-            <button *ngIf="estimatedReservationDay" type="button" class="link-btn" (click)="clearEstimatedDate()">Wyczyść</button>
+            @if (estimatedPassed) {
+              <span class="pill-muted">minęła – nic nie blokuje</span>
+            }
+            @if (estimatedReservationDay) {
+              <button type="button" class="link-btn" (click)="clearEstimatedDate()">Wyczyść</button>
+            }
           </div>
           <p class="field-hint">Klienci zobaczą wolne dni dopiero od tej daty.</p>
         </div>
       </div>
-
       <div class="field-row">
         <div class="field-label">
           <strong>Limit rowerów na dzień</strong>
@@ -75,7 +83,6 @@
           </p>
         </div>
       </div>
-
       <div class="field-row">
         <div class="field-label">
           <strong>Dni przyjmowania rowerów</strong>
@@ -83,72 +90,79 @@
         </div>
         <div class="field-control">
           <div class="day-chips">
-            <button *ngFor="let day of daysOfWeek" type="button" class="day-chip"
-                    [class.active]="acceptedDays[day.key]" [attr.aria-pressed]="acceptedDays[day.key]"
-                    (click)="toggleDay(day.key)">{{ day.short }}</button>
+            @for (day of daysOfWeek; track day) {
+              <button type="button" class="day-chip"
+                [class.active]="acceptedDays[day.key]" [attr.aria-pressed]="acceptedDays[day.key]"
+              (click)="toggleDay(day.key)">{{ day.short }}</button>
+            }
           </div>
         </div>
       </div>
     </section>
-
     <!-- Serwisanci -->
     <section class="card">
       <h2>Serwisanci</h2>
       <p class="hint">Osoby, które możesz przypisać do zlecenia. Strzałkami zmienisz kolejność na listach wyboru.</p>
-
-      <div *ngIf="technicianError" class="error-message">{{ technicianError }}</div>
-
+      @if (technicianError) {
+        <div class="error-message">{{ technicianError }}</div>
+      }
       <ul class="tech-list">
-        <li *ngFor="let t of activeTechnicians; let first = first; let last = last" class="tech-row">
-          <div class="tech-arrows">
-            <button type="button" (click)="moveTechnician(t, -1)" [disabled]="first || technicianActionId === t.id" aria-label="W górę">▲</button>
-            <button type="button" (click)="moveTechnician(t, 1)" [disabled]="last || technicianActionId === t.id" aria-label="W dół">▼</button>
-          </div>
-          <span class="avatar">{{ initials(t.nickname) }}</span>
-          <div class="tech-name">
-            <ng-container *ngIf="renamingId !== t.id; else renameForm">
-              <strong>{{ t.nickname }}</strong>
-            </ng-container>
-            <ng-template #renameForm>
-              <input class="text-input" [(ngModel)]="renameValue" (keyup.enter)="confirmRename(t)" (keyup.escape)="cancelRename()" maxlength="50">
-            </ng-template>
-          </div>
-          <div class="tech-actions">
-            <ng-container *ngIf="renamingId !== t.id; else renameActions">
-              <button type="button" class="link-btn" (click)="startRename(t)">Zmień nazwę</button>
-              <button type="button" class="link-btn danger" (click)="removeTechnician(t)" [disabled]="technicianActionId === t.id">Usuń</button>
-            </ng-container>
-            <ng-template #renameActions>
-              <button type="button" class="link-btn" (click)="confirmRename(t)">Zapisz</button>
-              <button type="button" class="link-btn" (click)="cancelRename()">Anuluj</button>
-            </ng-template>
-          </div>
-        </li>
-        <li *ngIf="activeTechnicians.length === 0" class="empty-hint">Brak serwisantów.</li>
+        @for (t of activeTechnicians; track t; let first = $first; let last = $last) {
+          <li class="tech-row">
+            <div class="tech-arrows">
+              <button type="button" (click)="moveTechnician(t, -1)" [disabled]="first || technicianActionId === t.id" aria-label="W górę">▲</button>
+              <button type="button" (click)="moveTechnician(t, 1)" [disabled]="last || technicianActionId === t.id" aria-label="W dół">▼</button>
+            </div>
+            <span class="avatar">{{ initials(t.nickname) }}</span>
+            <div class="tech-name">
+              @if (renamingId !== t.id) {
+                <strong>{{ t.nickname }}</strong>
+              } @else {
+                <input class="text-input" [(ngModel)]="renameValue" (keyup.enter)="confirmRename(t)" (keyup.escape)="cancelRename()" maxlength="50">
+              }
+            </div>
+            <div class="tech-actions">
+              @if (renamingId !== t.id) {
+                <button type="button" class="link-btn" (click)="startRename(t)">Zmień nazwę</button>
+                <button type="button" class="link-btn danger" (click)="removeTechnician(t)" [disabled]="technicianActionId === t.id">Usuń</button>
+              } @else {
+                <button type="button" class="link-btn" (click)="confirmRename(t)">Zapisz</button>
+                <button type="button" class="link-btn" (click)="cancelRename()">Anuluj</button>
+              }
+            </div>
+          </li>
+        }
+        @if (activeTechnicians.length === 0) {
+          <li class="empty-hint">Brak serwisantów.</li>
+        }
       </ul>
-
       <div class="add-row">
         <input class="text-input" placeholder="Imię nowego serwisanta" maxlength="50"
-               [(ngModel)]="newTechnicianName" (keyup.enter)="addTechnician()">
-        <button type="button" class="outline-btn" (click)="addTechnician()" [disabled]="!newTechnicianName.trim() || savingTechnician">+ Dodaj</button>
+          [(ngModel)]="newTechnicianName" (keyup.enter)="addTechnician()">
+          <button type="button" class="outline-btn" (click)="addTechnician()" [disabled]="!newTechnicianName.trim() || savingTechnician">+ Dodaj</button>
+        </div>
+      </section>
+    }
+
+    @if (saveSuccess) {
+      <div class="success-message">✓ Zmiany zapisane</div>
+    }
+    @if (saveError) {
+      <div class="error-message">{{ saveError }}</div>
+    }
+
+    @if (isDirty) {
+      <div class="sticky-save-bar" role="region" aria-label="Niezapisane zmiany">
+        <div class="sticky-save-inner">
+          <span class="sticky-save-hint">● Masz niezapisane zmiany</span>
+          <div class="sticky-save-actions">
+            <button type="button" class="cancel-btn" (click)="cancelEdit()" [disabled]="isSaving">Anuluj</button>
+            <button type="button" class="save-btn" (click)="saveAll()" [disabled]="isSaving || maxBikesPerDay < 1">
+              {{ isSaving ? 'Zapisywanie...' : 'Zapisz zmiany' }}
+            </button>
+          </div>
+        </div>
       </div>
-    </section>
+    }
 
-  </ng-container>
-
-  <div *ngIf="saveSuccess" class="success-message">✓ Zmiany zapisane</div>
-  <div *ngIf="saveError" class="error-message">{{ saveError }}</div>
-
-  <div *ngIf="isDirty" class="sticky-save-bar" role="region" aria-label="Niezapisane zmiany">
-    <div class="sticky-save-inner">
-      <span class="sticky-save-hint">● Masz niezapisane zmiany</span>
-      <div class="sticky-save-actions">
-        <button type="button" class="cancel-btn" (click)="cancelEdit()" [disabled]="isSaving">Anuluj</button>
-        <button type="button" class="save-btn" (click)="saveAll()" [disabled]="isSaving || maxBikesPerDay < 1">
-          {{ isSaving ? 'Zapisywanie...' : 'Zapisz zmiany' }}
-        </button>
-      </div>
-    </div>
   </div>
-
-</div>

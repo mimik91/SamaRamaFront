@@ -1,16 +1,27 @@
-import { Component, Input } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
 
 @Component({
   selector: 'app-cyclopick-logo',
   standalone: true,
-  imports: [CommonModule],
+  imports: [],
   template: `
     <div class="logo-container" [style.height]="height">
       <div class="logo-svg" [style.height]="height">
-        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" preserveAspectRatio="xMidYMid meet" [style.height]="height" [style.width]="height">
-            <g transform="translate(0,1024) scale(0.1,-0.1)" fill="currentColor" stroke="none" class="cyclopick-logo-icon">
-                <path d="M3973 8341 c-76 -19 -120 -80 -110 -154 12 -88 58 -120 181 -127 l90
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          viewBox="0 0 1024 1024"
+          preserveAspectRatio="xMidYMid meet"
+          [style.height]="height"
+          [style.width]="height"
+        >
+          <g
+            transform="translate(0,1024) scale(0.1,-0.1)"
+            fill="currentColor"
+            stroke="none"
+            class="cyclopick-logo-icon"
+          >
+            <path
+              d="M3973 8341 c-76 -19 -120 -80 -110 -154 12 -88 58 -120 181 -127 l90
                 -5 22 -105 c12 -58 41 -188 63 -290 22 -101 38 -186 36 -188 -2 -2 -14 6 -27
                 18 -43 41 -143 108 -213 144 -387 194 -845 120 -1146 -187 -282 -286 -382
                 -669 -273 -1044 54 -189 211 -428 347 -531 l28 -21 -31 -71 c-54 -122 -71
@@ -106,68 +117,89 @@ import { CommonModule } from '@angular/common';
                 -8 -97 -4 -6 -28 -14 -54 -18 -83 -12 -122 -74 -80 -127 18 -22 21 -22 79 -10
                 72 16 116 5 168 -40 41 -36 51 -73 30 -105 l-15 -24 -283 0 c-207 0 -286 3
                 -295 12 -8 8 -12 64 -12 187 l0 176 83 0 c75 0 88 3 133 30 27 17 65 52 84 78
-                27 37 40 46 55 42 11 -3 41 -8 68 -12z"/>
-                <path d="M5055 5584 c-333 -54 -600 -311 -672 -648 -21 -97 -13 -266 17 -361
+                27 37 40 46 55 42 11 -3 41 -8 68 -12z"
+            />
+            <path
+              d="M5055 5584 c-333 -54 -600 -311 -672 -648 -21 -97 -13 -266 17 -361
                 69 -219 227 -405 425 -500 138 -67 319 -97 452 -76 329 51 586 275 674 587 29
                 101 32 285 6 383 -44 165 -102 266 -222 386 -107 108 -212 170 -360 212 -51
                 14 -265 25 -320 17z m263 -199 c285 -67 489 -343 469 -634 -4 -47 -13 -107
                 -21 -132 -90 -288 -379 -474 -669 -430 -157 24 -274 86 -380 201 -166 179
-                -202 438 -93 663 81 168 229 289 405 332 75 18 212 18 289 0z"/>
-                <path d="M5038 5176 c-80 -28 -111 -49 -176 -121 -116 -127 -135 -331 -42
+                -202 438 -93 663 81 168 229 289 405 332 75 18 212 18 289 0z"
+            />
+            <path
+              d="M5038 5176 c-80 -28 -111 -49 -176 -121 -116 -127 -135 -331 -42
                 -473 71 -109 167 -173 296 -195 247 -42 474 154 474 412 0 75 -26 162 -60 203
                 l-19 23 -1 -40 c0 -55 -32 -102 -83 -125 -54 -25 -81 -25 -132 0 -76 37 -108
                 137 -65 208 24 40 75 72 115 72 25 0 27 2 15 14 -24 23 -119 46 -189 46 -43 0
-                -89 -9 -133 -24z"/>
-                <path d="M4806 3884 c-43 -42 -28 -101 44 -173 175 -175 475 -174 652 2 28 28
+                -89 -9 -133 -24z"
+            />
+            <path
+              d="M4806 3884 c-43 -42 -28 -101 44 -173 175 -175 475 -174 652 2 28 28
                 52 63 59 87 11 36 10 44 -8 68 -34 46 -68 42 -125 -18 -93 -97 -220 -131 -355
-                -95 -56 15 -76 27 -133 81 -71 67 -104 79 -134 48z"/>
-                <path d="M3308 5890 c-100 -30 -161 -127 -110 -173 24 -22 35 -21 58 4 35 39
-                72 51 143 47 63 -3 66 -2 79 25 12 24 11 31 -3 53 -29 45 -101 64 -167 44z"/>
-                <path d="M6904 5881 c-40 -18 -54 -36 -54 -69 0 -35 16 -43 91 -45 68 -2 79
+                -95 -56 15 -76 27 -133 81 -71 67 -104 79 -134 48z"
+            />
+            <path
+              d="M3308 5890 c-100 -30 -161 -127 -110 -173 24 -22 35 -21 58 4 35 39
+                72 51 143 47 63 -3 66 -2 79 25 12 24 11 31 -3 53 -29 45 -101 64 -167 44z"
+            />
+            <path
+              d="M6904 5881 c-40 -18 -54 -36 -54 -69 0 -35 16 -43 91 -45 68 -2 79
                 -5 116 -34 22 -18 46 -33 51 -33 17 0 42 42 42 69 0 37 -76 105 -133 119 -59
-                15 -64 15 -113 -7z"/>
-             </g>
+                15 -64 15 -113 -7z"
+            />
+          </g>
         </svg>
       </div>
-      <span *ngIf="showText" class="logo-text" [style.font-size]="textSize" [style.color]="textColor">CycloPick</span>
+      @if (showText) {
+        <span
+          class="logo-text"
+          [style.font-size]="textSize"
+          [style.color]="textColor"
+          >CycloPick</span
+        >
+      }
     </div>
   `,
-  styles: [`
-    .logo-container {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-    
-    .logo-svg {
-      display: flex;
-      align-items: center;
-    }
-    
-    .logo-text {
-      font-weight: 700;
-      color: var(--cyclopick-primary, #1A1F36);
-      white-space: nowrap;
-    }
-    
-    /* Stylizacja elementów SVG */
-    svg {
-      fill: currentColor;
-      transition: transform 0.3s ease;
-    }
-    
-    /* Opcjonalna animacja przy najechaniu */
-    .logo-container:hover svg {
-      transform: scale(1.05);
-    }
-    
-    /* Style dla wersji SSR */
-    .logo-placeholder {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-  `]
+  changeDetection: ChangeDetectionStrategy.Eager,
+  styles: [
+    `
+      .logo-container {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .logo-svg {
+        display: flex;
+        align-items: center;
+      }
+
+      .logo-text {
+        font-weight: 700;
+        color: var(--cyclopick-primary, #1a1f36);
+        white-space: nowrap;
+      }
+
+      /* Stylizacja elementów SVG */
+      svg {
+        fill: currentColor;
+        transition: transform 0.3s ease;
+      }
+
+      /* Opcjonalna animacja przy najechaniu */
+      .logo-container:hover svg {
+        transform: scale(1.05);
+      }
+
+      /* Style dla wersji SSR */
+      .logo-placeholder {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+    `,
+  ],
 })
 export class CycloPickLogoComponent {
   @Input() height: string = '40px';

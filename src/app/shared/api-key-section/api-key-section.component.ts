@@ -1,5 +1,11 @@
-import { Component, OnInit, inject, PLATFORM_ID } from '@angular/core';
-import { CommonModule, isPlatformBrowser } from '@angular/common';
+import {
+  Component,
+  OnInit,
+  inject,
+  PLATFORM_ID,
+  ChangeDetectionStrategy,
+} from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
 import { ApiKeyService } from '../api-key.service';
 import { ApiKeyStatus } from '../models/api-key.models';
 import { NotificationService } from '../../core/notification.service';
@@ -12,9 +18,10 @@ import { NotificationService } from '../../core/notification.service';
 @Component({
   selector: 'app-api-key-section',
   standalone: true,
-  imports: [CommonModule],
+  imports: [],
   templateUrl: './api-key-section.component.html',
-  styleUrls: ['./api-key-section.component.css']
+  changeDetection: ChangeDetectionStrategy.Eager,
+  styleUrls: ['./api-key-section.component.css'],
 })
 export class ApiKeySectionComponent implements OnInit {
   private apiKeyService = inject(ApiKeyService);
@@ -39,7 +46,7 @@ export class ApiKeySectionComponent implements OnInit {
       },
       error: () => {
         this.loading = false;
-      }
+      },
     });
   }
 
@@ -59,7 +66,7 @@ export class ApiKeySectionComponent implements OnInit {
       error: () => {
         this.notificationService.error('Nie udało się wygenerować klucza API.');
         this.generating = false;
-      }
+      },
     });
   }
 
@@ -67,7 +74,7 @@ export class ApiKeySectionComponent implements OnInit {
     if (!isPlatformBrowser(this.platformId) || !this.revealedKey) return;
     navigator.clipboard.writeText(this.revealedKey).then(
       () => this.notificationService.success('Klucz skopiowany do schowka.'),
-      () => this.notificationService.error('Nie udało się skopiować klucza.')
+      () => this.notificationService.error('Nie udało się skopiować klucza.'),
     );
   }
 

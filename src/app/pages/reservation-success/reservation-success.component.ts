@@ -1,4 +1,10 @@
-import { Component, OnInit, inject, PLATFORM_ID } from '@angular/core';
+import {
+  Component,
+  OnInit,
+  inject,
+  PLATFORM_ID,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { CommonModule, isPlatformBrowser } from '@angular/common';
 import { Router, RouterLink } from '@angular/router';
 import { Meta } from '@angular/platform-browser';
@@ -8,12 +14,14 @@ import { CycloPickLogoComponent } from '../../shared/cyclopick-logo/cyclopick-lo
 import {
   ReservationSuccessData,
   RESERVATION_SUCCESS_GA_KEY,
-  loadReservationSuccess
+  loadReservationSuccess,
 } from './reservation-success.model';
 
 declare function gtag(...args: unknown[]): void;
 declare global {
-  interface Window { dataLayer: unknown[]; }
+  interface Window {
+    dataLayer: unknown[];
+  }
 }
 
 /**
@@ -28,7 +36,8 @@ declare global {
   standalone: true,
   imports: [CommonModule, RouterLink, CycloPickLogoComponent],
   templateUrl: './reservation-success.component.html',
-  styleUrls: ['./reservation-success.component.css']
+  changeDetection: ChangeDetectionStrategy.Eager,
+  styleUrls: ['./reservation-success.component.css'],
 })
 export class ReservationSuccessComponent implements OnInit {
   private router = inject(Router);
@@ -47,7 +56,9 @@ export class ReservationSuccessComponent implements OnInit {
       return;
     }
 
-    const fromState = (history.state as { reservation?: ReservationSuccessData } | null)?.reservation;
+    const fromState = (
+      history.state as { reservation?: ReservationSuccessData } | null
+    )?.reservation;
     this.data = fromState ?? loadReservationSuccess();
     this.fireGa4EventOnce();
   }
@@ -73,7 +84,7 @@ export class ReservationSuccessComponent implements OnInit {
       weekday: 'long',
       day: '2-digit',
       month: '2-digit',
-      year: 'numeric'
+      year: 'numeric',
     });
   }
 
@@ -95,7 +106,7 @@ export class ReservationSuccessComponent implements OnInit {
     try {
       gtag('event', 'konwersja_sukces', {
         event_category: 'konwersja',
-        event_label: label
+        event_label: label,
       });
       // Jawny obiekt {event: ...} - gtag() wysyła do dataLayer surowy obiekt arguments,
       // którego trigger Custom Event w GTM nie rozpoznaje.
@@ -103,7 +114,7 @@ export class ReservationSuccessComponent implements OnInit {
       window.dataLayer.push({
         event: 'konwersja_sukces',
         event_category: 'konwersja',
-        event_label: label
+        event_label: label,
       });
     } catch {
       // gtag niedostępny

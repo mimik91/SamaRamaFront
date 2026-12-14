@@ -1,6 +1,20 @@
-import { Component, Input, OnInit, OnDestroy, HostListener, inject, PLATFORM_ID } from '@angular/core';
-import { CommonModule, isPlatformBrowser } from '@angular/common';
-import { ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
+import {
+  Component,
+  Input,
+  OnInit,
+  OnDestroy,
+  HostListener,
+  inject,
+  PLATFORM_ID,
+  ChangeDetectionStrategy,
+} from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
+import {
+  ReactiveFormsModule,
+  FormBuilder,
+  FormGroup,
+  Validators,
+} from '@angular/forms';
 import { HttpClient } from '@angular/common/http';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { environment } from '../../../environments/environments';
@@ -16,9 +30,10 @@ interface OpeningHoursData {
 @Component({
   selector: 'app-service-admin-opening-hours',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule],
+  imports: [ReactiveFormsModule],
   templateUrl: './service-admin-opening-hours.component.html',
-  styleUrls: ['./service-admin-opening-hours.component.css']
+  changeDetection: ChangeDetectionStrategy.Eager,
+  styleUrls: ['./service-admin-opening-hours.component.css'],
 })
 export class ServiceAdminOpeningHoursComponent implements OnInit {
   private platformId = inject(PLATFORM_ID);
@@ -40,7 +55,7 @@ export class ServiceAdminOpeningHoursComponent implements OnInit {
     { key: 'THURSDAY', label: 'Czwartek' },
     { key: 'FRIDAY', label: 'Piątek' },
     { key: 'SATURDAY', label: 'Sobota' },
-    { key: 'SUNDAY', label: 'Niedziela' }
+    { key: 'SUNDAY', label: 'Niedziela' },
   ];
 
   displayedData: OpeningHoursData | null = null;
@@ -48,7 +63,7 @@ export class ServiceAdminOpeningHoursComponent implements OnInit {
   constructor(
     private fb: FormBuilder,
     private http: HttpClient,
-    private snackBar: MatSnackBar
+    private snackBar: MatSnackBar,
   ) {}
 
   ngOnInit(): void {
@@ -58,12 +73,12 @@ export class ServiceAdminOpeningHoursComponent implements OnInit {
 
   private initForm(): void {
     const dayControls: any = {};
-    
-    this.daysOfWeek.forEach(day => {
+
+    this.daysOfWeek.forEach((day) => {
       dayControls[day.key] = this.fb.group({
         enabled: [false],
         openTime: ['09:00'],
-        closeTime: ['17:00']
+        closeTime: ['17:00'],
       });
     });
 
@@ -71,52 +86,55 @@ export class ServiceAdminOpeningHoursComponent implements OnInit {
       days: this.fb.group(dayControls),
       openingHoursInfo: ['', [Validators.maxLength(500)]],
       openingHoursNote: ['', [Validators.maxLength(500)]],
-      openingHoursActive: [false]
+      openingHoursActive: [false],
     });
   }
 
   private loadOpeningHours(): void {
-    this.http.get<OpeningHoursData>(`${this.apiUrl}/my-service/opening-hours`, {
-      params: { serviceId: this.serviceId.toString() }
-    }).subscribe({
-      next: (data: OpeningHoursData) => {
-        // Jeśli są intervals - mamy dane
-        this.hasExistingHours = data.intervals && Object.keys(data.intervals).length > 0;
-        this.displayedData = data;
-        
-        if (this.hasExistingHours) {
-          this.populateForm(data);
-        }
-        
-        this.isLoading = false;
-      },
-      error: (error) => {
-        console.error('Error loading opening hours:', error);
-        // Nawet jak błąd, pokaż formularz do wypełnienia
-        this.hasExistingHours = false;
-        this.isLoading = false;
-      }
-    });
+    this.http
+      .get<OpeningHoursData>(`${this.apiUrl}/my-service/opening-hours`, {
+        params: { serviceId: this.serviceId.toString() },
+      })
+      .subscribe({
+        next: (data: OpeningHoursData) => {
+          // Jeśli są intervals - mamy dane
+          this.hasExistingHours =
+            data.intervals && Object.keys(data.intervals).length > 0;
+          this.displayedData = data;
+
+          if (this.hasExistingHours) {
+            this.populateForm(data);
+          }
+
+          this.isLoading = false;
+        },
+        error: (error) => {
+          console.error('Error loading opening hours:', error);
+          // Nawet jak błąd, pokaż formularz do wypełnienia
+          this.hasExistingHours = false;
+          this.isLoading = false;
+        },
+      });
   }
 
   private populateForm(data: OpeningHoursData): void {
     const daysControl = this.openingHoursForm.get('days') as FormGroup;
 
-    this.daysOfWeek.forEach(day => {
+    this.daysOfWeek.forEach((day) => {
       const dayData = data.intervals[day.key];
       const dayControl = daysControl.get(day.key) as FormGroup;
-      
+
       if (dayData) {
         dayControl.patchValue({
           enabled: true,
           openTime: dayData.openTime,
-          closeTime: dayData.closeTime
+          closeTime: dayData.closeTime,
         });
       } else {
         dayControl.patchValue({
           enabled: false,
           openTime: '09:00',
-          closeTime: '17:00'
+          closeTime: '17:00',
         });
       }
     });
@@ -124,7 +142,7 @@ export class ServiceAdminOpeningHoursComponent implements OnInit {
     this.openingHoursForm.patchValue({
       openingHoursInfo: data.openingHoursInfo || '',
       openingHoursNote: data.openingHoursNote || '',
-      openingHoursActive: data.openingHoursActive || false
+      openingHoursActive: data.openingHoursActive || false,
     });
   }
 
@@ -145,12 +163,12 @@ export class ServiceAdminOpeningHoursComponent implements OnInit {
     const formValue = this.openingHoursForm.value;
     const intervals: { [key: string]: DayInterval } = {};
 
-    this.daysOfWeek.forEach(day => {
+    this.daysOfWeek.forEach((day) => {
       const dayValue = formValue.days[day.key];
       if (dayValue.enabled) {
         intervals[day.key] = {
           openTime: dayValue.openTime,
-          closeTime: dayValue.closeTime
+          closeTime: dayValue.closeTime,
         };
       }
     });
@@ -159,7 +177,7 @@ export class ServiceAdminOpeningHoursComponent implements OnInit {
       intervals,
       openingHoursInfo: formValue.openingHoursInfo || '',
       openingHoursNote: formValue.openingHoursNote || '',
-      openingHoursActive: formValue.openingHoursActive || false
+      openingHoursActive: formValue.openingHoursActive || false,
     };
   }
 
@@ -173,27 +191,31 @@ export class ServiceAdminOpeningHoursComponent implements OnInit {
     const method = this.hasExistingHours ? 'put' : 'post';
     const url = `${this.apiUrl}/my-service/opening-hours`;
 
-    this.http.request<OpeningHoursData>(method, url, {
-      body: this.buildPayload(),
-      params: { serviceId: this.serviceId.toString() }
-    }).subscribe({
-      next: (response) => {
-        this.showSuccess('Godziny otwarcia zostały zapisane');
-        this.hasExistingHours = true;
-        this.displayedData = response;
-        this.openingHoursForm.markAsPristine();
-        this.isSaving = false;
-      },
-      error: (error) => {
-        console.error('Error saving opening hours:', error);
-        this.showError('Nie udało się zapisać godzin otwarcia');
-        this.isSaving = false;
-      }
-    });
+    this.http
+      .request<OpeningHoursData>(method, url, {
+        body: this.buildPayload(),
+        params: { serviceId: this.serviceId.toString() },
+      })
+      .subscribe({
+        next: (response) => {
+          this.showSuccess('Godziny otwarcia zostały zapisane');
+          this.hasExistingHours = true;
+          this.displayedData = response;
+          this.openingHoursForm.markAsPristine();
+          this.isSaving = false;
+        },
+        error: (error) => {
+          console.error('Error saving opening hours:', error);
+          this.showError('Nie udało się zapisać godzin otwarcia');
+          this.isSaving = false;
+        },
+      });
   }
 
   getDayControl(dayKey: string): FormGroup {
-    return (this.openingHoursForm.get('days') as FormGroup).get(dayKey) as FormGroup;
+    return (this.openingHoursForm.get('days') as FormGroup).get(
+      dayKey,
+    ) as FormGroup;
   }
 
   isDayEnabled(dayKey: string): boolean {
@@ -210,14 +232,14 @@ export class ServiceAdminOpeningHoursComponent implements OnInit {
     const sourceValue = sourceDayControl.value;
 
     const daysControl = this.openingHoursForm.get('days') as FormGroup;
-    
-    this.daysOfWeek.forEach(day => {
+
+    this.daysOfWeek.forEach((day) => {
       if (day.key !== dayKey) {
         const targetControl = daysControl.get(day.key) as FormGroup;
         targetControl.patchValue({
           enabled: sourceValue.enabled,
           openTime: sourceValue.openTime,
-          closeTime: sourceValue.closeTime
+          closeTime: sourceValue.closeTime,
         });
       }
     });
@@ -229,14 +251,14 @@ export class ServiceAdminOpeningHoursComponent implements OnInit {
   private showSuccess(message: string): void {
     this.snackBar.open(message, 'Zamknij', {
       duration: 3000,
-      panelClass: ['success-snackbar']
+      panelClass: ['success-snackbar'],
     });
   }
 
   private showError(message: string): void {
     this.snackBar.open(message, 'Zamknij', {
       duration: 5000,
-      panelClass: ['error-snackbar']
+      panelClass: ['error-snackbar'],
     });
   }
 }

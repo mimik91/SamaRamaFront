@@ -1,7 +1,7 @@
 // src/app/pages/services-map-page/services-map-page.component.ts
 
 import { Component, OnInit, OnDestroy, ViewChild, Inject, PLATFORM_ID, HostListener, ChangeDetectionStrategy, ChangeDetectorRef } from '@angular/core';
-import { CommonModule, isPlatformBrowser } from '@angular/common';
+import { isPlatformBrowser } from '@angular/common';
 import { Router, ActivatedRoute } from '@angular/router';
 import { Meta, Title } from '@angular/platform-browser';
 import { debounceTime, Subject, switchMap, takeUntil } from 'rxjs';
@@ -50,10 +50,9 @@ interface MapBounds {
   selector: 'app-services-map-page',
   standalone: true,
   imports: [
-    CommonModule,
     MapComponent,
     MapSearchBarComponent
-  ],
+],
   templateUrl: './services-map-page.component.html',
   styleUrls: ['./services-map-page.component.css'],
   changeDetection: ChangeDetectionStrategy.OnPush

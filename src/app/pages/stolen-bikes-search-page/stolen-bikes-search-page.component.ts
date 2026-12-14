@@ -1,5 +1,15 @@
-import { Component, ElementRef, Inject, OnDestroy, OnInit, ViewChild, inject } from '@angular/core';
-import { CommonModule, DOCUMENT } from '@angular/common';
+import {
+  Component,
+  ElementRef,
+  Inject,
+  OnDestroy,
+  OnInit,
+  ViewChild,
+  inject,
+  DOCUMENT,
+  ChangeDetectionStrategy,
+} from '@angular/core';
+
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { Meta, Title } from '@angular/platform-browser';
@@ -20,9 +30,10 @@ import { StolenLookupResult } from '../../shared/models/stolen-bike.models';
 @Component({
   selector: 'app-stolen-bikes-search-page',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, BreadcrumbComponent],
+  imports: [FormsModule, RouterLink, BreadcrumbComponent],
   templateUrl: './stolen-bikes-search-page.component.html',
-  styleUrls: ['./stolen-bikes-search-page.component.css']
+  changeDetection: ChangeDetectionStrategy.Eager,
+  styleUrls: ['./stolen-bikes-search-page.component.css'],
 })
 export class StolenBikesSearchPageComponent implements OnInit, OnDestroy {
   private stolenBikesService = inject(StolenBikesService);
@@ -32,7 +43,8 @@ export class StolenBikesSearchPageComponent implements OnInit, OnDestroy {
   private title = inject(Title);
   private seoService = inject(SeoService);
 
-  @ViewChild('frameNumberInput') frameNumberInput?: ElementRef<HTMLInputElement>;
+  @ViewChild('frameNumberInput')
+  frameNumberInput?: ElementRef<HTMLInputElement>;
 
   constructor(@Inject(DOCUMENT) private document: Document) {}
 
@@ -78,58 +90,85 @@ export class StolenBikesSearchPageComponent implements OnInit, OnDestroy {
   revealedApiKey: string | null = null;
 
   readonly features = [
-    { title: 'Sprawdzane przy naprawie', text: 'Serwisy rowerowe w CycloPick sprawdzają numer ramy przy przyjęciu roweru do naprawy.' },
-    { title: 'Bezpłatne API', text: 'Aplikacja, sklep rowerowy czy ubezpieczyciel może automatycznie sprawdzić, czy numer ramy jest zgłoszony jako skradziony.' },
-    { title: 'Dla komisów i lombardów', text: 'Przez bezpłatne API bazę może wykorzystać też komis lub lombard przyjmujący rower do skupu.' },
-    { title: 'Zgłoszenia z kontem', text: 'Zgłoszenia wymagają konta CycloPick, a nie anonimowego formularza.' },
-    { title: 'Zdjęcie i numer ramy', text: 'Każde zgłoszenie ma zdjęcie roweru i numer ramy, nie tylko opis tekstowy.' }
+    {
+      title: 'Sprawdzane przy naprawie',
+      text: 'Serwisy rowerowe w CycloPick sprawdzają numer ramy przy przyjęciu roweru do naprawy.',
+    },
+    {
+      title: 'Bezpłatne API',
+      text: 'Aplikacja, sklep rowerowy czy ubezpieczyciel może automatycznie sprawdzić, czy numer ramy jest zgłoszony jako skradziony.',
+    },
+    {
+      title: 'Dla komisów i lombardów',
+      text: 'Przez bezpłatne API bazę może wykorzystać też komis lub lombard przyjmujący rower do skupu.',
+    },
+    {
+      title: 'Zgłoszenia z kontem',
+      text: 'Zgłoszenia wymagają konta CycloPick, a nie anonimowego formularza.',
+    },
+    {
+      title: 'Zdjęcie i numer ramy',
+      text: 'Każde zgłoszenie ma zdjęcie roweru i numer ramy, nie tylko opis tekstowy.',
+    },
   ];
 
   readonly faqData = [
     {
       question: 'Czy sprawdzenie numeru ramy jest bezpłatne?',
-      answer: 'Tak, sprawdzenie w wyszukiwarce jest całkowicie bezpłatne i nie wymaga konta.'
+      answer:
+        'Tak, sprawdzenie w wyszukiwarce jest całkowicie bezpłatne i nie wymaga konta.',
     },
     {
       question: 'Czy do sprawdzenia roweru potrzebuję konta?',
-      answer: 'Nie. Konto potrzebne jest tylko do zgłoszenia własnego roweru jako skradzionego.'
+      answer:
+        'Nie. Konto potrzebne jest tylko do zgłoszenia własnego roweru jako skradzionego.',
     },
     {
       question: 'Co oznacza, jeśli numer ramy znajduje się w bazie?',
-      answer: 'Ktoś z kontem CycloPick zgłosił ten numer jako skradziony. Nie finalizuj transakcji i rozważ kontakt z Policją.'
+      answer:
+        'Ktoś z kontem CycloPick zgłosił ten numer jako skradziony. Nie finalizuj transakcji i rozważ kontakt z Policją.',
     },
     {
       question: 'Co oznacza, jeśli numeru ramy nie ma w bazie?',
-      answer: 'Nikt go nie zgłosił w naszej bazie ani w dostępnych zewnętrznych źródłach. To nie potwierdza legalnego pochodzenia roweru.'
+      answer:
+        'Nikt go nie zgłosił w naszej bazie ani w dostępnych zewnętrznych źródłach. To nie potwierdza legalnego pochodzenia roweru.',
     },
     {
       question: 'Po co rejestrować rower, zanim zostanie skradziony?',
-      answer: 'Po kradzieży numer ramy, zdjęcia i dowód zakupu są zwykle trudne do znalezienia, a liczy się czas. Rower zapisany wcześniej w CycloPick zgłosisz jako skradziony jednym kliknięciem, a dokumenty dla Policji i ubezpieczyciela masz pod ręką.'
+      answer:
+        'Po kradzieży numer ramy, zdjęcia i dowód zakupu są zwykle trudne do znalezienia, a liczy się czas. Rower zapisany wcześniej w CycloPick zgłosisz jako skradziony jednym kliknięciem, a dokumenty dla Policji i ubezpieczyciela masz pod ręką.',
     },
     {
       question: 'Jak zgłosić skradziony rower?',
-      answer: 'Załóż konto lub zaloguj się, dodaj rower (marka, model, numer ramy, zdjęcie) i oznacz go jako skradziony w panelu klienta.'
+      answer:
+        'Załóż konto lub zaloguj się, dodaj rower (marka, model, numer ramy, zdjęcie) i oznacz go jako skradziony w panelu klienta.',
     },
     {
-      question: 'Czy mogę zgłosić rower, jeśli nie miałem konta przed kradzieżą?',
-      answer: 'Tak. Możesz założyć konto dopiero po kradzieży i wtedy dodać rower.'
+      question:
+        'Czy mogę zgłosić rower, jeśli nie miałem konta przed kradzieżą?',
+      answer:
+        'Tak. Możesz założyć konto dopiero po kradzieży i wtedy dodać rower.',
     },
     {
       question: 'Czy zgłoszenie w CycloPick zastępuje zgłoszenie na Policję?',
-      answer: 'Nie. Zawsze zgłoś kradzież także na Policji.'
+      answer: 'Nie. Zawsze zgłoś kradzież także na Policji.',
     },
     {
-      question: 'Czy moje dane kontaktowe są widoczne dla osób sprawdzających rower?',
-      answer: 'Nie. Kontakt odbywa się przez CycloPick mailem, bez ujawniania Twojego numeru telefonu czy adresu.'
+      question:
+        'Czy moje dane kontaktowe są widoczne dla osób sprawdzających rower?',
+      answer:
+        'Nie. Kontakt odbywa się przez CycloPick mailem, bez ujawniania Twojego numeru telefonu czy adresu.',
     },
     {
       question: 'Czy zgłoszenia są weryfikowane przez CycloPick?',
-      answer: 'Nie, zgłoszenie opiera się na deklaracji osoby z kontem CycloPick. Wymaga podania numeru ramy, marki, modelu i zdjęcia.'
+      answer:
+        'Nie, zgłoszenie opiera się na deklaracji osoby z kontem CycloPick. Wymaga podania numeru ramy, marki, modelu i zdjęcia.',
     },
     {
       question: 'Jak serwis, komis lub lombard może korzystać z API?',
-      answer: 'Przez bezpłatne API do automatycznego sprawdzania numerów ram. Klucz dostajesz od razu po wypełnieniu krótkiego formularza, a instrukcję integracji — mailem.'
-    }
+      answer:
+        'Przez bezpłatne API do automatycznego sprawdzania numerów ram. Klucz dostajesz od razu po wypełnieniu krótkiego formularza, a instrukcję integracji — mailem.',
+    },
   ];
 
   ngOnInit(): void {
@@ -143,18 +182,32 @@ export class StolenBikesSearchPageComponent implements OnInit, OnDestroy {
   }
 
   private setMetaTags(): void {
-    const pageTitle = 'Rejestr rowerów - baza skradzionych rowerów, sprawdź numer ramy | CycloPick';
-    const pageDescription = 'Zarejestruj rower, zanim zostanie skradziony, i zgłoś kradzież jednym kliknięciem. Sprawdź bezpłatnie numer ramy w ogólnopolskiej bazie skradzionych rowerów CycloPick.';
+    const pageTitle =
+      'Rejestr rowerów - baza skradzionych rowerów, sprawdź numer ramy | CycloPick';
+    const pageDescription =
+      'Zarejestruj rower, zanim zostanie skradziony, i zgłoś kradzież jednym kliknięciem. Sprawdź bezpłatnie numer ramy w ogólnopolskiej bazie skradzionych rowerów CycloPick.';
 
     this.title.setTitle(pageTitle);
     this.meta.updateTag({ name: 'description', content: pageDescription });
-    this.meta.updateTag({ name: 'robots', content: 'index, follow, max-image-preview:large' });
+    this.meta.updateTag({
+      name: 'robots',
+      content: 'index, follow, max-image-preview:large',
+    });
 
     this.meta.updateTag({ property: 'og:title', content: pageTitle });
-    this.meta.updateTag({ property: 'og:description', content: pageDescription });
+    this.meta.updateTag({
+      property: 'og:description',
+      content: pageDescription,
+    });
     this.meta.updateTag({ property: 'og:type', content: 'website' });
-    this.meta.updateTag({ property: 'og:url', content: 'https://www.cyclopick.pl/rejestr-rowerow' });
-    this.meta.updateTag({ property: 'og:image', content: 'https://www.cyclopick.pl/assets/images/og-image-cyclopick.jpg' });
+    this.meta.updateTag({
+      property: 'og:url',
+      content: 'https://www.cyclopick.pl/rejestr-rowerow',
+    });
+    this.meta.updateTag({
+      property: 'og:image',
+      content: 'https://www.cyclopick.pl/assets/images/og-image-cyclopick.jpg',
+    });
     this.meta.updateTag({ property: 'og:locale', content: 'pl_PL' });
     this.meta.updateTag({ property: 'og:site_name', content: 'CycloPick' });
   }
@@ -172,20 +225,25 @@ export class StolenBikesSearchPageComponent implements OnInit, OnDestroy {
   private generateSchemaMarkup(): void {
     const breadcrumb = SchemaOrgHelper.generateBreadcrumb([
       { name: 'Strona główna', url: 'https://www.cyclopick.pl/' },
-      { name: 'Rejestr rowerów', url: 'https://www.cyclopick.pl/rejestr-rowerow' }
+      {
+        name: 'Rejestr rowerów',
+        url: 'https://www.cyclopick.pl/rejestr-rowerow',
+      },
     ]);
 
     const faqPage = SchemaOrgHelper.generateFAQPage(this.faqData);
 
-    this.seoService.addMultipleStructuredData([
-      SchemaOrgHelper.generateOrganization(),
-      breadcrumb,
-      faqPage
-    ].filter(Boolean));
+    this.seoService.addMultipleStructuredData(
+      [SchemaOrgHelper.generateOrganization(), breadcrumb, faqPage].filter(
+        Boolean,
+      ),
+    );
   }
 
   scrollTo(id: string): void {
-    this.document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    this.document
+      .getElementById(id)
+      ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 
   scrollToSearch(): void {
@@ -228,8 +286,12 @@ export class StolenBikesSearchPageComponent implements OnInit, OnDestroy {
   }
 
   resultName(bicycle: StolenLookupResult): string {
-    if (bicycle.source === 'EXTERNAL') return bicycle.bikeName || 'Zgłoszony rower';
-    return `${bicycle.brand ?? ''} ${bicycle.model ?? ''}`.trim() || 'Zgłoszony rower';
+    if (bicycle.source === 'EXTERNAL')
+      return bicycle.bikeName || 'Zgłoszony rower';
+    return (
+      `${bicycle.brand ?? ''} ${bicycle.model ?? ''}`.trim() ||
+      'Zgłoszony rower'
+    );
   }
 
   toggleMore(): void {
@@ -266,17 +328,19 @@ export class StolenBikesSearchPageComponent implements OnInit, OnDestroy {
     this.searchError = false;
     this.selectedPhotoIndex = 0;
     this.lastSearchByFrame = !!frame;
-    this.stolenBikesService.search(this.frameNumber, this.brand, this.model).subscribe({
-      next: (response) => {
-        this.results = response.results;
-        this.searching = false;
-      },
-      error: () => {
-        this.results = [];
-        this.searching = false;
-        this.searchError = true;
-      }
-    });
+    this.stolenBikesService
+      .search(this.frameNumber, this.brand, this.model)
+      .subscribe({
+        next: (response) => {
+          this.results = response.results;
+          this.searching = false;
+        },
+        error: () => {
+          this.results = [];
+          this.searching = false;
+          this.searchError = true;
+        },
+      });
   }
 
   openContactModal(bicycle: StolenLookupResult): void {
@@ -308,26 +372,35 @@ export class StolenBikesSearchPageComponent implements OnInit, OnDestroy {
 
   sendContact(): void {
     this.contactTouched = true;
-    if (!this.contactingBicycle?.id || !this.isContactFormValid || this.sendingContact) return;
+    if (
+      !this.contactingBicycle?.id ||
+      !this.isContactFormValid ||
+      this.sendingContact
+    )
+      return;
 
     this.sendingContact = true;
-    this.stolenBikesService.contactOwner(this.contactingBicycle.id, {
-      finderName: this.finderName.trim(),
-      finderEmail: this.finderEmail.trim(),
-      finderPhone: this.finderPhone.trim() || undefined,
-      message: this.contactMessage.trim(),
-      personalDataAccepted: this.finderPersonalDataAccepted,
-      dataSharingAccepted: this.finderDataSharingAccepted
-    }).subscribe({
-      next: () => {
-        this.sendingContact = false;
-        this.contactSent = true;
-      },
-      error: (err) => {
-        this.notificationService.error(err?.error?.message ?? 'Nie udało się wysłać wiadomości.');
-        this.sendingContact = false;
-      }
-    });
+    this.stolenBikesService
+      .contactOwner(this.contactingBicycle.id, {
+        finderName: this.finderName.trim(),
+        finderEmail: this.finderEmail.trim(),
+        finderPhone: this.finderPhone.trim() || undefined,
+        message: this.contactMessage.trim(),
+        personalDataAccepted: this.finderPersonalDataAccepted,
+        dataSharingAccepted: this.finderDataSharingAccepted,
+      })
+      .subscribe({
+        next: () => {
+          this.sendingContact = false;
+          this.contactSent = true;
+        },
+        error: (err) => {
+          this.notificationService.error(
+            err?.error?.message ?? 'Nie udało się wysłać wiadomości.',
+          );
+          this.sendingContact = false;
+        },
+      });
   }
 
   openLightbox(bicycle: StolenLookupResult, index: number): void {
@@ -348,35 +421,48 @@ export class StolenBikesSearchPageComponent implements OnInit, OnDestroy {
   }
 
   copyApiKey(): void {
-    if (!this.revealedApiKey || typeof navigator === 'undefined' || !navigator.clipboard) return;
+    if (
+      !this.revealedApiKey ||
+      typeof navigator === 'undefined' ||
+      !navigator.clipboard
+    )
+      return;
     navigator.clipboard.writeText(this.revealedApiKey).then(() => {
       this.apiKeyCopied = true;
     });
   }
 
   get isApiKeyFormValid(): boolean {
-    return !!(this.apiKeyEmail.trim() && this.apiKeyPhone.trim() && this.apiKeyPrivacyAccepted);
+    return !!(
+      this.apiKeyEmail.trim() &&
+      this.apiKeyPhone.trim() &&
+      this.apiKeyPrivacyAccepted
+    );
   }
 
   registerApiKey(): void {
     if (!this.isApiKeyFormValid || this.registeringApiKey) return;
 
     this.registeringApiKey = true;
-    this.apiKeyService.registerExternal({
-      email: this.apiKeyEmail.trim(),
-      phone: this.apiKeyPhone.trim(),
-      name: this.apiKeyName.trim() || undefined,
-      company: this.apiKeyCompany.trim() || undefined,
-      privacyAccepted: this.apiKeyPrivacyAccepted
-    }).subscribe({
-      next: (res) => {
-        this.revealedApiKey = res.apiKey;
-        this.registeringApiKey = false;
-      },
-      error: (err) => {
-        this.notificationService.error(err?.error?.message ?? 'Nie udało się zarejestrować klucza API.');
-        this.registeringApiKey = false;
-      }
-    });
+    this.apiKeyService
+      .registerExternal({
+        email: this.apiKeyEmail.trim(),
+        phone: this.apiKeyPhone.trim(),
+        name: this.apiKeyName.trim() || undefined,
+        company: this.apiKeyCompany.trim() || undefined,
+        privacyAccepted: this.apiKeyPrivacyAccepted,
+      })
+      .subscribe({
+        next: (res) => {
+          this.revealedApiKey = res.apiKey;
+          this.registeringApiKey = false;
+        },
+        error: (err) => {
+          this.notificationService.error(
+            err?.error?.message ?? 'Nie udało się zarejestrować klucza API.',
+          );
+          this.registeringApiKey = false;
+        },
+      });
   }
 }

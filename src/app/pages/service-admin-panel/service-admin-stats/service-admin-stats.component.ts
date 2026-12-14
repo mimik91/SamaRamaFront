@@ -1,14 +1,38 @@
-import { Component, Input, OnInit, OnDestroy, AfterViewInit, ViewChild, ElementRef, inject } from '@angular/core';
+import {
+  Component,
+  Input,
+  OnInit,
+  OnDestroy,
+  AfterViewInit,
+  ViewChild,
+  ElementRef,
+  inject,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { forkJoin } from 'rxjs';
 import { Chart, registerables } from 'chart.js';
 import { ServiceStatsService } from './service-stats.service';
-import { MonthlyOrderStatsDto, TechnicianStatsDto } from '../../../shared/models/service-stats.models';
+import {
+  MonthlyOrderStatsDto,
+  TechnicianStatsDto,
+} from '../../../shared/models/service-stats.models';
 
 Chart.register(...registerables);
 
 const MONTH_LABELS = [
-  'sty', 'lut', 'mar', 'kwi', 'maj', 'cze', 'lip', 'sie', 'wrz', 'paź', 'lis', 'gru'
+  'sty',
+  'lut',
+  'mar',
+  'kwi',
+  'maj',
+  'cze',
+  'lip',
+  'sie',
+  'wrz',
+  'paź',
+  'lis',
+  'gru',
 ];
 
 /**
@@ -21,9 +45,12 @@ const MONTH_LABELS = [
   standalone: true,
   imports: [CommonModule],
   templateUrl: './service-admin-stats.component.html',
-  styleUrls: ['./service-admin-stats.component.css']
+  changeDetection: ChangeDetectionStrategy.Eager,
+  styleUrls: ['./service-admin-stats.component.css'],
 })
-export class ServiceAdminStatsComponent implements OnInit, AfterViewInit, OnDestroy {
+export class ServiceAdminStatsComponent
+  implements OnInit, AfterViewInit, OnDestroy
+{
   private statsService = inject(ServiceStatsService);
 
   @Input() serviceId!: number;
@@ -43,7 +70,10 @@ export class ServiceAdminStatsComponent implements OnInit, AfterViewInit, OnDest
   }
 
   get totalCompletedOrders(): number {
-    return this.technicianStats.reduce((sum, t) => sum + t.completedOrdersCount, 0);
+    return this.technicianStats.reduce(
+      (sum, t) => sum + t.completedOrdersCount,
+      0,
+    );
   }
 
   get totalRevenue(): number {
@@ -53,18 +83,20 @@ export class ServiceAdminStatsComponent implements OnInit, AfterViewInit, OnDest
   ngOnInit(): void {
     forkJoin({
       monthly: this.statsService.getMonthlyOrderStats(this.serviceId),
-      technicians: this.statsService.getTechnicianStats(this.serviceId)
+      technicians: this.statsService.getTechnicianStats(this.serviceId),
     }).subscribe({
       next: ({ monthly, technicians }) => {
         this.monthlyStats = monthly;
-        this.technicianStats = technicians.sort((a, b) => b.completedOrdersCount - a.completedOrdersCount);
+        this.technicianStats = technicians.sort(
+          (a, b) => b.completedOrdersCount - a.completedOrdersCount,
+        );
         this.loading = false;
         this.renderChartWhenReady();
       },
       error: () => {
         this.loading = false;
         this.loadError = true;
-      }
+      },
     });
   }
 
@@ -74,34 +106,39 @@ export class ServiceAdminStatsComponent implements OnInit, AfterViewInit, OnDest
   }
 
   private renderChartWhenReady(): void {
-    if (!this.viewReady || this.loading || this.loadError || !this.chartCanvas) return;
+    if (!this.viewReady || this.loading || this.loadError || !this.chartCanvas)
+      return;
 
     this.chart?.destroy();
 
     this.chart = new Chart(this.chartCanvas.nativeElement, {
       type: 'bar',
       data: {
-        labels: this.monthlyStats.map(m => `${MONTH_LABELS[m.month - 1]} ${m.year}`),
-        datasets: [{
-          label: 'Zlecenia',
-          data: this.monthlyStats.map(m => m.orderCount),
-          backgroundColor: this.readCssVar('--color-primary'),
-          borderRadius: 4
-        }]
+        labels: this.monthlyStats.map(
+          (m) => `${MONTH_LABELS[m.month - 1]} ${m.year}`,
+        ),
+        datasets: [
+          {
+            label: 'Zlecenia',
+            data: this.monthlyStats.map((m) => m.orderCount),
+            backgroundColor: this.readCssVar('--color-primary'),
+            borderRadius: 4,
+          },
+        ],
       },
       options: {
         responsive: true,
         maintainAspectRatio: false,
         plugins: {
-          legend: { display: false }
+          legend: { display: false },
         },
         scales: {
           y: {
             beginAtZero: true,
-            ticks: { precision: 0 }
-          }
-        }
-      }
+            ticks: { precision: 0 },
+          },
+        },
+      },
     });
   }
 

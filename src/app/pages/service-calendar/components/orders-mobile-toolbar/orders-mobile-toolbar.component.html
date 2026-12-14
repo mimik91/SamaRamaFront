@@ -12,47 +12,65 @@
   </div>
 
   <!-- Nawigacja dat (poza Statusami) -->
-  <div class="row date-row" *ngIf="view !== 'statuses'">
-    <button type="button" class="square" (click)="previous.emit()" aria-label="Poprzedni">&#8249;</button>
-    <div class="date-center">
-      <strong class="date-label">{{ view === 'list' ? (date | date:'EEEE, d MMMM') : (date | date:'LLLL y') }}</strong>
-      <div class="load" *ngIf="view === 'list' && bikesCount !== null" [class.over]="isOverLimit">
-        <span class="load-bar"><span class="load-fill" [style.width.%]="progressPercent"></span></span>
-        <span class="load-text">{{ bikesCount }} / {{ maxBikesPerDay }}<ng-container *ngIf="isOverLimit"> · ponad limit</ng-container></span>
+  @if (view !== 'statuses') {
+    <div class="row date-row">
+      <button type="button" class="square" (click)="previous.emit()" aria-label="Poprzedni">&#8249;</button>
+      <div class="date-center">
+        <strong class="date-label">{{ view === 'list' ? (date | date:'EEEE, d MMMM') : (date | date:'LLLL y') }}</strong>
+        @if (view === 'list' && bikesCount !== null) {
+          <div class="load" [class.over]="isOverLimit">
+            <span class="load-bar"><span class="load-fill" [style.width.%]="progressPercent"></span></span>
+            <span class="load-text">{{ bikesCount }} / {{ maxBikesPerDay }}@if (isOverLimit) {
+              · ponad limit
+            }</span>
+          </div>
+        }
       </div>
+      <button type="button" class="square" (click)="next.emit()" aria-label="Następny">&#8250;</button>
+      <button type="button" class="today" (click)="today.emit()">Dziś</button>
     </div>
-    <button type="button" class="square" (click)="next.emit()" aria-label="Następny">&#8250;</button>
-    <button type="button" class="today" (click)="today.emit()">Dziś</button>
-  </div>
+  }
 
   <!-- Wyszukiwarka i filtry -->
   <div class="filters" [class.open]="open" [class.active]="chips.length > 0">
     <button type="button" class="filters-toggle" (click)="open = !open" [attr.aria-expanded]="open">
       <span aria-hidden="true">&#9906;</span>
-      <span class="filters-label" *ngIf="chips.length === 0">{{ placeholder }}</span>
-      <span class="filters-label" *ngIf="chips.length > 0">Filtry <span class="badge">{{ chips.length }}</span></span>
+      @if (chips.length === 0) {
+        <span class="filters-label">{{ placeholder }}</span>
+      }
+      @if (chips.length > 0) {
+        <span class="filters-label">Filtry <span class="badge">{{ chips.length }}</span></span>
+      }
       <span class="caret" aria-hidden="true">{{ open ? '▲' : '▼' }}</span>
     </button>
 
     <div class="filters-panel" [hidden]="!open">
-      <label class="field" *ngIf="showStageFilter">
-        <span class="field-label">Etap</span>
-        <select class="select" (change)="onStage($any($event.target).value)">
-          <option value="" [selected]="stage === null">Wszystkie etapy ({{ activeStageOrders.length }})</option>
-          <ng-container *ngFor="let s of stages">
-            <option *ngIf="stageCount(s.id) > 0 || stage === s.id" [value]="s.id" [selected]="stage === s.id">{{ s.label }} ({{ stageCount(s.id) }})</option>
-          </ng-container>
-        </select>
-      </label>
+      @if (showStageFilter) {
+        <label class="field">
+          <span class="field-label">Etap</span>
+          <select class="select" (change)="onStage($any($event.target).value)">
+            <option value="" [selected]="stage === null">Wszystkie etapy ({{ activeStageOrders.length }})</option>
+            @for (s of stages; track s) {
+              @if (stageCount(s.id) > 0 || stage === s.id) {
+                <option [value]="s.id" [selected]="stage === s.id">{{ s.label }} ({{ stageCount(s.id) }})</option>
+              }
+            }
+          </select>
+        </label>
+      }
 
-      <label class="field" *ngIf="technicians.length > 0">
-        <span class="field-label">Serwisant</span>
-        <select class="select" (change)="onTechnician($any($event.target).value)">
-          <option value="" [selected]="selectedTechnicianId === null">Wszyscy serwisanci</option>
-          <option [value]="unassigned" [selected]="selectedTechnicianId === unassigned">Nieprzypisany serwisant</option>
-          <option *ngFor="let t of technicians" [value]="t.id" [selected]="selectedTechnicianId === t.id">{{ t.nickname }}</option>
-        </select>
-      </label>
+      @if (technicians.length > 0) {
+        <label class="field">
+          <span class="field-label">Serwisant</span>
+          <select class="select" (change)="onTechnician($any($event.target).value)">
+            <option value="" [selected]="selectedTechnicianId === null">Wszyscy serwisanci</option>
+            <option [value]="unassigned" [selected]="selectedTechnicianId === unassigned">Nieprzypisany serwisant</option>
+            @for (t of technicians; track t) {
+              <option [value]="t.id" [selected]="selectedTechnicianId === t.id">{{ t.nickname }}</option>
+            }
+          </select>
+        </label>
+      }
 
       <div class="field">
         <span class="field-label">Szukaj klienta</span>
@@ -66,10 +84,14 @@
     </div>
   </div>
 
-  <div class="chips" *ngIf="chips.length > 0 && !open">
-    <button type="button" class="chip" *ngFor="let c of chips" (click)="removeChip(c)">{{ c.label }} <span aria-hidden="true">&#10005;</span></button>
-    <button type="button" class="link" (click)="clearAll()">Wyczyść</button>
-  </div>
+  @if (chips.length > 0 && !open) {
+    <div class="chips">
+      @for (c of chips; track c) {
+        <button type="button" class="chip" (click)="removeChip(c)">{{ c.label }} <span aria-hidden="true">&#10005;</span></button>
+      }
+      <button type="button" class="link" (click)="clearAll()">Wyczyść</button>
+    </div>
+  }
 </div>
 
 <!-- Dolny pasek akcji -->

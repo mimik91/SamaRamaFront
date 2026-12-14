@@ -1,14 +1,15 @@
-import { Component, Input } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
+
 import { FormGroup, ReactiveFormsModule } from '@angular/forms';
 
 /** Karta „Dane kontaktowe" (imię, nazwisko, e-mail, telefon) — niewidoczna dla zalogowanego klienta. */
 @Component({
   selector: 'app-contact-fields',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule],
+  imports: [ReactiveFormsModule],
   templateUrl: './contact-fields.component.html',
-  styleUrls: ['../../reservation-form.shared.css']
+  changeDetection: ChangeDetectionStrategy.Eager,
+  styleUrls: ['../../reservation-form.shared.css'],
 })
 export class ContactFieldsComponent {
   @Input({ required: true }) form!: FormGroup;

@@ -227,14 +227,18 @@
         [class.is-dragging]="isReviewsDragging"
         (mousedown)="onReviewsMouseDown($event)"
         (touchstart)="onReviewsTouchStart($event)"
-      >
+        >
         <div class="reviews-marquee-track" #reviewsTrack>
-          <figure class="review-screenshot" *ngFor="let img of reviewImages">
-            <img [src]="img" alt="Opinia klienta CycloPick w Google" loading="lazy" />
-          </figure>
-          <figure class="review-screenshot" *ngFor="let img of reviewImages" aria-hidden="true">
-            <img [src]="img" alt="" loading="lazy" />
-          </figure>
+          @for (img of reviewImages; track img) {
+            <figure class="review-screenshot">
+              <img [src]="img" alt="Opinia klienta CycloPick w Google" loading="lazy" />
+            </figure>
+          }
+          @for (img of reviewImages; track img) {
+            <figure class="review-screenshot" aria-hidden="true">
+              <img [src]="img" alt="" loading="lazy" />
+            </figure>
+          }
         </div>
       </div>
     </section>
@@ -243,10 +247,12 @@
     <section class="faq-section" aria-labelledby="faq-heading">
       <h2 id="faq-heading">Częste pytania o ekspresową wymianę dętki</h2>
       <div class="faq-container">
-        <details *ngFor="let item of faqData" class="faq-item">
-          <summary class="faq-question">{{ item.question }}</summary>
-          <p class="faq-answer">{{ item.answer }}</p>
-        </details>
+        @for (item of faqData; track item) {
+          <details class="faq-item">
+            <summary class="faq-question">{{ item.question }}</summary>
+            <p class="faq-answer">{{ item.answer }}</p>
+          </details>
+        }
       </div>
     </section>
 

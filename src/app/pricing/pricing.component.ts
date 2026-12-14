@@ -1,4 +1,4 @@
-import { Component, OnInit, inject, PLATFORM_ID } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit, inject, PLATFORM_ID } from '@angular/core';
 import { CommonModule, isPlatformBrowser } from '@angular/common';
 import { CycloPickLogoComponent } from '../shared/cyclopick-logo/cyclopick-logo.component';
 
@@ -16,6 +16,7 @@ interface PricingService {
 }
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-pricing',
   standalone: true,
   imports: [CommonModule, CycloPickLogoComponent],

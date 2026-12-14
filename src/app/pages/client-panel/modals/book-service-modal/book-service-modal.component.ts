@@ -1,17 +1,29 @@
-import { Component, EventEmitter, inject, Input, OnInit, Output } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import {
+  Component,
+  EventEmitter,
+  inject,
+  Input,
+  OnInit,
+  Output,
+  ChangeDetectionStrategy,
+} from '@angular/core';
+
 import { Router } from '@angular/router';
 import { ServiceRecord } from '../../../../service-records/service-record.model';
 import { ServiceRecordService } from '../../../../service-records/service-record.service';
-import { isKrakowCity, normalizeCityName } from '../../../../shared/utils/city.util';
+import {
+  isKrakowCity,
+  normalizeCityName,
+} from '../../../../shared/utils/city.util';
 import { environment } from '../../../../environments/environments';
 
 @Component({
   selector: 'app-book-service-modal',
   standalone: true,
-  imports: [CommonModule],
+  imports: [],
   templateUrl: './book-service-modal.component.html',
-  styleUrls: ['./book-service-modal.component.css']
+  changeDetection: ChangeDetectionStrategy.Eager,
+  styleUrls: ['./book-service-modal.component.css'],
 })
 export class BookServiceModalComponent implements OnInit {
   @Input({ required: true }) bicycleId!: number;
@@ -24,16 +36,18 @@ export class BookServiceModalComponent implements OnInit {
   lastRecord: ServiceRecord | null = null;
 
   ngOnInit(): void {
-    this.serviceRecordService.getBicycleServiceRecords(this.bicycleId).subscribe({
-      next: (records) => {
-        this.lastRecord = records[0] ?? null;
-        this.loading = false;
-      },
-      error: () => {
-        this.lastRecord = null;
-        this.loading = false;
-      }
-    });
+    this.serviceRecordService
+      .getBicycleServiceRecords(this.bicycleId)
+      .subscribe({
+        next: (records) => {
+          this.lastRecord = records[0] ?? null;
+          this.loading = false;
+        },
+        error: () => {
+          this.lastRecord = null;
+          this.loading = false;
+        },
+      });
   }
 
   get wasExpress(): boolean {
@@ -65,12 +79,16 @@ export class BookServiceModalComponent implements OnInit {
   }
 
   chooseExpress(): void {
-    this.router.navigate(['/krakow/zarezerwuj'], { state: { bicycleId: this.bicycleId } });
+    this.router.navigate(['/krakow/zarezerwuj'], {
+      state: { bicycleId: this.bicycleId },
+    });
   }
 
   chooseLastService(): void {
     if (!this.lastRecord?.suffix) return;
-    this.router.navigate(['/', this.lastRecord.suffix, 'zarezerwuj'], { state: { bicycleId: this.bicycleId } });
+    this.router.navigate(['/', this.lastRecord.suffix, 'zarezerwuj'], {
+      state: { bicycleId: this.bicycleId },
+    });
   }
 
   chooseOwnPick(): void {
@@ -84,7 +102,9 @@ export class BookServiceModalComponent implements OnInit {
 
   private resolveCitySlug(city: string | null | undefined): string | null {
     if (!city) return null;
-    const match = environment.settings.seoCities.find(c => normalizeCityName(c.name) === normalizeCityName(city));
+    const match = environment.settings.seoCities.find(
+      (c) => normalizeCityName(c.name) === normalizeCityName(city),
+    );
     return match?.slug ?? null;
   }
 }

@@ -5,26 +5,36 @@
     <code>POST /api/stolen-bike-api/batch-check</code>).
   </p>
 
-  <div *ngIf="revealedKey" class="aks-revealed-box">
-    <p class="aks-revealed-label">Twój nowy klucz (zapisz go teraz — nie pokażemy go ponownie):</p>
-    <div class="aks-revealed-key">{{ revealedKey }}</div>
-    <div class="aks-revealed-actions">
-      <button class="aks-btn aks-btn--small" (click)="copyRevealedKey()">Kopiuj</button>
-      <button class="aks-btn aks-btn--small aks-btn--secondary" (click)="dismissRevealedKey()">Zamknij</button>
+  @if (revealedKey) {
+    <div class="aks-revealed-box">
+      <p class="aks-revealed-label">Twój nowy klucz (zapisz go teraz — nie pokażemy go ponownie):</p>
+      <div class="aks-revealed-key">{{ revealedKey }}</div>
+      <div class="aks-revealed-actions">
+        <button class="aks-btn aks-btn--small" (click)="copyRevealedKey()">Kopiuj</button>
+        <button class="aks-btn aks-btn--small aks-btn--secondary" (click)="dismissRevealedKey()">Zamknij</button>
+      </div>
     </div>
-  </div>
+  }
 
-  <div *ngIf="loading" class="aks-loading">Ładowanie...</div>
+  @if (loading) {
+    <div class="aks-loading">Ładowanie...</div>
+  }
 
-  <div *ngIf="!loading" class="aks-status-row">
-    <span *ngIf="status?.hasKey" class="aks-status-text">
-      Aktywny klucz: <code>{{ status?.keyPrefix }}…</code>
-    </span>
-    <span *ngIf="!status?.hasKey" class="aks-status-text aks-status-text--muted">
-      Brak aktywnego klucza.
-    </span>
-    <button class="aks-btn aks-btn--primary" [disabled]="generating" (click)="generate()">
-      {{ generating ? 'Generowanie...' : (status?.hasKey ? 'Wygeneruj nowy klucz' : 'Wygeneruj klucz') }}
-    </button>
-  </div>
+  @if (!loading) {
+    <div class="aks-status-row">
+      @if (status?.hasKey) {
+        <span class="aks-status-text">
+          Aktywny klucz: <code>{{ status?.keyPrefix }}…</code>
+        </span>
+      }
+      @if (!status?.hasKey) {
+        <span class="aks-status-text aks-status-text--muted">
+          Brak aktywnego klucza.
+        </span>
+      }
+      <button class="aks-btn aks-btn--primary" [disabled]="generating" (click)="generate()">
+        {{ generating ? 'Generowanie...' : (status?.hasKey ? 'Wygeneruj nowy klucz' : 'Wygeneruj klucz') }}
+      </button>
+    </div>
+  }
 </div>

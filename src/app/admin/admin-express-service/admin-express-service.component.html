@@ -49,526 +49,601 @@
         <line x1="1" y1="10" x2="23" y2="10"></line>
       </svg>
       Dopłaty
-      <span class="tab-badge" *ngIf="surchargesNeedingAttention > 0">{{ surchargesNeedingAttention }}</span>
+      @if (surchargesNeedingAttention > 0) {
+        <span class="tab-badge">{{ surchargesNeedingAttention }}</span>
+      }
     </button>
   </div>
 
   <!-- ===== TAB: ORDERS ===== -->
-  <div class="tab-panel" *ngIf="activeTab === 'orders'">
-    <div class="panel-toolbar">
-      <h2>Zlecenia oczekujące na przypisanie</h2>
-      <button class="refresh-btn" (click)="loadOrders()" [disabled]="loadingOrders">
-        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <polyline points="23 4 23 10 17 10"></polyline>
-          <polyline points="1 20 1 14 7 14"></polyline>
-          <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
-        </svg>
-        Odśwież
-      </button>
+  @if (activeTab === 'orders') {
+    <div class="tab-panel">
+      <div class="panel-toolbar">
+        <h2>Zlecenia oczekujące na przypisanie</h2>
+        <button class="refresh-btn" (click)="loadOrders()" [disabled]="loadingOrders">
+          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="23 4 23 10 17 10"></polyline>
+            <polyline points="1 20 1 14 7 14"></polyline>
+            <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
+          </svg>
+          Odśwież
+        </button>
+      </div>
+      @if (loadingOrders) {
+        <div class="loading-row">
+          <div class="spinner"></div>
+          Ładowanie zleceń...
+        </div>
+      }
+      @if (!loadingOrders && orders.length === 0) {
+        <div class="empty-state">
+          <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+            <polyline points="22 4 12 14.01 9 11.01"></polyline>
+          </svg>
+          <p>Brak aktywnych zleceń ekspresowych</p>
+        </div>
+      }
+      @if (!loadingOrders && orders.length > 0) {
+        <div class="orders-table-wrapper">
+          <table class="orders-table">
+            <thead>
+              <tr>
+                <th>Data serwisu</th>
+                <th>Rowery</th>
+                <th>Klient</th>
+                <th>Adres odbioru</th>
+                <th>Status</th>
+                <th>Akcja</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (order of orders; track order) {
+                <tr>
+                  <td class="date-cell">{{ order.plannedDate | date:'dd.MM.yyyy' }}</td>
+                  <td class="bikes-cell">
+                    @for (bike of order.bikes; track bike) {
+                      <div class="bike-tag">
+                        {{ bike.brand }}{{ bike.model ? ' ' + bike.model : '' }}
+                      </div>
+                    }
+                  </td>
+                  <td class="client-cell">
+                    <div class="client-name">{{ order.clientFirstName }} {{ order.clientLastName }}</div>
+                    <div class="client-email">{{ order.clientEmail }}</div>
+                    @if (order.clientPhone) {
+                      <div class="client-phone">{{ order.clientPhone }}</div>
+                    }
+                  </td>
+                  <td class="address-cell">
+                    @if (order.pickupAddress) {
+                      <span>{{ order.pickupAddress }}</span>
+                    } @else {
+                      <span class="muted">—</span>
+                    }
+                  </td>
+                  <td class="status-cell">
+                    <span class="status-badge" [class]="'status-' + order.status.toLowerCase()">
+                      {{ order.statusLabel || order.status }}
+                    </span>
+                  </td>
+                  <td class="action-cell">
+                    <button class="assign-btn" (click)="openAssignModal(order)">
+                      Przypisz do serwisu
+                    </button>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
     </div>
-
-    <div *ngIf="loadingOrders" class="loading-row">
-      <div class="spinner"></div>
-      Ładowanie zleceń...
-    </div>
-
-    <div *ngIf="!loadingOrders && orders.length === 0" class="empty-state">
-      <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
-        <polyline points="22 4 12 14.01 9 11.01"></polyline>
-      </svg>
-      <p>Brak aktywnych zleceń ekspresowych</p>
-    </div>
-
-    <div *ngIf="!loadingOrders && orders.length > 0" class="orders-table-wrapper">
-      <table class="orders-table">
-        <thead>
-          <tr>
-            <th>Data serwisu</th>
-            <th>Rowery</th>
-            <th>Klient</th>
-            <th>Adres odbioru</th>
-            <th>Status</th>
-            <th>Akcja</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr *ngFor="let order of orders">
-            <td class="date-cell">{{ order.plannedDate | date:'dd.MM.yyyy' }}</td>
-            <td class="bikes-cell">
-              <div class="bike-tag" *ngFor="let bike of order.bikes">
-                {{ bike.brand }}{{ bike.model ? ' ' + bike.model : '' }}
-              </div>
-            </td>
-            <td class="client-cell">
-              <div class="client-name">{{ order.clientFirstName }} {{ order.clientLastName }}</div>
-              <div class="client-email">{{ order.clientEmail }}</div>
-              <div class="client-phone" *ngIf="order.clientPhone">{{ order.clientPhone }}</div>
-            </td>
-            <td class="address-cell">
-              <span *ngIf="order.pickupAddress; else noAddress">{{ order.pickupAddress }}</span>
-              <ng-template #noAddress><span class="muted">—</span></ng-template>
-            </td>
-            <td class="status-cell">
-              <span class="status-badge" [class]="'status-' + order.status.toLowerCase()">
-                {{ order.statusLabel || order.status }}
-              </span>
-            </td>
-            <td class="action-cell">
-              <button class="assign-btn" (click)="openAssignModal(order)">
-                Przypisz do serwisu
-              </button>
-            </td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
-  </div>
+  }
 
   <!-- ===== TAB: DOPŁATY DO PLANÓW NAPRAWY ===== -->
-  <div class="tab-panel" *ngIf="activeTab === 'surcharges'">
-    <div class="panel-toolbar">
-      <h2>Dopłaty do planów naprawy</h2>
-      <div class="surcharge-toolbar-actions">
-        <label class="surcharge-toggle">
-          <input type="checkbox" [checked]="showSettledSurcharges" (change)="toggleSettledSurcharges()">
-          Pokaż także rozliczone
-        </label>
-        <button class="refresh-btn" (click)="loadSurcharges()" [disabled]="loadingSurcharges">Odśwież</button>
+  @if (activeTab === 'surcharges') {
+    <div class="tab-panel">
+      <div class="panel-toolbar">
+        <h2>Dopłaty do planów naprawy</h2>
+        <div class="surcharge-toolbar-actions">
+          <label class="surcharge-toggle">
+            <input type="checkbox" [checked]="showSettledSurcharges" (change)="toggleSettledSurcharges()">
+            Pokaż także rozliczone
+          </label>
+          <button class="refresh-btn" (click)="loadSurcharges()" [disabled]="loadingSurcharges">Odśwież</button>
+        </div>
       </div>
+      <p class="surcharge-hint">
+        Klient płaci dopłatę za dodatkowe prace ponad opłacony pakiet. Dopóki jest do zapłaty, serwis nie może oznaczyć roweru jako gotowego do odbioru.
+        Nadpłaty zwracasz ręcznie w PayU.
+      </p>
+      @if (loadingSurcharges) {
+        <div class="loading-row">Ładowanie…</div>
+      }
+      @if (!loadingSurcharges && surcharges.length === 0) {
+        <div class="empty-state">
+          Brak dopłat wymagających uwagi.
+        </div>
+      }
+      @if (!loadingSurcharges && surcharges.length > 0) {
+        <div class="orders-table-wrapper">
+          <table class="orders-table">
+            <thead>
+              <tr>
+                <th>Zlecenie</th>
+                <th>Klient</th>
+                <th>Serwis / rower</th>
+                <th>Zaakceptowane</th>
+                <th>Zapłacone</th>
+                <th>Do zapłaty / nadpłata</th>
+                <th>Blokada wydania</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (row of surcharges; track row) {
+                <tr>
+                  <td>
+                    #{{ row.serviceOrderId }}
+                    <div class="muted">{{ row.orderStatusLabel || row.orderStatus }}</div>
+                    @if (row.payLaterAt) {
+                      <div class="muted">płatność odłożona</div>
+                    }
+                  </td>
+                  <td>
+                    {{ row.clientName || '—' }}
+                    <div class="muted">{{ row.clientEmail }}</div>
+                  </td>
+                  <td>
+                    {{ row.serviceName || '—' }}
+                    <div class="muted">{{ row.bike }}</div>
+                  </td>
+                  <td>{{ row.acceptedTotal | number:'1.2-2' }} zł</td>
+                  <td>{{ row.amountPaid | number:'1.2-2' }} zł</td>
+                  <td>
+                    @if (row.amountDue > 0) {
+                      <span class="surcharge-due">do zapłaty {{ row.amountDue | number:'1.2-2' }} zł</span>
+                    }
+                    @if (row.overpaid > 0) {
+                      <span class="surcharge-over">nadpłata {{ row.overpaid | number:'1.2-2' }} zł</span>
+                    }
+                    @if (row.amountDue === 0 && row.overpaid === 0) {
+                      <span class="muted">rozliczone</span>
+                    }
+                  </td>
+                  <td>
+                    @if (row.blockReleased) {
+                      <span class="status-badge status-confirmed">zdjęta</span>
+                      <div class="muted">{{ row.blockReleasedBy }} · {{ row.blockReleasedAt | date:'dd.MM.yyyy HH:mm' }}</div>
+                      <div class="muted">{{ row.blockReleaseReason }}</div>
+                    } @else {
+                      <span class="status-badge" [class.status-cancelled]="row.amountDue > 0">{{ row.amountDue > 0 ? 'aktywna' : 'brak' }}</span>
+                    }
+                  </td>
+                  <td class="action-cell">
+                    @if (row.amountDue > 0) {
+                      <button class="assign-btn" (click)="openPaymentModal(row)">Zaksięguj wpłatę</button>
+                    }
+                    @if (row.amountDue > 0 && !row.blockReleased) {
+                      <button class="assign-btn" (click)="openReleaseModal(row)">Zdejmij blokadę</button>
+                    }
+                    @if (row.blockReleased) {
+                      <button class="assign-btn" (click)="restoreBlock(row)">Przywróć blokadę</button>
+                    }
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
     </div>
-    <p class="surcharge-hint">
-      Klient płaci dopłatę za dodatkowe prace ponad opłacony pakiet. Dopóki jest do zapłaty, serwis nie może oznaczyć roweru jako gotowego do odbioru.
-      Nadpłaty zwracasz ręcznie w PayU.
-    </p>
-
-    <div *ngIf="loadingSurcharges" class="loading-row">Ładowanie…</div>
-    <div *ngIf="!loadingSurcharges && surcharges.length === 0" class="empty-state">
-      Brak dopłat wymagających uwagi.
-    </div>
-
-    <div *ngIf="!loadingSurcharges && surcharges.length > 0" class="orders-table-wrapper">
-      <table class="orders-table">
-        <thead>
-          <tr>
-            <th>Zlecenie</th>
-            <th>Klient</th>
-            <th>Serwis / rower</th>
-            <th>Zaakceptowane</th>
-            <th>Zapłacone</th>
-            <th>Do zapłaty / nadpłata</th>
-            <th>Blokada wydania</th>
-            <th></th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr *ngFor="let row of surcharges">
-            <td>
-              #{{ row.serviceOrderId }}
-              <div class="muted">{{ row.orderStatusLabel || row.orderStatus }}</div>
-              <div class="muted" *ngIf="row.payLaterAt">płatność odłożona</div>
-            </td>
-            <td>
-              {{ row.clientName || '—' }}
-              <div class="muted">{{ row.clientEmail }}</div>
-            </td>
-            <td>
-              {{ row.serviceName || '—' }}
-              <div class="muted">{{ row.bike }}</div>
-            </td>
-            <td>{{ row.acceptedTotal | number:'1.2-2' }} zł</td>
-            <td>{{ row.amountPaid | number:'1.2-2' }} zł</td>
-            <td>
-              <span class="surcharge-due" *ngIf="row.amountDue > 0">do zapłaty {{ row.amountDue | number:'1.2-2' }} zł</span>
-              <span class="surcharge-over" *ngIf="row.overpaid > 0">nadpłata {{ row.overpaid | number:'1.2-2' }} zł</span>
-              <span class="muted" *ngIf="row.amountDue === 0 && row.overpaid === 0">rozliczone</span>
-            </td>
-            <td>
-              <ng-container *ngIf="row.blockReleased; else blockActive">
-                <span class="status-badge status-confirmed">zdjęta</span>
-                <div class="muted">{{ row.blockReleasedBy }} · {{ row.blockReleasedAt | date:'dd.MM.yyyy HH:mm' }}</div>
-                <div class="muted">{{ row.blockReleaseReason }}</div>
-              </ng-container>
-              <ng-template #blockActive>
-                <span class="status-badge" [class.status-cancelled]="row.amountDue > 0">{{ row.amountDue > 0 ? 'aktywna' : 'brak' }}</span>
-              </ng-template>
-            </td>
-            <td class="action-cell">
-              <button class="assign-btn" *ngIf="row.amountDue > 0" (click)="openPaymentModal(row)">Zaksięguj wpłatę</button>
-              <button class="assign-btn" *ngIf="row.amountDue > 0 && !row.blockReleased" (click)="openReleaseModal(row)">Zdejmij blokadę</button>
-              <button class="assign-btn" *ngIf="row.blockReleased" (click)="restoreBlock(row)">Przywróć blokadę</button>
-            </td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
-  </div>
+  }
 
   <!-- ===== TAB: CONFIG ===== -->
-  <div class="tab-panel" *ngIf="activeTab === 'config'">
-    <div *ngIf="loadingConfig" class="loading-row">
-      <div class="spinner"></div>
-      Ładowanie konfiguracji...
-    </div>
-
-    <form *ngIf="!loadingConfig && config" [formGroup]="configForm" (ngSubmit)="saveConfig()" class="config-form">
-      <div class="config-card">
-        <div class="config-section">
-          <h3 class="section-title">Status usługi</h3>
-          <label class="toggle-row">
-            <span class="toggle-label">Serwis ekspresowy aktywny</span>
-            <div class="toggle-wrapper">
-              <input type="checkbox" class="toggle-checkbox" formControlName="active" id="activeToggle">
-              <label for="activeToggle" class="toggle-track"></label>
-            </div>
-          </label>
-          <p class="hint">Gdy wyłączone, formularz rezerwacji na /krakow/zarezerwuj zwraca komunikat o braku dostępności.</p>
+  @if (activeTab === 'config') {
+    <div class="tab-panel">
+      @if (loadingConfig) {
+        <div class="loading-row">
+          <div class="spinner"></div>
+          Ładowanie konfiguracji...
         </div>
-
-        <div class="config-section">
-          <h3 class="section-title">Akceptowane dni tygodnia</h3>
-          <p class="hint">Zaznacz dni, w których przyjmujemy zlecenia ekspresowe.</p>
-          <div class="days-grid">
-            <button
-              *ngFor="let day of allDays"
-              type="button"
-              class="day-btn"
-              [class.day-selected]="isDaySelected(day)"
-              (click)="toggleDay(day)"
-            >
-              {{ dayLabels[day] }}
-            </button>
-          </div>
-        </div>
-
-        <div class="config-section">
-          <h3 class="section-title">Limit rowerów dziennie</h3>
-          <p class="hint">Maksymalna łączna liczba rowerów przyjmowanych w ciągu jednego dnia.</p>
-          <div class="form-row">
-            <div class="form-field">
-              <label class="form-label">Limit rowerów</label>
-              <input
-                type="number"
-                class="form-input"
-                formControlName="dailyBikeLimit"
-                placeholder="np. 10"
-                min="1"
-                max="100"
-              >
-            </div>
-            <div class="form-field">
-              <label class="form-label">Szacowana data realizacji (domyślna)</label>
-              <input
-                type="date"
-                class="form-input"
-                formControlName="estimatedReservationDay"
-              >
-              <span class="hint">Opcjonalnie. Pokazywana klientom jako orientacyjna data serwisu.</span>
-            </div>
-          </div>
-        </div>
-
-        <div class="config-actions">
-          <button type="submit" class="btn-primary" [disabled]="savingConfig || configForm.invalid">
-            <span *ngIf="savingConfig" class="spinner-inline"></span>
-            {{ savingConfig ? 'Zapisywanie...' : 'Zapisz konfigurację' }}
-          </button>
-        </div>
-      </div>
-    </form>
-  </div>
-
-  <!-- ===== TAB: PACKAGES ===== -->
-  <div class="tab-panel" *ngIf="activeTab === 'packages'">
-    <div class="panel-toolbar">
-      <h2>Cennik pakietów serwisowych</h2>
-      <button class="refresh-btn" (click)="loadPackages()" [disabled]="loadingPackages">
-        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <polyline points="23 4 23 10 17 10"></polyline>
-          <polyline points="1 20 1 14 7 14"></polyline>
-          <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
-        </svg>
-        Odśwież
-      </button>
-    </div>
-
-    <div *ngIf="loadingPackages" class="loading-row">
-      <div class="spinner"></div>
-      Ładowanie pakietów...
-    </div>
-
-    <div *ngIf="!loadingPackages && packagesConfig" class="config-section">
-      <label class="toggle-row">
-        <span class="toggle-label">
-          Sekcja pakietów opublikowana
-          <small>Jeśli wyłączone, formularz rezerwacji serwisu ekspresowego pokazuje komunikat o niedostępności — niezależnie od tego, czy pakiety poniżej są aktywne.</small>
-        </span>
-        <div class="toggle-wrapper">
-          <input type="checkbox" class="toggle-checkbox" [checked]="packagesConfig.active"
-                 [disabled]="savingPackagesConfigActive" (change)="togglePackagesConfigActive()"
-                 id="packagesConfigActiveToggle">
-          <label for="packagesConfigActiveToggle" class="toggle-track"></label>
-        </div>
-      </label>
-    </div>
-
-    <div *ngIf="!loadingPackages && packagesConfig" class="packages-list">
-      <div *ngIf="packagesConfig.packages.length === 0 && !showNewPackageForm" class="empty-state">
-        <p>Brak skonfigurowanych pakietów.</p>
-      </div>
-
-      <!-- Istniejące pakiety -->
-      <div *ngFor="let pkg of packagesConfig.packages" class="package-card">
-        <!-- Widok normalny -->
-        <ng-container *ngIf="editingPackageId !== pkg.id">
-          <div class="package-header">
-            <div class="package-level-badge" [class]="'level-' + pkg.packageLevel.toLowerCase()">
-              {{ pkg.packageLevelDisplayName }}
-            </div>
-            <div class="package-name">{{ pkg.displayName }}</div>
-            <div class="package-price">{{ pkg.price | number:'1.2-2' }} zł</div>
-            <div class="package-status" [class.pkg-active]="pkg.active" [class.pkg-inactive]="!pkg.active">
-              {{ pkg.active ? 'Aktywny' : 'Nieaktywny' }}
-            </div>
-            <button class="btn-edit-sm" (click)="startEditPackage(pkg)">Edytuj</button>
-            <button class="btn-danger-sm" (click)="deletePackage(pkg.id)">Usuń</button>
-          </div>
-          <div class="package-description" *ngIf="pkg.description">{{ pkg.description }}</div>
-          <div class="package-bike-types" *ngIf="pkg.bikeTypes && pkg.bikeTypes.length > 0">
-            <span class="bike-type-tag" *ngFor="let bt of pkg.bikeTypes">{{ bt }}</span>
-          </div>
-        </ng-container>
-
-        <!-- Formularz edycji -->
-        <ng-container *ngIf="editingPackageId === pkg.id">
-          <div class="package-form">
-            <div class="package-form-header">
-              <div class="package-level-badge" [class]="'level-' + pkg.packageLevel.toLowerCase()">
-                {{ pkg.packageLevelDisplayName }}
-              </div>
-              <span class="form-title">Edycja pakietu</span>
-            </div>
-            <div class="form-grid">
-              <div class="form-field">
-                <label class="form-label">Nazwa własna (opcjonalna)</label>
-                <input type="text" class="form-input" [(ngModel)]="editForm.customName" placeholder="np. Przegląd ekspresowy">
-              </div>
-              <div class="form-field">
-                <label class="form-label">Cena (zł)</label>
-                <input type="number" class="form-input" [(ngModel)]="editForm.price" min="0" step="0.01" placeholder="np. 99.00">
-              </div>
-            </div>
-            <div class="form-field">
-              <label class="form-label">Typy rowerów (oddzielone przecinkami, opcjonalne)</label>
-              <input type="text" class="form-input" [(ngModel)]="editForm.bikeTypes" placeholder="np. Miejski, Szosowy, MTB">
-            </div>
-            <div class="form-field">
-              <label class="form-label">Opis</label>
-              <textarea class="form-input form-textarea" [(ngModel)]="editForm.description" rows="3" placeholder="Co zawiera pakiet..."></textarea>
-            </div>
-            <div class="form-toggle-row">
+      }
+      @if (!loadingConfig && config) {
+        <form [formGroup]="configForm" (ngSubmit)="saveConfig()" class="config-form">
+          <div class="config-card">
+            <div class="config-section">
+              <h3 class="section-title">Status usługi</h3>
               <label class="toggle-row">
-                <span class="toggle-label">Aktywny</span>
+                <span class="toggle-label">Serwis ekspresowy aktywny</span>
                 <div class="toggle-wrapper">
-                  <input type="checkbox" class="toggle-checkbox" [(ngModel)]="editForm.active" [id]="'activeToggle-' + pkg.id">
-                  <label [for]="'activeToggle-' + pkg.id" class="toggle-track"></label>
+                  <input type="checkbox" class="toggle-checkbox" formControlName="active" id="activeToggle">
+                  <label for="activeToggle" class="toggle-track"></label>
                 </div>
               </label>
+              <p class="hint">Gdy wyłączone, formularz rezerwacji na /krakow/zarezerwuj zwraca komunikat o braku dostępności.</p>
             </div>
-            <div class="form-actions">
-              <button class="btn-secondary" (click)="cancelEditPackage()" [disabled]="savingPackage">Anuluj</button>
-              <button class="btn-primary" (click)="saveEditPackage(pkg.id)" [disabled]="savingPackage">
-                <span *ngIf="savingPackage" class="spinner-inline"></span>
-                {{ savingPackage ? 'Zapisywanie...' : 'Zapisz' }}
+            <div class="config-section">
+              <h3 class="section-title">Akceptowane dni tygodnia</h3>
+              <p class="hint">Zaznacz dni, w których przyjmujemy zlecenia ekspresowe.</p>
+              <div class="days-grid">
+                @for (day of allDays; track day) {
+                  <button
+                    type="button"
+                    class="day-btn"
+                    [class.day-selected]="isDaySelected(day)"
+                    (click)="toggleDay(day)"
+                    >
+                    {{ dayLabels[day] }}
+                  </button>
+                }
+              </div>
+            </div>
+            <div class="config-section">
+              <h3 class="section-title">Limit rowerów dziennie</h3>
+              <p class="hint">Maksymalna łączna liczba rowerów przyjmowanych w ciągu jednego dnia.</p>
+              <div class="form-row">
+                <div class="form-field">
+                  <label class="form-label">Limit rowerów</label>
+                  <input
+                    type="number"
+                    class="form-input"
+                    formControlName="dailyBikeLimit"
+                    placeholder="np. 10"
+                    min="1"
+                    max="100"
+                    >
+                  </div>
+                  <div class="form-field">
+                    <label class="form-label">Szacowana data realizacji (domyślna)</label>
+                    <input
+                      type="date"
+                      class="form-input"
+                      formControlName="estimatedReservationDay"
+                      >
+                      <span class="hint">Opcjonalnie. Pokazywana klientom jako orientacyjna data serwisu.</span>
+                    </div>
+                  </div>
+                </div>
+                <div class="config-actions">
+                  <button type="submit" class="btn-primary" [disabled]="savingConfig || configForm.invalid">
+                    @if (savingConfig) {
+                      <span class="spinner-inline"></span>
+                    }
+                    {{ savingConfig ? 'Zapisywanie...' : 'Zapisz konfigurację' }}
+                  </button>
+                </div>
+              </div>
+            </form>
+          }
+        </div>
+      }
+
+      <!-- ===== TAB: PACKAGES ===== -->
+      @if (activeTab === 'packages') {
+        <div class="tab-panel">
+          <div class="panel-toolbar">
+            <h2>Cennik pakietów serwisowych</h2>
+            <button class="refresh-btn" (click)="loadPackages()" [disabled]="loadingPackages">
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="23 4 23 10 17 10"></polyline>
+                <polyline points="1 20 1 14 7 14"></polyline>
+                <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
+              </svg>
+              Odśwież
+            </button>
+          </div>
+          @if (loadingPackages) {
+            <div class="loading-row">
+              <div class="spinner"></div>
+              Ładowanie pakietów...
+            </div>
+          }
+          @if (!loadingPackages && packagesConfig) {
+            <div class="config-section">
+              <label class="toggle-row">
+                <span class="toggle-label">
+                  Sekcja pakietów opublikowana
+                  <small>Jeśli wyłączone, formularz rezerwacji serwisu ekspresowego pokazuje komunikat o niedostępności — niezależnie od tego, czy pakiety poniżej są aktywne.</small>
+                </span>
+                <div class="toggle-wrapper">
+                  <input type="checkbox" class="toggle-checkbox" [checked]="packagesConfig.active"
+                    [disabled]="savingPackagesConfigActive" (change)="togglePackagesConfigActive()"
+                    id="packagesConfigActiveToggle">
+                    <label for="packagesConfigActiveToggle" class="toggle-track"></label>
+                  </div>
+                </label>
+              </div>
+            }
+            @if (!loadingPackages && packagesConfig) {
+              <div class="packages-list">
+                @if (packagesConfig.packages.length === 0 && !showNewPackageForm) {
+                  <div class="empty-state">
+                    <p>Brak skonfigurowanych pakietów.</p>
+                  </div>
+                }
+                <!-- Istniejące pakiety -->
+                @for (pkg of packagesConfig.packages; track pkg) {
+                  <div class="package-card">
+                    <!-- Widok normalny -->
+                    @if (editingPackageId !== pkg.id) {
+                      <div class="package-header">
+                        <div class="package-level-badge" [class]="'level-' + pkg.packageLevel.toLowerCase()">
+                          {{ pkg.packageLevelDisplayName }}
+                        </div>
+                        <div class="package-name">{{ pkg.displayName }}</div>
+                        <div class="package-price">{{ pkg.price | number:'1.2-2' }} zł</div>
+                        <div class="package-status" [class.pkg-active]="pkg.active" [class.pkg-inactive]="!pkg.active">
+                          {{ pkg.active ? 'Aktywny' : 'Nieaktywny' }}
+                        </div>
+                        <button class="btn-edit-sm" (click)="startEditPackage(pkg)">Edytuj</button>
+                        <button class="btn-danger-sm" (click)="deletePackage(pkg.id)">Usuń</button>
+                      </div>
+                      @if (pkg.description) {
+                        <div class="package-description">{{ pkg.description }}</div>
+                      }
+                      @if (pkg.bikeTypes && pkg.bikeTypes.length > 0) {
+                        <div class="package-bike-types">
+                          @for (bt of pkg.bikeTypes; track bt) {
+                            <span class="bike-type-tag">{{ bt }}</span>
+                          }
+                        </div>
+                      }
+                    }
+                    <!-- Formularz edycji -->
+                    @if (editingPackageId === pkg.id) {
+                      <div class="package-form">
+                        <div class="package-form-header">
+                          <div class="package-level-badge" [class]="'level-' + pkg.packageLevel.toLowerCase()">
+                            {{ pkg.packageLevelDisplayName }}
+                          </div>
+                          <span class="form-title">Edycja pakietu</span>
+                        </div>
+                        <div class="form-grid">
+                          <div class="form-field">
+                            <label class="form-label">Nazwa własna (opcjonalna)</label>
+                            <input type="text" class="form-input" [(ngModel)]="editForm.customName" placeholder="np. Przegląd ekspresowy">
+                          </div>
+                          <div class="form-field">
+                            <label class="form-label">Cena (zł)</label>
+                            <input type="number" class="form-input" [(ngModel)]="editForm.price" min="0" step="0.01" placeholder="np. 99.00">
+                          </div>
+                        </div>
+                        <div class="form-field">
+                          <label class="form-label">Typy rowerów (oddzielone przecinkami, opcjonalne)</label>
+                          <input type="text" class="form-input" [(ngModel)]="editForm.bikeTypes" placeholder="np. Miejski, Szosowy, MTB">
+                        </div>
+                        <div class="form-field">
+                          <label class="form-label">Opis</label>
+                          <textarea class="form-input form-textarea" [(ngModel)]="editForm.description" rows="3" placeholder="Co zawiera pakiet..."></textarea>
+                        </div>
+                        <div class="form-toggle-row">
+                          <label class="toggle-row">
+                            <span class="toggle-label">Aktywny</span>
+                            <div class="toggle-wrapper">
+                              <input type="checkbox" class="toggle-checkbox" [(ngModel)]="editForm.active" [id]="'activeToggle-' + pkg.id">
+                              <label [for]="'activeToggle-' + pkg.id" class="toggle-track"></label>
+                            </div>
+                          </label>
+                        </div>
+                        <div class="form-actions">
+                          <button class="btn-secondary" (click)="cancelEditPackage()" [disabled]="savingPackage">Anuluj</button>
+                          <button class="btn-primary" (click)="saveEditPackage(pkg.id)" [disabled]="savingPackage">
+                            @if (savingPackage) {
+                              <span class="spinner-inline"></span>
+                            }
+                            {{ savingPackage ? 'Zapisywanie...' : 'Zapisz' }}
+                          </button>
+                        </div>
+                      </div>
+                    }
+                  </div>
+                }
+                <!-- Formularz nowego pakietu -->
+                @if (showNewPackageForm) {
+                  <div class="package-card package-card-new">
+                    <div class="package-form">
+                      <div class="package-form-header">
+                        <span class="form-title">Nowy pakiet</span>
+                      </div>
+                      <div class="form-field">
+                        <label class="form-label">Poziom pakietu</label>
+                        <select class="form-input" [(ngModel)]="newPackageForm.packageLevel">
+                          @for (lvl of packageLevels; track lvl) {
+                            <option [value]="lvl">{{ packageLevelLabels[lvl] }} ({{ lvl }})</option>
+                          }
+                        </select>
+                      </div>
+                      <div class="form-grid">
+                        <div class="form-field">
+                          <label class="form-label">Nazwa własna (opcjonalna)</label>
+                          <input type="text" class="form-input" [(ngModel)]="newPackageForm.customName" placeholder="np. Przegląd ekspresowy">
+                        </div>
+                        <div class="form-field">
+                          <label class="form-label">Cena (zł)</label>
+                          <input type="number" class="form-input" [(ngModel)]="newPackageForm.price" min="0" step="0.01" placeholder="np. 99.00">
+                        </div>
+                      </div>
+                      <div class="form-field">
+                        <label class="form-label">Typy rowerów (oddzielone przecinkami, opcjonalne)</label>
+                        <input type="text" class="form-input" [(ngModel)]="newPackageForm.bikeTypes" placeholder="np. Miejski, Szosowy, MTB">
+                      </div>
+                      <div class="form-field">
+                        <label class="form-label">Opis</label>
+                        <textarea class="form-input form-textarea" [(ngModel)]="newPackageForm.description" rows="3" placeholder="Co zawiera pakiet..."></textarea>
+                      </div>
+                      <div class="form-toggle-row">
+                        <label class="toggle-row">
+                          <span class="toggle-label">Aktywny</span>
+                          <div class="toggle-wrapper">
+                            <input type="checkbox" class="toggle-checkbox" [(ngModel)]="newPackageForm.active" id="newPkgActiveToggle">
+                            <label for="newPkgActiveToggle" class="toggle-track"></label>
+                          </div>
+                        </label>
+                      </div>
+                      <div class="form-actions">
+                        <button class="btn-secondary" (click)="cancelNewPackage()" [disabled]="savingPackage">Anuluj</button>
+                        <button class="btn-primary" (click)="saveNewPackage()" [disabled]="savingPackage">
+                          @if (savingPackage) {
+                            <span class="spinner-inline"></span>
+                          }
+                          {{ savingPackage ? 'Dodawanie...' : 'Dodaj pakiet' }}
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                }
+              </div>
+            }
+            <!-- Przycisk dodaj nowy pakiet -->
+            @if (!loadingPackages) {
+              <div class="packages-actions">
+                <button class="btn-primary" (click)="openNewPackageForm()" [disabled]="showNewPackageForm">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="12" y1="5" x2="12" y2="19"></line>
+                    <line x1="5" y1="12" x2="19" y2="12"></line>
+                  </svg>
+                  Dodaj nowy pakiet
+                </button>
+              </div>
+            }
+          </div>
+        }
+      </div>
+
+      <!-- ===== MODAL: DOPŁATA (odblokowanie / wpłata ręczna) ===== -->
+      @if (surchargeModal) {
+        <div class="modal-overlay" (click)="closeSurchargeModal()">
+          <div class="modal" (click)="$event.stopPropagation()">
+            <div class="modal-header">
+              <h2>{{ surchargeModal.type === 'release' ? 'Zdejmij blokadę wydania' : 'Zaksięguj wpłatę ręczną' }}</h2>
+              <button class="modal-close" (click)="closeSurchargeModal()" aria-label="Zamknij">×</button>
+            </div>
+            <div class="modal-body">
+              <div class="order-summary">
+                <div class="order-summary-row">
+                  <span class="summary-label">Zlecenie:</span>
+                  <span>#{{ surchargeModal.row.serviceOrderId }} · {{ surchargeModal.row.bike }}</span>
+                </div>
+                <div class="order-summary-row">
+                  <span class="summary-label">Do zapłaty:</span>
+                  <span>{{ surchargeModal.row.amountDue | number:'1.2-2' }} zł</span>
+                </div>
+              </div>
+              @if (surchargeModal.type === 'release') {
+                <label class="form-label" for="surchargeReason">Powód (zapisujemy kto i dlaczego zdjął blokadę)</label>
+                <textarea id="surchargeReason" class="form-input" rows="3" [(ngModel)]="surchargeReason"
+                placeholder="np. klient zapłacił przelewem, awaria płatności…"></textarea>
+                <p class="surcharge-hint">Po zdjęciu blokady serwis może oznaczyć rower jako gotowy do odbioru mimo niezapłaconej dopłaty.</p>
+              }
+              @if (surchargeModal.type === 'payment') {
+                <label class="form-label" for="surchargeAmount">Kwota wpłaty (zł)</label>
+                <input id="surchargeAmount" type="number" class="form-input" min="0.01" step="0.01" [(ngModel)]="surchargeAmount">
+                <p class="surcharge-hint">Kwota nie może przekraczać kwoty do zapłaty. Wpłata zostanie zapisana jako ręczna.</p>
+              }
+            </div>
+            <div class="modal-footer">
+              <button class="btn-secondary" (click)="closeSurchargeModal()" [disabled]="savingSurcharge">Anuluj</button>
+              <button class="btn-primary" (click)="confirmSurchargeAction()"
+                [disabled]="savingSurcharge || (surchargeModal.type === 'release' ? surchargeReason.trim().length < 3 : !surchargeAmount || surchargeAmount <= 0)">
+                @if (savingSurcharge) {
+                  <span class="spinner-inline"></span>
+                }
+                {{ savingSurcharge ? 'Zapisywanie...' : (surchargeModal.type === 'release' ? 'Zdejmij blokadę' : 'Zaksięguj') }}
               </button>
             </div>
           </div>
-        </ng-container>
-      </div>
+        </div>
+      }
 
-      <!-- Formularz nowego pakietu -->
-      <div *ngIf="showNewPackageForm" class="package-card package-card-new">
-        <div class="package-form">
-          <div class="package-form-header">
-            <span class="form-title">Nowy pakiet</span>
-          </div>
-          <div class="form-field">
-            <label class="form-label">Poziom pakietu</label>
-            <select class="form-input" [(ngModel)]="newPackageForm.packageLevel">
-              <option *ngFor="let lvl of packageLevels" [value]="lvl">{{ packageLevelLabels[lvl] }} ({{ lvl }})</option>
-            </select>
-          </div>
-          <div class="form-grid">
-            <div class="form-field">
-              <label class="form-label">Nazwa własna (opcjonalna)</label>
-              <input type="text" class="form-input" [(ngModel)]="newPackageForm.customName" placeholder="np. Przegląd ekspresowy">
+      <!-- ===== ASSIGN MODAL ===== -->
+      @if (showAssignModal) {
+        <div class="modal-overlay" (click)="closeAssignModal()">
+          <div class="modal" (click)="$event.stopPropagation()">
+            <div class="modal-header">
+              <h2>Przypisz zlecenie do serwisu</h2>
+              <button class="modal-close" (click)="closeAssignModal()">
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <line x1="18" y1="6" x2="6" y2="18"></line>
+                  <line x1="6" y1="6" x2="18" y2="18"></line>
+                </svg>
+              </button>
             </div>
-            <div class="form-field">
-              <label class="form-label">Cena (zł)</label>
-              <input type="number" class="form-input" [(ngModel)]="newPackageForm.price" min="0" step="0.01" placeholder="np. 99.00">
-            </div>
-          </div>
-          <div class="form-field">
-            <label class="form-label">Typy rowerów (oddzielone przecinkami, opcjonalne)</label>
-            <input type="text" class="form-input" [(ngModel)]="newPackageForm.bikeTypes" placeholder="np. Miejski, Szosowy, MTB">
-          </div>
-          <div class="form-field">
-            <label class="form-label">Opis</label>
-            <textarea class="form-input form-textarea" [(ngModel)]="newPackageForm.description" rows="3" placeholder="Co zawiera pakiet..."></textarea>
-          </div>
-          <div class="form-toggle-row">
-            <label class="toggle-row">
-              <span class="toggle-label">Aktywny</span>
-              <div class="toggle-wrapper">
-                <input type="checkbox" class="toggle-checkbox" [(ngModel)]="newPackageForm.active" id="newPkgActiveToggle">
-                <label for="newPkgActiveToggle" class="toggle-track"></label>
+            @if (assigningOrder) {
+              <div class="modal-body">
+                <div class="order-summary">
+                  <div class="order-summary-row">
+                    <span class="summary-label">Data:</span>
+                    <span>{{ assigningOrder.plannedDate | date:'dd.MM.yyyy' }}</span>
+                  </div>
+                  <div class="order-summary-row">
+                    <span class="summary-label">Klient:</span>
+                    <span>{{ assigningOrder.clientFirstName }} {{ assigningOrder.clientLastName }}</span>
+                  </div>
+                  <div class="order-summary-row">
+                    <span class="summary-label">Rowery:</span>
+                    <span>{{ formatBikes(assigningOrder.bikes) }}</span>
+                  </div>
+                  @if (assigningOrder.pickupAddress) {
+                    <div class="order-summary-row">
+                      <span class="summary-label">Odbiór:</span>
+                      <span>{{ assigningOrder.pickupAddress }}</span>
+                    </div>
+                  }
+                </div>
+                <div class="service-search-section">
+                  <label class="form-label">Wyszukaj serwis rowerowy</label>
+                  <div class="search-wrapper">
+                    <input
+                      type="text"
+                      class="form-input"
+                      placeholder="Wpisz nazwę serwisu (min. 2 znaki)..."
+                      [value]="serviceSearchQuery"
+                      (input)="onServiceSearch($event)"
+                      >
+                      @if (searchingServices) {
+                        <div class="search-spinner">
+                          <div class="spinner"></div>
+                        </div>
+                      }
+                    </div>
+                    @if (serviceSearchResults.length > 0) {
+                      <div class="service-dropdown">
+                        @for (svc of serviceSearchResults; track svc) {
+                          <div
+                            class="service-option"
+                            (click)="selectServiceForAssign(svc)"
+                            >
+                            <div class="service-option-name">{{ svc.name }}</div>
+                            <div class="service-option-address">{{ svc.address }}, {{ svc.city }}</div>
+                          </div>
+                        }
+                      </div>
+                    }
+                    @if (selectedService) {
+                      <div class="selected-service">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                          <polyline points="20 6 9 17 4 12"></polyline>
+                        </svg>
+                        <div>
+                          <div class="selected-service-name">{{ selectedService.name }}</div>
+                          <div class="selected-service-address">{{ selectedService.address }}, {{ selectedService.city }}</div>
+                        </div>
+                      </div>
+                    }
+                  </div>
+                </div>
+              }
+              <div class="modal-footer">
+                <button class="btn-secondary" (click)="closeAssignModal()" [disabled]="assigning">Anuluj</button>
+                <button class="btn-primary" (click)="confirmAssign()" [disabled]="!selectedService || assigning">
+                  @if (assigning) {
+                    <span class="spinner-inline"></span>
+                  }
+                  {{ assigning ? 'Przypisywanie...' : 'Potwierdź przypisanie' }}
+                </button>
               </div>
-            </label>
+            </div>
           </div>
-          <div class="form-actions">
-            <button class="btn-secondary" (click)="cancelNewPackage()" [disabled]="savingPackage">Anuluj</button>
-            <button class="btn-primary" (click)="saveNewPackage()" [disabled]="savingPackage">
-              <span *ngIf="savingPackage" class="spinner-inline"></span>
-              {{ savingPackage ? 'Dodawanie...' : 'Dodaj pakiet' }}
-            </button>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- Przycisk dodaj nowy pakiet -->
-    <div *ngIf="!loadingPackages" class="packages-actions">
-      <button class="btn-primary" (click)="openNewPackageForm()" [disabled]="showNewPackageForm">
-        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <line x1="12" y1="5" x2="12" y2="19"></line>
-          <line x1="5" y1="12" x2="19" y2="12"></line>
-        </svg>
-        Dodaj nowy pakiet
-      </button>
-    </div>
-  </div>
-</div>
-
-<!-- ===== MODAL: DOPŁATA (odblokowanie / wpłata ręczna) ===== -->
-<div class="modal-overlay" *ngIf="surchargeModal" (click)="closeSurchargeModal()">
-  <div class="modal" (click)="$event.stopPropagation()">
-    <div class="modal-header">
-      <h2>{{ surchargeModal.type === 'release' ? 'Zdejmij blokadę wydania' : 'Zaksięguj wpłatę ręczną' }}</h2>
-      <button class="modal-close" (click)="closeSurchargeModal()" aria-label="Zamknij">×</button>
-    </div>
-    <div class="modal-body">
-      <div class="order-summary">
-        <div class="order-summary-row">
-          <span class="summary-label">Zlecenie:</span>
-          <span>#{{ surchargeModal.row.serviceOrderId }} · {{ surchargeModal.row.bike }}</span>
-        </div>
-        <div class="order-summary-row">
-          <span class="summary-label">Do zapłaty:</span>
-          <span>{{ surchargeModal.row.amountDue | number:'1.2-2' }} zł</span>
-        </div>
-      </div>
-
-      <ng-container *ngIf="surchargeModal.type === 'release'">
-        <label class="form-label" for="surchargeReason">Powód (zapisujemy kto i dlaczego zdjął blokadę)</label>
-        <textarea id="surchargeReason" class="form-input" rows="3" [(ngModel)]="surchargeReason"
-                  placeholder="np. klient zapłacił przelewem, awaria płatności…"></textarea>
-        <p class="surcharge-hint">Po zdjęciu blokady serwis może oznaczyć rower jako gotowy do odbioru mimo niezapłaconej dopłaty.</p>
-      </ng-container>
-
-      <ng-container *ngIf="surchargeModal.type === 'payment'">
-        <label class="form-label" for="surchargeAmount">Kwota wpłaty (zł)</label>
-        <input id="surchargeAmount" type="number" class="form-input" min="0.01" step="0.01" [(ngModel)]="surchargeAmount">
-        <p class="surcharge-hint">Kwota nie może przekraczać kwoty do zapłaty. Wpłata zostanie zapisana jako ręczna.</p>
-      </ng-container>
-    </div>
-    <div class="modal-footer">
-      <button class="btn-secondary" (click)="closeSurchargeModal()" [disabled]="savingSurcharge">Anuluj</button>
-      <button class="btn-primary" (click)="confirmSurchargeAction()"
-              [disabled]="savingSurcharge || (surchargeModal.type === 'release' ? surchargeReason.trim().length < 3 : !surchargeAmount || surchargeAmount <= 0)">
-        <span *ngIf="savingSurcharge" class="spinner-inline"></span>
-        {{ savingSurcharge ? 'Zapisywanie...' : (surchargeModal.type === 'release' ? 'Zdejmij blokadę' : 'Zaksięguj') }}
-      </button>
-    </div>
-  </div>
-</div>
-
-<!-- ===== ASSIGN MODAL ===== -->
-<div class="modal-overlay" *ngIf="showAssignModal" (click)="closeAssignModal()">
-  <div class="modal" (click)="$event.stopPropagation()">
-    <div class="modal-header">
-      <h2>Przypisz zlecenie do serwisu</h2>
-      <button class="modal-close" (click)="closeAssignModal()">
-        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <line x1="18" y1="6" x2="6" y2="18"></line>
-          <line x1="6" y1="6" x2="18" y2="18"></line>
-        </svg>
-      </button>
-    </div>
-
-    <div class="modal-body" *ngIf="assigningOrder">
-      <div class="order-summary">
-        <div class="order-summary-row">
-          <span class="summary-label">Data:</span>
-          <span>{{ assigningOrder.plannedDate | date:'dd.MM.yyyy' }}</span>
-        </div>
-        <div class="order-summary-row">
-          <span class="summary-label">Klient:</span>
-          <span>{{ assigningOrder.clientFirstName }} {{ assigningOrder.clientLastName }}</span>
-        </div>
-        <div class="order-summary-row">
-          <span class="summary-label">Rowery:</span>
-          <span>{{ formatBikes(assigningOrder.bikes) }}</span>
-        </div>
-        <div class="order-summary-row" *ngIf="assigningOrder.pickupAddress">
-          <span class="summary-label">Odbiór:</span>
-          <span>{{ assigningOrder.pickupAddress }}</span>
-        </div>
-      </div>
-
-      <div class="service-search-section">
-        <label class="form-label">Wyszukaj serwis rowerowy</label>
-        <div class="search-wrapper">
-          <input
-            type="text"
-            class="form-input"
-            placeholder="Wpisz nazwę serwisu (min. 2 znaki)..."
-            [value]="serviceSearchQuery"
-            (input)="onServiceSearch($event)"
-          >
-          <div class="search-spinner" *ngIf="searchingServices">
-            <div class="spinner"></div>
-          </div>
-        </div>
-
-        <div class="service-dropdown" *ngIf="serviceSearchResults.length > 0">
-          <div
-            *ngFor="let svc of serviceSearchResults"
-            class="service-option"
-            (click)="selectServiceForAssign(svc)"
-          >
-            <div class="service-option-name">{{ svc.name }}</div>
-            <div class="service-option-address">{{ svc.address }}, {{ svc.city }}</div>
-          </div>
-        </div>
-
-        <div class="selected-service" *ngIf="selectedService">
-          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <polyline points="20 6 9 17 4 12"></polyline>
-          </svg>
-          <div>
-            <div class="selected-service-name">{{ selectedService.name }}</div>
-            <div class="selected-service-address">{{ selectedService.address }}, {{ selectedService.city }}</div>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <div class="modal-footer">
-      <button class="btn-secondary" (click)="closeAssignModal()" [disabled]="assigning">Anuluj</button>
-      <button class="btn-primary" (click)="confirmAssign()" [disabled]="!selectedService || assigning">
-        <span *ngIf="assigning" class="spinner-inline"></span>
-        {{ assigning ? 'Przypisywanie...' : 'Potwierdź przypisanie' }}
-      </button>
-    </div>
-  </div>
-</div>
+        }

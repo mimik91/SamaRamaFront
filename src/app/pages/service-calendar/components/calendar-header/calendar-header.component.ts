@@ -1,19 +1,27 @@
-import { Component, Input, Output, EventEmitter, inject } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import {
+  Component,
+  Input,
+  Output,
+  EventEmitter,
+  inject,
+  ChangeDetectionStrategy,
+} from '@angular/core';
+
 import { I18nService } from '../../../../core/i18n.service';
 import {
   CalendarViewMode,
   CalendarMode,
   Technician,
-  getMonthNameKey
+  getMonthNameKey,
 } from '../../../../shared/models/service-calendar.models';
 
 @Component({
   selector: 'app-calendar-header',
   standalone: true,
-  imports: [CommonModule],
+  imports: [],
   templateUrl: './calendar-header.component.html',
-  styleUrls: ['./calendar-header.component.css']
+  changeDetection: ChangeDetectionStrategy.Eager,
+  styleUrls: ['./calendar-header.component.css'],
 })
 export class CalendarHeaderComponent {
   private i18nService = inject(I18nService);
@@ -49,7 +57,9 @@ export class CalendarHeaderComponent {
   }
 
   get showLoadPill(): boolean {
-    return this.currentView === 'day' && !this.monthScope && this.bikesCount !== null;
+    return (
+      this.currentView === 'day' && !this.monthScope && this.bikesCount !== null
+    );
   }
 
   get isOverLimit(): boolean {
@@ -73,7 +83,9 @@ export class CalendarHeaderComponent {
    * Zwraca etykiete daty dla aktualnego widoku
    */
   get dateLabel(): string {
-    return this.byMonth ? this.formatMonthLabel(this.selectedDate) : this.formatDayLabel(this.selectedDate);
+    return this.byMonth
+      ? this.formatMonthLabel(this.selectedDate)
+      : this.formatDayLabel(this.selectedDate);
   }
 
   private formatDayLabel(date: Date): string {

@@ -1,4 +1,12 @@
-import { Component, OnInit, OnDestroy, inject, PLATFORM_ID, HostListener } from '@angular/core';
+import {
+  Component,
+  OnInit,
+  OnDestroy,
+  inject,
+  PLATFORM_ID,
+  HostListener,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { CommonModule, isPlatformBrowser } from '@angular/common';
 import { ActivatedRoute } from '@angular/router';
 import { DomSanitizer, SafeHtml, Meta } from '@angular/platform-browser';
@@ -8,7 +16,10 @@ import { SchemaOrgHelper } from '../../../core/schema-org.helper';
 import { PoradnikArticleCardComponent } from '../poradnik-article-card/poradnik-article-card.component';
 import { BreadcrumbComponent } from '../../../shared/components/breadcrumb/breadcrumb.component';
 import { PoradnikArticle } from '../../../shared/models/poradnik-article.model';
-import { PORADNIK_ARTICLES, getPoradnikArticleBySlug } from '../poradnik-articles.data';
+import {
+  PORADNIK_ARTICLES,
+  getPoradnikArticleBySlug,
+} from '../poradnik-articles.data';
 
 interface TocItem {
   id: string;
@@ -25,7 +36,8 @@ const STRIP_TAGS_PATTERN = /<[^>]+>/g;
   standalone: true,
   imports: [CommonModule, PoradnikArticleCardComponent, BreadcrumbComponent],
   templateUrl: './poradnik-article-page.component.html',
-  styleUrls: ['./poradnik-article-page.component.css']
+  changeDetection: ChangeDetectionStrategy.Eager,
+  styleUrls: ['./poradnik-article-page.component.css'],
 })
 export class PoradnikArticlePageComponent implements OnInit, OnDestroy {
   private route = inject(ActivatedRoute);
@@ -64,8 +76,12 @@ export class PoradnikArticlePageComponent implements OnInit, OnDestroy {
     // contentHtml jest w całości autorstwa CycloPick (nie dane od użytkownika) — bypass sanitizera
     // jest tu bezpieczny i konieczny, bo domyślny sanitizer Angulara wycina atrybuty id z <h2>,
     // psując kotwice spisu treści
-    this.safeContentHtml = this.sanitizer.bypassSecurityTrustHtml(found.contentHtml);
-    this.relatedArticles = PORADNIK_ARTICLES.filter(a => a.slug !== found.slug).slice(0, 3);
+    this.safeContentHtml = this.sanitizer.bypassSecurityTrustHtml(
+      found.contentHtml,
+    );
+    this.relatedArticles = PORADNIK_ARTICLES.filter(
+      (a) => a.slug !== found.slug,
+    ).slice(0, 3);
     this.tocItems = this.extractTocItems(found.contentHtml);
 
     this.seoService.updateFullSeoTags(
@@ -73,9 +89,9 @@ export class PoradnikArticlePageComponent implements OnInit, OnDestroy {
         title: `${found.seoTitle ?? found.title} | CycloPick`,
         description: found.excerpt,
         image: `https://www.cyclopick.pl/${found.coverImage}`,
-        type: 'article'
+        type: 'article',
       },
-      `/poradnik/${found.slug}`
+      `/poradnik/${found.slug}`,
     );
 
     this.seoService.addMultipleStructuredData([
@@ -83,8 +99,11 @@ export class PoradnikArticlePageComponent implements OnInit, OnDestroy {
       SchemaOrgHelper.generateBreadcrumb([
         { name: 'Strona główna', url: 'https://www.cyclopick.pl/' },
         { name: 'Poradnik rowerowy', url: 'https://www.cyclopick.pl/poradnik' },
-        { name: found.title, url: `https://www.cyclopick.pl/poradnik/${found.slug}` }
-      ])
+        {
+          name: found.title,
+          url: `https://www.cyclopick.pl/poradnik/${found.slug}`,
+        },
+      ]),
     ]);
   }
 
@@ -118,7 +137,9 @@ export class PoradnikArticlePageComponent implements OnInit, OnDestroy {
     const href = anchor?.getAttribute('href');
     if (href?.startsWith('#') && isPlatformBrowser(this.platformId)) {
       event.preventDefault();
-      document.getElementById(href.slice(1))?.scrollIntoView({ behavior: 'smooth' });
+      document
+        .getElementById(href.slice(1))
+        ?.scrollIntoView({ behavior: 'smooth' });
     }
   }
 
@@ -140,9 +161,11 @@ export class PoradnikArticlePageComponent implements OnInit, OnDestroy {
   // Spis treści wyprowadzony wprost z treści (nie osobna, ręcznie utrzymywana tablica) —
   // działa identycznie na serwerze i kliencie, bez dotykania DOM (bezpieczne dla hydration)
   private extractTocItems(contentHtml: string): TocItem[] {
-    return Array.from(contentHtml.matchAll(TOC_HEADING_PATTERN)).map(match => ({
-      id: match[1],
-      text: match[2].replace(STRIP_TAGS_PATTERN, '').trim()
-    }));
+    return Array.from(contentHtml.matchAll(TOC_HEADING_PATTERN)).map(
+      (match) => ({
+        id: match[1],
+        text: match[2].replace(STRIP_TAGS_PATTERN, '').trim(),
+      }),
+    );
   }
 }

@@ -1,5 +1,5 @@
-import { Component, Input } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
+
 import { ReactiveFormsModule } from '@angular/forms';
 import { OfficeAddressDto } from '../../../../shared/models/office-address.model';
 import { ReservationFormStore } from '../../reservation-form.store';
@@ -8,9 +8,13 @@ import { ReservationFormStore } from '../../reservation-form.store';
 @Component({
   selector: 'app-office-autocomplete',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule],
+  imports: [ReactiveFormsModule],
   templateUrl: './office-autocomplete.component.html',
-  styleUrls: ['../../reservation-form.shared.css', './office-autocomplete.component.css']
+  changeDetection: ChangeDetectionStrategy.Eager,
+  styleUrls: [
+    '../../reservation-form.shared.css',
+    './office-autocomplete.component.css',
+  ],
 })
 export class OfficeAutocompleteComponent {
   @Input({ required: true }) store!: ReservationFormStore;
@@ -38,7 +42,9 @@ export class OfficeAutocompleteComponent {
   }
 
   onBlur(): void {
-    setTimeout(() => { this.showDropdown = false; }, 200);
+    setTimeout(() => {
+      this.showDropdown = false;
+    }, 200);
   }
 
   expandAll(): void {
@@ -59,7 +65,9 @@ export class OfficeAutocompleteComponent {
 
   private filter(q: string, resetWhenShort = true): void {
     if (q.length >= 3) {
-      this.filteredOffices = this.store.officeAddresses.filter(o => o.name.toLowerCase().includes(q.toLowerCase()));
+      this.filteredOffices = this.store.officeAddresses.filter((o) =>
+        o.name.toLowerCase().includes(q.toLowerCase()),
+      );
       this.showDropdown = this.filteredOffices.length > 0;
     } else if (resetWhenShort) {
       this.showDropdown = false;

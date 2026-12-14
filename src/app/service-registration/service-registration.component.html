@@ -24,583 +24,609 @@
     </div>
   </div>
 
-  <div *ngIf="!isSuccess" class="form-container">
-    
-    <!-- KROK 1: Podstawowe informacje -->
-    <div *ngIf="currentStep === 1">
-      <div class="info-box">
-        <div class="info-icon">
-          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="12" cy="12" r="10"></circle>
-            <line x1="12" y1="16" x2="12" y2="12"></line>
-            <line x1="12" y1="8" x2="12.01" y2="8"></line>
-          </svg>
-        </div>
-        <div class="info-content">
-          <h3>{{ isExistingService ? 'Zaktualizuj swój serwis' : 'Jak dołączyć do sieci CycloPick?' }}</h3>
-          <p *ngIf="!isExistingService">
-            Wypełnij poniższy formularz z podstawowymi danymi kontaktowymi Twojego serwisu rowerowego. Proszę podawać zwięzłe informacje. Nasz zespół skontaktuje się z Tobą w ciągu 2 dni roboczych, aby omówić szczegóły współpracy.
-          </p>
-          <p *ngIf="isExistingService">
-            Uzupełnij i zaktualizuj informacje o swoim serwisie. Dane podstawowe zostały już wypełnione na podstawie informacji z mapy. Możesz je edytować i dodać dodatkowe informacje jak stronę internetową i opis.
-          </p>
-          <p>Jako partner CycloPick zyskasz dostęp do szerokiej bazy klientów oraz zaawansowanego systemu zarządzania serwisem rowerowym.</p>
-        </div>
-      </div>
-
-      <form [formGroup]="basicInfoForm">
-        <!-- Dane kontaktowe -->
-        <div class="form-section">
-          <h3>Dane kontaktowe</h3>
-          
-          <!--<div class="form-group">
-            <label for="contactPerson">Osoba do kontaktu * <span class="char-limit">(max 100 znaków)</span></label>
-            <input 
-              type="text" 
-              id="contactPerson" 
-              formControlName="contactPerson"
-              [class.is-invalid]="isFieldInvalid(basicInfoForm, 'contactPerson')"
-              placeholder="Imię i nazwisko osoby do kontaktu"
-              maxlength="100"
-            >
-            <div class="char-counter">{{ getCharacterCount(basicInfoForm, 'contactPerson') }}/100</div>
-            <div *ngIf="isFieldInvalid(basicInfoForm, 'contactPerson')" class="error-message">
-              Pole wymagane
+  @if (!isSuccess) {
+    <div class="form-container">
+      <!-- KROK 1: Podstawowe informacje -->
+      @if (currentStep === 1) {
+        <div>
+          <div class="info-box">
+            <div class="info-icon">
+              <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10"></circle>
+                <line x1="12" y1="16" x2="12" y2="12"></line>
+                <line x1="12" y1="8" x2="12.01" y2="8"></line>
+              </svg>
             </div>
-          </div> -->
-          
-          <div class="form-group">
-            <label for="phoneNumber">Numer telefonu *</label>
-            <input 
-              type="tel" 
-              id="phoneNumber" 
-              formControlName="phoneNumber"
-              [class.is-invalid]="isFieldInvalid(basicInfoForm, 'phoneNumber')"
-              placeholder="123456789"
-            >
-            <div *ngIf="isFieldInvalid(basicInfoForm, 'phoneNumber')" class="error-message">
-              Wprowadź poprawny numer telefonu (9 cyfr)
+            <div class="info-content">
+              <h3>{{ isExistingService ? 'Zaktualizuj swój serwis' : 'Jak dołączyć do sieci CycloPick?' }}</h3>
+              @if (!isExistingService) {
+                <p>
+                  Wypełnij poniższy formularz z podstawowymi danymi kontaktowymi Twojego serwisu rowerowego. Proszę podawać zwięzłe informacje. Nasz zespół skontaktuje się z Tobą w ciągu 2 dni roboczych, aby omówić szczegóły współpracy.
+                </p>
+              }
+              @if (isExistingService) {
+                <p>
+                  Uzupełnij i zaktualizuj informacje o swoim serwisie. Dane podstawowe zostały już wypełnione na podstawie informacji z mapy. Możesz je edytować i dodać dodatkowe informacje jak stronę internetową i opis.
+                </p>
+              }
+              <p>Jako partner CycloPick zyskasz dostęp do szerokiej bazy klientów oraz zaawansowanego systemu zarządzania serwisem rowerowym.</p>
             </div>
           </div>
-          
-          <div class="form-group">
-            <label for="email">Email serwisu *</label>
-            <input
-              type="email"
-              id="email"
-              formControlName="email"
-              [class.is-invalid]="isFieldInvalid(basicInfoForm, 'email')"
-              placeholder="kontakt@twojserwis.pl"
-              maxlength="100"
-            >
-            <p class="form-help">Ten email będzie widoczny dla klientów jako kontakt do serwisu</p>
-            <div *ngIf="isFieldInvalid(basicInfoForm, 'email')" class="error-message">
-              Wprowadź poprawny adres email
-            </div>
-          </div>
-        </div>
-
-        <!-- Informacje o serwisie -->
-        <div class="form-section">
-          <h3>Informacje o serwisie</h3>
-          
-          <div class="form-group">
-            <label for="serviceName">Nazwa serwisu *</label>
-            <div class="input-with-status">
-              <input 
-                type="text" 
-                id="serviceName" 
-                formControlName="serviceName"
-                [class.is-invalid]="isFieldInvalid(basicInfoForm, 'serviceName')"
-                [class.is-checking]="isCheckingServiceName"
-                [class.is-available]="serviceNameCheckResult === 'available'"
-                [class.is-taken]="serviceNameCheckResult === 'taken'"
-                placeholder="Nazwa Twojego serwisu rowerowego"
-                maxlength="50"
-              >
-              <div class="suffix-status" *ngIf="basicInfoForm.get('serviceName')?.value?.trim()">
-                <span class="status-indicator checking" *ngIf="isCheckingServiceName">
-                  <svg class="spinner" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <path d="M21 12a9 9 0 1 1-6.219-8.56"/>
-                  </svg>
-                  <span>Sprawdzanie...</span>
-                </span>
-                <span class="status-indicator available" *ngIf="!isCheckingServiceName && serviceNameCheckResult === 'available'">
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <polyline points="20 6 9 17 4 12"></polyline>
-                  </svg>
-                  <span>Dostępna</span>
-                </span>
-                <span class="status-indicator taken" *ngIf="!isCheckingServiceName && serviceNameCheckResult === 'taken'">
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <line x1="18" y1="6" x2="6" y2="18"></line>
-                    <line x1="6" y1="6" x2="18" y2="18"></line>
-                  </svg>
-                  <span>Zajęta</span>
-                </span>
-              </div>
-            </div>
-            <div *ngIf="isFieldInvalid(basicInfoForm, 'serviceName')" class="error-message">
-              <span *ngIf="basicInfoForm.get('serviceName')?.hasError('required')">Pole wymagane</span>
-              <span *ngIf="basicInfoForm.get('serviceName')?.hasError('serviceNameTaken')">Ta nazwa jest już zajęta</span>
-            </div>
-          </div>
-
-          <div class="form-group">
-            <label for="suffix">Adres Twojej strony w CycloPick</label>
-            <div class="suffix-input-container">
-              <span class="suffix-prefix">www.cyclopick.pl/</span>
-              <input 
-                type="text" 
-                id="suffix" 
-                formControlName="suffix"
-                [class.is-invalid]="isFieldInvalid(basicInfoForm, 'suffix')"
-                placeholder="nazwa-twojego-serwisu"
+          <form [formGroup]="basicInfoForm">
+            <!-- Dane kontaktowe -->
+            <div class="form-section">
+              <h3>Dane kontaktowe</h3>
+              <!--<div class="form-group">
+              <label for="contactPerson">Osoba do kontaktu * <span class="char-limit">(max 100 znaków)</span></label>
+              <input
+                type="text"
+                id="contactPerson"
+                formControlName="contactPerson"
+                [class.is-invalid]="isFieldInvalid(basicInfoForm, 'contactPerson')"
+                placeholder="Imię i nazwisko osoby do kontaktu"
                 maxlength="100"
-                class="suffix-input"
-              >
-            </div>
-            <div class="suffix-info">
-              <p>Pod tym adresem klienci będą mogli bezpośrednio wchodzić na stronę Twojego serwisu w systemie CycloPick.</p>
-              <p>Przykład: <strong>www.cyclopick.pl/bike-service-warszawa</strong></p>
-            </div>
-            <div *ngIf="isFieldInvalid(basicInfoForm, 'suffix')" class="error-message">
-              Ten suffix jest zajęty lub posiada coś więcej niż tylko litery, cyfry i myślniki
-            </div>
-          </div>
-          <!--
-          <div class="form-group">
-            <label for="website">Strona internetowa <span class="char-limit">(max 255 znaków)</span></label>
-            <input 
-              type="url" 
-              id="website" 
-              formControlName="website"
-              [class.is-invalid]="isFieldInvalid(basicInfoForm, 'website')"
-              placeholder="https://www.twojserwis.pl"
-              maxlength="255"
-            >
-            <div class="char-counter">{{ getCharacterCount(basicInfoForm, 'website') }}/255</div>
-            <div *ngIf="isFieldInvalid(basicInfoForm, 'website')" class="error-message">
-              Wprowadź poprawny adres URL
-            </div>
-          </div>
-
-          <div class="form-group">
-            <label for="description">Opis serwisu <span class="char-limit">(max 1500 znaków)</span></label>
-            <textarea 
-              id="description" 
-              formControlName="description"
-              [class.is-invalid]="isFieldInvalid(basicInfoForm, 'description')"
-              placeholder="Opisz swój serwis, specjalizacje, godziny pracy, dodatkowe usługi..."
-              maxlength="1500"
-              rows="6"
-            ></textarea>
-            <div class="char-counter">{{ getCharacterCount(basicInfoForm, 'description') }}/1500</div>
-            <div *ngIf="isFieldInvalid(basicInfoForm, 'description')" class="error-message">
-              Opis jest za długi
-            </div>
-          </div>-->
-        </div>
-      
-        <!-- Adres serwisu -->
-        <div class="form-section">
-          <h3>Lokalizacja serwisu</h3>
-          
-          <div class="form-row">
-            <div class="form-group">
-              <label for="street">Ulica</label>
-              <input 
-                type="text" 
-                id="street" 
-                formControlName="street"
-                [class.is-invalid]="isFieldInvalid(basicInfoForm, 'street')"
-                placeholder="Nazwa ulicy"
-                maxlength="255"
-              >
-            </div>
-            
-            <div class="form-group form-group-small">
-              <label for="building">Nr budynku</label>
-              <input 
-                type="text" 
-                id="building" 
-                formControlName="building"
-                [class.is-invalid]="isFieldInvalid(basicInfoForm, 'building')"
-                placeholder="123A"
-                maxlength="20"
-              >
-            </div>
-            
-            <div class="form-group form-group-small">
-              <label for="flat">Nr lokalu</label>
-              <input 
-                type="text" 
-                id="flat" 
-                formControlName="flat"
-                [class.is-invalid]="isFieldInvalid(basicInfoForm, 'flat')"
-                placeholder="5"
-                maxlength="20"
-              >
-            </div>
-          </div>
-
-          <div class="form-row">
-            <div class="form-group">
-              <label for="postalCode">Kod pocztowy</label>
-              <input 
-                type="text" 
-                id="postalCode" 
-                formControlName="postalCode"
-                [class.is-invalid]="isFieldInvalid(basicInfoForm, 'postalCode')"
-                placeholder="00-000"
-                maxlength="10"
-              >
-            </div>
-
-            <div class="form-group">
-              <label for="city">Miasto</label>
-              <div class="city-combobox">
-                <input
-                  type="text"
-                  id="city"
-                  formControlName="city"
-                  [class.is-invalid]="isFieldInvalid(basicInfoForm, 'city')"
-                  placeholder="Kraków"
-                  maxlength="100"
-                  autocomplete="off"
-                  (input)="onCityInput()"
-                  (focus)="openCityDropdown()"
-                  (blur)="closeCityDropdown()"
                 >
-                <ul *ngIf="showCityDropdown" class="city-dropdown">
-                  <li
-                    *ngFor="let c of filteredCities"
-                    (mousedown)="selectCity(c)"
-                    class="city-option">
-                    {{ c }}
-                  </li>
-                </ul>
-              </div>
-            </div>
-          </div>
-        </div>
-      </form>
-    </div>
-
-    <!-- KROK 2: Wybór usług serwisu -->
-    <div *ngIf="currentStep === 2">
-      <div class="info-box">
-        <div class="info-icon">
-          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M9 12l2 2 4-4"></path>
-            <path d="M21 12c.552 0 1-.448 1-1V9c0-.552-.448-1-1-1H3c-.552 0-1 .448-1 1v2c0 .552.448 1 1 1"></path>
-            <path d="M21 6V4a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v2"></path>
-          </svg>
-        </div>
-        <div class="info-content">
-          <h3>Wybierz na co klient może liczyć w Twoim serwisie</h3>
-          <p>
-            Zaznacz wszystkie usługi i specjalizacje, które oferuje Twój serwis. Pomoże to klientom znaleźć odpowiedni serwis dla swoich potrzeb.
-          </p>
-        </div>
-      </div>
-
-      <div class="coverage-section">
-        <h3>Usługi i specjalizacje serwisu</h3>
-
-        <!-- Loading state -->
-        <div *ngIf="isLoadingCoverages" class="loading-container">
-          <div class="loading-spinner"></div>
-          <p>Ładowanie dostępnych usług...</p>
-        </div>
-
-        <!-- Istniejące kategorie -->
-        <div *ngIf="!isLoadingCoverages && availableCoverages">
-          <div class="categories-grid">
-          <div *ngFor="let category of categories" class="coverage-category">
-            <h4>{{ category.name }}</h4>
-
-            <div class="coverage-items">
-              <div *ngFor="let coverage of getCoveragesForCategory(category.id)"
-                   class="coverage-item"
-                   [class.coverage-item-active]="isCoverageSelected(category.id, coverage.id)">
-                <label class="coverage-toggle">
-                  <input
-                    type="checkbox"
-                    [checked]="isCoverageSelected(category.id, coverage.id)"
-                    (change)="toggleCoverage(category.id, coverage.id)"
-                  >
-                  <span class="coverage-slider"></span>
-                  <span class="coverage-name"
-                    [class.coverage-name-active]="isCoverageSelected(category.id, coverage.id)">{{ coverage.name }}</span>
-                </label>
-              </div>
-              
-
-              <!-- Pola na dodatkowe coverage'y -->
-              <div *ngFor="let customCoverage of customCoverages[category.id]; let i = index; trackBy: trackByFn" class="custom-coverage-item">
-                <input 
-                  type="text"
-                  [(ngModel)]="customCoverages[category.id][i]"
-                  (input)="updateCustomCoverage(category.id, i, customCoverages[category.id][i])"
-                  placeholder="Dodaj własną usługę..."
-                  class="custom-coverage-input"
-                  maxlength="100"
-                >
-                <button 
-                  *ngIf="customCoverages[category.id].length > 1"
-                  type="button" 
-                  class="remove-btn"
-                  (click)="removeCustomCoverage(category.id, i)"
-                >
-                  ✕
-                </button>
-              </div>
-            </div>
-          </div>
-          </div><!-- /categories-grid -->
-
-          <!-- Dodawanie nowych kategorii -->
-          <div class="custom-categories">
-            <div *ngFor="let customCategory of customCategories; let categoryIndex = index" class="custom-category">
-              <div class="custom-category-header">
-                <input 
-                  type="text"
-                  [value]="customCategory.name"
-                  (input)="updateCustomCategoryName(categoryIndex, $any($event.target).value)"
-                  placeholder="Nazwa nowej kategorii..."
-                  class="custom-category-name"
-                  maxlength="100"
-                >
-                <button 
-                  type="button" 
-                  class="remove-btn"
-                  (click)="removeCustomCategory(categoryIndex)"
-                >
-                  ✕
-                </button>
-              </div>
-
-              <div class="custom-category-items">
-                <div *ngFor="let item of customCategory.coverages; let itemIndex = index; trackBy: trackByFn" class="custom-coverage-item">
-                  <input 
-                    type="text"
-                    [value]="item"
-                    (input)="updateCustomCategoryItem(categoryIndex, itemIndex, $any($event.target).value)"
-                    placeholder="Dodaj usługę do tej kategorii..."
-                    class="custom-coverage-input"
-                    maxlength="100"
-                  >
-                  <button 
-                    *ngIf="customCategory.coverages.length > 1"
-                    type="button" 
-                    class="remove-btn"
-                    (click)="removeCustomCategoryItem(categoryIndex, itemIndex)"
-                  >
-                    ✕
-                  </button>
+                <div class="char-counter">{{ getCharacterCount(basicInfoForm, 'contactPerson') }}/100</div>
+                <div *ngIf="isFieldInvalid(basicInfoForm, 'contactPerson')" class="error-message">
+                  Pole wymagane
                 </div>
-              </div>
-            </div>
+              </div> -->
+              <div class="form-group">
+                <label for="phoneNumber">Numer telefonu *</label>
+                <input
+                  type="tel"
+                  id="phoneNumber"
+                  formControlName="phoneNumber"
+                  [class.is-invalid]="isFieldInvalid(basicInfoForm, 'phoneNumber')"
+                  placeholder="123456789"
+                  >
+                  @if (isFieldInvalid(basicInfoForm, 'phoneNumber')) {
+                    <div class="error-message">
+                      Wprowadź poprawny numer telefonu (9 cyfr)
+                    </div>
+                  }
+                </div>
+                <div class="form-group">
+                  <label for="email">Email serwisu *</label>
+                  <input
+                    type="email"
+                    id="email"
+                    formControlName="email"
+                    [class.is-invalid]="isFieldInvalid(basicInfoForm, 'email')"
+                    placeholder="kontakt@twojserwis.pl"
+                    maxlength="100"
+                    >
+                    <p class="form-help">Ten email będzie widoczny dla klientów jako kontakt do serwisu</p>
+                    @if (isFieldInvalid(basicInfoForm, 'email')) {
+                      <div class="error-message">
+                        Wprowadź poprawny adres email
+                      </div>
+                    }
+                  </div>
+                </div>
+                <!-- Informacje o serwisie -->
+                <div class="form-section">
+                  <h3>Informacje o serwisie</h3>
+                  <div class="form-group">
+                    <label for="serviceName">Nazwa serwisu *</label>
+                    <div class="input-with-status">
+                      <input
+                        type="text"
+                        id="serviceName"
+                        formControlName="serviceName"
+                        [class.is-invalid]="isFieldInvalid(basicInfoForm, 'serviceName')"
+                        [class.is-checking]="isCheckingServiceName"
+                        [class.is-available]="serviceNameCheckResult === 'available'"
+                        [class.is-taken]="serviceNameCheckResult === 'taken'"
+                        placeholder="Nazwa Twojego serwisu rowerowego"
+                        maxlength="50"
+                        >
+                        @if (basicInfoForm.get('serviceName')?.value?.trim()) {
+                          <div class="suffix-status">
+                            @if (isCheckingServiceName) {
+                              <span class="status-indicator checking">
+                                <svg class="spinner" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                  <path d="M21 12a9 9 0 1 1-6.219-8.56"/>
+                                </svg>
+                                <span>Sprawdzanie...</span>
+                              </span>
+                            }
+                            @if (!isCheckingServiceName && serviceNameCheckResult === 'available') {
+                              <span class="status-indicator available">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                  <polyline points="20 6 9 17 4 12"></polyline>
+                                </svg>
+                                <span>Dostępna</span>
+                              </span>
+                            }
+                            @if (!isCheckingServiceName && serviceNameCheckResult === 'taken') {
+                              <span class="status-indicator taken">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                  <line x1="18" y1="6" x2="6" y2="18"></line>
+                                  <line x1="6" y1="6" x2="18" y2="18"></line>
+                                </svg>
+                                <span>Zajęta</span>
+                              </span>
+                            }
+                          </div>
+                        }
+                      </div>
+                      @if (isFieldInvalid(basicInfoForm, 'serviceName')) {
+                        <div class="error-message">
+                          @if (basicInfoForm.get('serviceName')?.hasError('required')) {
+                            <span>Pole wymagane</span>
+                          }
+                          @if (basicInfoForm.get('serviceName')?.hasError('serviceNameTaken')) {
+                            <span>Ta nazwa jest już zajęta</span>
+                          }
+                        </div>
+                      }
+                    </div>
+                    <div class="form-group">
+                      <label for="suffix">Adres Twojej strony w CycloPick</label>
+                      <div class="suffix-input-container">
+                        <span class="suffix-prefix">www.cyclopick.pl/</span>
+                        <input
+                          type="text"
+                          id="suffix"
+                          formControlName="suffix"
+                          [class.is-invalid]="isFieldInvalid(basicInfoForm, 'suffix')"
+                          placeholder="nazwa-twojego-serwisu"
+                          maxlength="100"
+                          class="suffix-input"
+                          >
+                        </div>
+                        <div class="suffix-info">
+                          <p>Pod tym adresem klienci będą mogli bezpośrednio wchodzić na stronę Twojego serwisu w systemie CycloPick.</p>
+                          <p>Przykład: <strong>www.cyclopick.pl/bike-service-warszawa</strong></p>
+                        </div>
+                        @if (isFieldInvalid(basicInfoForm, 'suffix')) {
+                          <div class="error-message">
+                            Ten suffix jest zajęty lub posiada coś więcej niż tylko litery, cyfry i myślniki
+                          </div>
+                        }
+                      </div>
+                      <!--
+                      <div class="form-group">
+                        <label for="website">Strona internetowa <span class="char-limit">(max 255 znaków)</span></label>
+                        <input
+                          type="url"
+                          id="website"
+                          formControlName="website"
+                          [class.is-invalid]="isFieldInvalid(basicInfoForm, 'website')"
+                          placeholder="https://www.twojserwis.pl"
+                          maxlength="255"
+                          >
+                          <div class="char-counter">{{ getCharacterCount(basicInfoForm, 'website') }}/255</div>
+                          <div *ngIf="isFieldInvalid(basicInfoForm, 'website')" class="error-message">
+                            Wprowadź poprawny adres URL
+                          </div>
+                        </div>
+                        <div class="form-group">
+                          <label for="description">Opis serwisu <span class="char-limit">(max 1500 znaków)</span></label>
+                          <textarea
+                            id="description"
+                            formControlName="description"
+                            [class.is-invalid]="isFieldInvalid(basicInfoForm, 'description')"
+                            placeholder="Opisz swój serwis, specjalizacje, godziny pracy, dodatkowe usługi..."
+                            maxlength="1500"
+                            rows="6"
+                          ></textarea>
+                          <div class="char-counter">{{ getCharacterCount(basicInfoForm, 'description') }}/1500</div>
+                          <div *ngIf="isFieldInvalid(basicInfoForm, 'description')" class="error-message">
+                            Opis jest za długi
+                          </div>
+                        </div>-->
+                      </div>
+                      <!-- Adres serwisu -->
+                      <div class="form-section">
+                        <h3>Lokalizacja serwisu</h3>
+                        <div class="form-row">
+                          <div class="form-group">
+                            <label for="street">Ulica</label>
+                            <input
+                              type="text"
+                              id="street"
+                              formControlName="street"
+                              [class.is-invalid]="isFieldInvalid(basicInfoForm, 'street')"
+                              placeholder="Nazwa ulicy"
+                              maxlength="255"
+                              >
+                            </div>
+                            <div class="form-group form-group-small">
+                              <label for="building">Nr budynku</label>
+                              <input
+                                type="text"
+                                id="building"
+                                formControlName="building"
+                                [class.is-invalid]="isFieldInvalid(basicInfoForm, 'building')"
+                                placeholder="123A"
+                                maxlength="20"
+                                >
+                              </div>
+                              <div class="form-group form-group-small">
+                                <label for="flat">Nr lokalu</label>
+                                <input
+                                  type="text"
+                                  id="flat"
+                                  formControlName="flat"
+                                  [class.is-invalid]="isFieldInvalid(basicInfoForm, 'flat')"
+                                  placeholder="5"
+                                  maxlength="20"
+                                  >
+                                </div>
+                              </div>
+                              <div class="form-row">
+                                <div class="form-group">
+                                  <label for="postalCode">Kod pocztowy</label>
+                                  <input
+                                    type="text"
+                                    id="postalCode"
+                                    formControlName="postalCode"
+                                    [class.is-invalid]="isFieldInvalid(basicInfoForm, 'postalCode')"
+                                    placeholder="00-000"
+                                    maxlength="10"
+                                    >
+                                  </div>
+                                  <div class="form-group">
+                                    <label for="city">Miasto</label>
+                                    <div class="city-combobox">
+                                      <input
+                                        type="text"
+                                        id="city"
+                                        formControlName="city"
+                                        [class.is-invalid]="isFieldInvalid(basicInfoForm, 'city')"
+                                        placeholder="Kraków"
+                                        maxlength="100"
+                                        autocomplete="off"
+                                        (input)="onCityInput()"
+                                        (focus)="openCityDropdown()"
+                                        (blur)="closeCityDropdown()"
+                                        >
+                                        @if (showCityDropdown) {
+                                          <ul class="city-dropdown">
+                                            @for (c of filteredCities; track c) {
+                                              <li
+                                                (mousedown)="selectCity(c)"
+                                                class="city-option">
+                                                {{ c }}
+                                              </li>
+                                            }
+                                          </ul>
+                                        }
+                                      </div>
+                                    </div>
+                                  </div>
+                                </div>
+                              </form>
+                            </div>
+                          }
+                          <!-- KROK 2: Wybór usług serwisu -->
+                          @if (currentStep === 2) {
+                            <div>
+                              <div class="info-box">
+                                <div class="info-icon">
+                                  <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M9 12l2 2 4-4"></path>
+                                    <path d="M21 12c.552 0 1-.448 1-1V9c0-.552-.448-1-1-1H3c-.552 0-1 .448-1 1v2c0 .552.448 1 1 1"></path>
+                                    <path d="M21 6V4a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v2"></path>
+                                  </svg>
+                                </div>
+                                <div class="info-content">
+                                  <h3>Wybierz na co klient może liczyć w Twoim serwisie</h3>
+                                  <p>
+                                    Zaznacz wszystkie usługi i specjalizacje, które oferuje Twój serwis. Pomoże to klientom znaleźć odpowiedni serwis dla swoich potrzeb.
+                                  </p>
+                                </div>
+                              </div>
+                              <div class="coverage-section">
+                                <h3>Usługi i specjalizacje serwisu</h3>
+                                <!-- Loading state -->
+                                @if (isLoadingCoverages) {
+                                  <div class="loading-container">
+                                    <div class="loading-spinner"></div>
+                                    <p>Ładowanie dostępnych usług...</p>
+                                  </div>
+                                }
+                                <!-- Istniejące kategorie -->
+                                @if (!isLoadingCoverages && availableCoverages) {
+                                  <div>
+                                    <div class="categories-grid">
+                                      @for (category of categories; track category) {
+                                        <div class="coverage-category">
+                                          <h4>{{ category.name }}</h4>
+                                          <div class="coverage-items">
+                                            @for (coverage of getCoveragesForCategory(category.id); track coverage) {
+                                              <div
+                                                class="coverage-item"
+                                                [class.coverage-item-active]="isCoverageSelected(category.id, coverage.id)">
+                                                <label class="coverage-toggle">
+                                                  <input
+                                                    type="checkbox"
+                                                    [checked]="isCoverageSelected(category.id, coverage.id)"
+                                                    (change)="toggleCoverage(category.id, coverage.id)"
+                                                    >
+                                                    <span class="coverage-slider"></span>
+                                                    <span class="coverage-name"
+                                                    [class.coverage-name-active]="isCoverageSelected(category.id, coverage.id)">{{ coverage.name }}</span>
+                                                  </label>
+                                                </div>
+                                              }
+                                              <!-- Pola na dodatkowe coverage'y -->
+                                              @for (customCoverage of customCoverages[category.id]; track trackByFn(i, customCoverage); let i = $index) {
+                                                <div class="custom-coverage-item">
+                                                  <input
+                                                    type="text"
+                                                    [(ngModel)]="customCoverages[category.id][i]"
+                                                    (input)="updateCustomCoverage(category.id, i, customCoverages[category.id][i])"
+                                                    placeholder="Dodaj własną usługę..."
+                                                    class="custom-coverage-input"
+                                                    maxlength="100"
+                                                    >
+                                                    @if (customCoverages[category.id].length > 1) {
+                                                      <button
+                                                        type="button"
+                                                        class="remove-btn"
+                                                        (click)="removeCustomCoverage(category.id, i)"
+                                                        >
+                                                        ✕
+                                                      </button>
+                                                    }
+                                                  </div>
+                                                }
+                                              </div>
+                                            </div>
+                                          }
+                                        </div><!-- /categories-grid -->
+                                        <!-- Dodawanie nowych kategorii -->
+                                        <div class="custom-categories">
+                                          @for (customCategory of customCategories; track customCategory; let categoryIndex = $index) {
+                                            <div class="custom-category">
+                                              <div class="custom-category-header">
+                                                <input
+                                                  type="text"
+                                                  [value]="customCategory.name"
+                                                  (input)="updateCustomCategoryName(categoryIndex, $any($event.target).value)"
+                                                  placeholder="Nazwa nowej kategorii..."
+                                                  class="custom-category-name"
+                                                  maxlength="100"
+                                                  >
+                                                  <button
+                                                    type="button"
+                                                    class="remove-btn"
+                                                    (click)="removeCustomCategory(categoryIndex)"
+                                                    >
+                                                    ✕
+                                                  </button>
+                                                </div>
+                                                <div class="custom-category-items">
+                                                  @for (item of customCategory.coverages; track trackByFn(itemIndex, item); let itemIndex = $index) {
+                                                    <div class="custom-coverage-item">
+                                                      <input
+                                                        type="text"
+                                                        [value]="item"
+                                                        (input)="updateCustomCategoryItem(categoryIndex, itemIndex, $any($event.target).value)"
+                                                        placeholder="Dodaj usługę do tej kategorii..."
+                                                        class="custom-coverage-input"
+                                                        maxlength="100"
+                                                        >
+                                                        @if (customCategory.coverages.length > 1) {
+                                                          <button
+                                                            type="button"
+                                                            class="remove-btn"
+                                                            (click)="removeCustomCategoryItem(categoryIndex, itemIndex)"
+                                                            >
+                                                            ✕
+                                                          </button>
+                                                        }
+                                                      </div>
+                                                    }
+                                                  </div>
+                                                </div>
+                                              }
+                                              <button type="button" class="add-category-btn" (click)="addCustomCategory()">
+                                                + Nowa kategoria
+                                              </button>
+                                            </div>
+                                          </div>
+                                        }
+                                      </div>
+                                    </div>
+                                  }
+                                  <!-- KROK 3: Dane logowania -->
+                                  @if (currentStep === 3) {
+                                    <div>
+                                      <div class="info-box">
+                                        <div class="info-icon">
+                                          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                                            <circle cx="12" cy="16" r="1"></circle>
+                                            <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                                          </svg>
+                                        </div>
+                                        <div class="info-content">
+                                          <h3>Utwórz konto do zarządzania serwisem</h3>
+                                          <p>
+                                            Wprowadź email i hasło, które będą służyć do logowania się do panelu zarządzania Twoim serwisem.
+                                            Będziesz mógł zarządzać cenami, godzinami otwarcia i innymi danymi serwisu.
+                                          </p>
+                                          <p>
+                                            <strong>Ważne:</strong> Na podany adres email zostanie wysłany link aktywacyjny, który musisz kliknąć, aby aktywować konto.
+                                          </p>
+                                        </div>
+                                      </div>
+                                      <form [formGroup]="passwordForm">
+                                        <div class="form-section">
+                                          <h3>Dane logowania</h3>
+                                          <div class="form-group">
+                                            <label for="service-email-display">Email serwisu (z kroku 1)</label>
+                                            <input
+                                              type="email"
+                                              id="service-email-display"
+                                              [value]="basicInfoForm.value.email"
+                                              readonly
+                                              class="readonly-input"
+                                              >
+                                              <p class="form-help">Ten email będzie widoczny dla klientów jako kontakt do serwisu</p>
+                                            </div>
+                                            <div class="form-group">
+                                              <label for="userEmail">Email do logowania *</label>
+                                              <input
+                                                type="email"
+                                                id="userEmail"
+                                                formControlName="userEmail"
+                                                [class.is-invalid]="isFieldInvalid(passwordForm, 'userEmail')"
+                                                placeholder="email@przyklad.pl"
+                                                maxlength="100"
+                                                >
+                                                <p class="form-help">Na ten adres zostanie wysłany link aktywacyjny. Możesz użyć tego samego emaila co w kroku 1 lub innego.</p>
+                                                @if (isFieldInvalid(passwordForm, 'userEmail')) {
+                                                  <div class="error-message">
+                                                    Wprowadź poprawny adres email
+                                                  </div>
+                                                }
+                                              </div>
+                                              <div class="form-group">
+                                                <label for="password">Hasło *</label>
+                                                <input
+                                                  type="password"
+                                                  id="password"
+                                                  formControlName="password"
+                                                  [class.is-invalid]="isFieldInvalid(passwordForm, 'password')"
+                                                  placeholder="Wprowadź hasło"
+                                                  >
+                                                  @if (isFieldInvalid(passwordForm, 'password')) {
+                                                    <div class="error-message">
+                                                      Hasło musi mieć co najmniej 8 znaków
+                                                    </div>
+                                                  }
+                                                </div>
+                                                <div class="form-group">
+                                                  <label for="confirmPassword">Powtórz hasło *</label>
+                                                  <input
+                                                    type="password"
+                                                    id="confirmPassword"
+                                                    formControlName="confirmPassword"
+                                                    [class.is-invalid]="isFieldInvalid(passwordForm, 'confirmPassword')"
+                                                    placeholder="Powtórz hasło"
+                                                    >
+                                                    @if (isFieldInvalid(passwordForm, 'confirmPassword')) {
+                                                      <div class="error-message">
+                                                        @if (passwordForm.get('confirmPassword')?.hasError('required')) {
+                                                          <span>Pole wymagane</span>
+                                                        }
+                                                        @if (passwordForm.get('confirmPassword')?.hasError('mismatch')) {
+                                                          <span>Hasła nie są identyczne</span>
+                                                        }
+                                                      </div>
+                                                    }
+                                                  </div>
+                                                </div>
+                                              </form>
+                                              <form [formGroup]="acceptTermsForm">
+                                                <div class="form-section">
+                                                  <h3>Akceptacja regulaminu</h3>
+                                                  <div class="form-group">
+                                                    <label class="checkbox-label">
+                                                      <input
+                                                        type="checkbox"
+                                                        formControlName="acceptPrivacyPolicy"
+                                                        [class.is-invalid]="isFieldInvalid(acceptTermsForm, 'acceptPrivacyPolicy')"
+                                                        >
+                                                        <span class="checkbox-text">
+                                                          Akceptuję
+                                                          <a href="/privacy-policy" target="_blank" class="policy-link">Politykę Prywatności</a>
+                                                          oraz
+                                                          <a href="/terms-of-service-workshops" target="_blank" class="policy-link">Regulamin Serwisu</a>
+                                                          *
+                                                        </span>
+                                                      </label>
+                                                      @if (isFieldInvalid(acceptTermsForm, 'acceptPrivacyPolicy')) {
+                                                        <div class="error-message">
+                                                          Musisz zaakceptować politykę prywatności i regulamin, aby kontynuować
+                                                        </div>
+                                                      }
+                                                    </div>
+                                                  </div>
+                                                </form>
+                                                <div class="benefits-box">
+                                                  <h3>Co zyskasz po rejestracji?</h3>
+                                                  <ul>
+                                                    <li>Panel zarządzania serwisem z możliwością edycji danych</li>
+                                                    <li>System zarządzania cennikiem i godzinami otwarcia</li>
+                                                    <li>Dostęp do statystyk i analiz</li>
+                                                    <li>Bezpośredni kontakt z klientami przez platformę</li>
+                                                    <li>Promocja Twojego serwisu na naszej platformie</li>
+                                                  </ul>
+                                                </div>
+                                              </div>
+                                            }
+                                            <!-- Przyciski nawigacji -->
+                                            <div class="form-actions">
+                                              <button type="button" class="secondary-btn" (click)="goBack()">
+                                                {{ currentStep === 1 ? (isExistingService ? 'Anuluj' : 'Wróć do strony głównej') : 'Wstecz' }}
+                                              </button>
+                                              @if (currentStep < 3) {
+                                                <button
+                                                  type="button"
+                                                  class="primary-btn"
+                                                  (click)="nextStep()"
+                                                  [disabled]="currentStep === 1 && basicInfoForm.invalid"
+                                                  >
+                                                  Dalej
+                                                </button>
+                                              }
+                                              @if (currentStep === 3) {
+                                                <button
+                                                  type="button"
+                                                  class="primary-btn"
+                                                  (click)="finalizeRegistration()"
+                                                  [disabled]="passwordForm.invalid || acceptTermsForm.invalid || isSubmitting"
+                                                  >
+                                                  {{ isSubmitting ? 'Rejestrowanie...' : 'Zarejestruj serwis' }}
+                                                </button>
+                                              }
+                                            </div>
+                                          </div>
+                                        }
 
-            <button type="button" class="add-category-btn" (click)="addCustomCategory()">
-              + Nowa kategoria
-            </button>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- KROK 3: Dane logowania -->
-    <div *ngIf="currentStep === 3">
-      <div class="info-box">
-        <div class="info-icon">
-          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
-            <circle cx="12" cy="16" r="1"></circle>
-            <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
-          </svg>
-        </div>
-        <div class="info-content">
-          <h3>Utwórz konto do zarządzania serwisem</h3>
-          <p>
-            Wprowadź email i hasło, które będą służyć do logowania się do panelu zarządzania Twoim serwisem. 
-            Będziesz mógł zarządzać cenami, godzinami otwarcia i innymi danymi serwisu.
-          </p>
-          <p>
-            <strong>Ważne:</strong> Na podany adres email zostanie wysłany link aktywacyjny, który musisz kliknąć, aby aktywować konto.
-          </p>
-        </div>
-      </div>
-
-      <form [formGroup]="passwordForm">
-        <div class="form-section">
-          <h3>Dane logowania</h3>
-          
-          <div class="form-group">
-            <label for="service-email-display">Email serwisu (z kroku 1)</label>
-            <input 
-              type="email" 
-              id="service-email-display"
-              [value]="basicInfoForm.value.email"
-              readonly
-              class="readonly-input"
-            >
-            <p class="form-help">Ten email będzie widoczny dla klientów jako kontakt do serwisu</p>
-          </div>
-
-          <div class="form-group">
-            <label for="userEmail">Email do logowania *</label>
-            <input 
-              type="email" 
-              id="userEmail" 
-              formControlName="userEmail"
-              [class.is-invalid]="isFieldInvalid(passwordForm, 'userEmail')"
-              placeholder="email@przyklad.pl"
-              maxlength="100"
-            >
-            <p class="form-help">Na ten adres zostanie wysłany link aktywacyjny. Możesz użyć tego samego emaila co w kroku 1 lub innego.</p>
-            <div *ngIf="isFieldInvalid(passwordForm, 'userEmail')" class="error-message">
-              Wprowadź poprawny adres email
-            </div>
-          </div>
-
-          <div class="form-group">
-            <label for="password">Hasło *</label>
-            <input 
-              type="password" 
-              id="password" 
-              formControlName="password"
-              [class.is-invalid]="isFieldInvalid(passwordForm, 'password')"
-              placeholder="Wprowadź hasło"
-            >
-            <div *ngIf="isFieldInvalid(passwordForm, 'password')" class="error-message">
-              Hasło musi mieć co najmniej 6 znaków
-            </div>
-          </div>
-
-          <div class="form-group">
-            <label for="confirmPassword">Powtórz hasło *</label>
-            <input 
-              type="password" 
-              id="confirmPassword" 
-              formControlName="confirmPassword"
-              [class.is-invalid]="isFieldInvalid(passwordForm, 'confirmPassword')"
-              placeholder="Powtórz hasło"
-            >
-            <div *ngIf="isFieldInvalid(passwordForm, 'confirmPassword')" class="error-message">
-              <span *ngIf="passwordForm.get('confirmPassword')?.hasError('required')">Pole wymagane</span>
-              <span *ngIf="passwordForm.get('confirmPassword')?.hasError('mismatch')">Hasła nie są identyczne</span>
-            </div>
-          </div>
-        </div>
-      </form>
-      <form [formGroup]="acceptTermsForm">
-        <div class="form-section">
-          <h3>Akceptacja regulaminu</h3>
-          <div class="form-group">
-            <label class="checkbox-label">
-              <input 
-                type="checkbox" 
-                formControlName="acceptPrivacyPolicy"
-                [class.is-invalid]="isFieldInvalid(acceptTermsForm, 'acceptPrivacyPolicy')"
-              >
-              <span class="checkbox-text">
-                Akceptuję 
-                <a href="/privacy-policy" target="_blank" class="policy-link">Politykę Prywatności</a>
-                oraz 
-                <a href="/terms-of-service-workshops" target="_blank" class="policy-link">Regulamin Serwisu</a>
-                *
-              </span>
-            </label>
-            <div *ngIf="isFieldInvalid(acceptTermsForm, 'acceptPrivacyPolicy')" class="error-message">
-              Musisz zaakceptować politykę prywatności i regulamin, aby kontynuować
-            </div>
-          </div>
-        </div>
-      </form>
-
-
-
-      <div class="benefits-box">
-        <h3>Co zyskasz po rejestracji?</h3>
-        <ul>
-          <li>Panel zarządzania serwisem z możliwością edycji danych</li>
-          <li>System zarządzania cennikiem i godzinami otwarcia</li>
-          <li>Dostęp do statystyk i analiz</li>
-          <li>Bezpośredni kontakt z klientami przez platformę</li>
-          <li>Promocja Twojego serwisu na naszej platformie</li>
-        </ul>
-      </div>
-    </div>
-    
-    <!-- Przyciski nawigacji -->
-    <div class="form-actions">
-      <button type="button" class="secondary-btn" (click)="goBack()">
-        {{ currentStep === 1 ? (isExistingService ? 'Anuluj' : 'Wróć do strony głównej') : 'Wstecz' }}
-      </button>
-      
-      <button 
-        *ngIf="currentStep < 3"
-        type="button" 
-        class="primary-btn"
-        (click)="nextStep()"
-        [disabled]="currentStep === 1 && basicInfoForm.invalid"
-      >
-        Dalej
-      </button>
-
-      <button 
-        *ngIf="currentStep === 3"
-        type="button" 
-        class="primary-btn"
-        (click)="finalizeRegistration()"
-        [disabled]="passwordForm.invalid || acceptTermsForm.invalid || isSubmitting"
-      >
-        {{ isSubmitting ? 'Rejestrowanie...' : 'Zarejestruj serwis' }}
-      </button>
-    </div>
-  </div>
-
-  <!-- Ekran sukcesu po wysłaniu formularza -->
-  <div *ngIf="isSuccess" class="success-container">
-    <div class="success-icon">
-      <svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
-        <polyline points="22 4 12 14.01 9 11.01"></polyline>
-      </svg>
-    </div>
-    
-    <h2>Rejestracja zakończona pomyślnie!</h2>
-    
-    <p class="success-message">
-      Twój serwis został zarejestrowany w systemie CycloPick. 
-    </p>
-
-    <div class="info-box" style="text-align: left; margin: 20px auto; max-width: 600px;">
-      <div class="info-icon">
-        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
-          <polyline points="22,6 12,13 2,6"></polyline>
-        </svg>
-      </div>
-      <div class="info-content">
-        <h3>Potwierdź swój adres email</h3>
-        <p>
-          Na adres <strong>{{ passwordForm.value.userEmail }}</strong> wysłaliśmy wiadomość z linkiem aktywacyjnym.
-        </p>
-        <p>
-          Kliknij link w emailu, aby aktywować swoje konto i uzyskać pełny dostęp do panelu zarządzania serwisem.
-        </p>
-        <p style="margin-bottom: 0;">
-          <em>Jeśli nie widzisz wiadomości, sprawdź folder SPAM.</em>
-        </p>
-      </div>
-    </div>
-    
-    <div class="success-actions">
-      <button class="secondary-btn" (click)="goToHome()">Wróć do strony głównej</button>
-      <button class="primary-btn" (click)="goToLogin()">Przejdź do logowania</button>
-    </div>
-  </div>
-</div>
+                                        <!-- Ekran sukcesu po wysłaniu formularza -->
+                                        @if (isSuccess) {
+                                          <div class="success-container">
+                                            <div class="success-icon">
+                                              <svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                                <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+                                                <polyline points="22 4 12 14.01 9 11.01"></polyline>
+                                              </svg>
+                                            </div>
+                                            <h2>Rejestracja zakończona pomyślnie!</h2>
+                                            <p class="success-message">
+                                              Twój serwis został zarejestrowany w systemie CycloPick.
+                                            </p>
+                                            <div class="info-box" style="text-align: left; margin: 20px auto; max-width: 600px;">
+                                              <div class="info-icon">
+                                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                                  <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
+                                                  <polyline points="22,6 12,13 2,6"></polyline>
+                                                </svg>
+                                              </div>
+                                              <div class="info-content">
+                                                <h3>Potwierdź swój adres email</h3>
+                                                <p>
+                                                  Na adres <strong>{{ passwordForm.value.userEmail }}</strong> wysłaliśmy wiadomość z linkiem aktywacyjnym.
+                                                </p>
+                                                <p>
+                                                  Kliknij link w emailu, aby aktywować swoje konto i uzyskać pełny dostęp do panelu zarządzania serwisem.
+                                                </p>
+                                                <p style="margin-bottom: 0;">
+                                                  <em>Jeśli nie widzisz wiadomości, sprawdź folder SPAM.</em>
+                                                </p>
+                                              </div>
+                                            </div>
+                                            <div class="success-actions">
+                                              <button class="secondary-btn" (click)="goToHome()">Wróć do strony głównej</button>
+                                              <button class="primary-btn" (click)="goToLogin()">Przejdź do logowania</button>
+                                            </div>
+                                          </div>
+                                        }
+                                      </div>

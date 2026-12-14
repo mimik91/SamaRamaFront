@@ -1,269 +1,343 @@
 <!-- Loading -->
-<div class="rp-loading" *ngIf="isLoading">
-  <div class="spinner-small"></div>
-  <span>Ładowanie...</span>
-</div>
+@if (isLoading) {
+  <div class="rp-loading">
+    <div class="spinner-small"></div>
+    <span>Ładowanie...</span>
+  </div>
+}
 
 <!-- Error -->
-<div class="rp-error" *ngIf="!isLoading && loadError">
-  <p>Nie udało się załadować danych.</p>
-  <button class="btn-rp-retry" (click)="loadData()">Spróbuj ponownie</button>
-</div>
-
-<div class="repair-plan-container" *ngIf="!isLoading && !loadError">
-
-  <!-- Nagłówek planu: tytuł + status + akcje -->
-  <div class="rp-head">
-    <div class="rp-head-title">
-      <h3>Plan naprawy</h3>
-      <span class="rp-status-chip" *ngIf="!planStatus || planStatus === 'DRAFT'">Szkic · nie wysłano do klienta</span>
-      <span class="rp-status-chip" *ngIf="planStatus && planStatus !== 'DRAFT'" [class]="'rp-status-chip rp-status-chip--' + planStatus.toLowerCase()">
-        {{ planStatusLabels[planStatus] }}
-        <span *ngIf="planStatus === 'SENT_TO_CLIENT' && !planRequiresConfirmation" class="rp-status-note">(informacyjnie, bez wymaganego potwierdzenia)</span>
-      </span>
-      <span class="rp-pay-chip rp-pay-chip--due" *ngIf="expressPlan && planAmountDue > 0">Do zapłaty przez klienta: {{ planAmountDue | number:'1.2-2' }} zł</span>
-      <span class="rp-pay-chip rp-pay-chip--paid" *ngIf="expressPlan && planAmountPaid > 0 && planAmountDue === 0">Dopłata opłacona: {{ planAmountPaid | number:'1.2-2' }} zł</span>
-    </div>
-    <div class="rp-action-buttons no-print">
-      <button class="btn-rp-print" (click)="printPlan()">Drukuj</button>
-      <button class="btn-rp-send" (click)="sendToClient()" [disabled]="isSaving || isSending">
-        <span *ngIf="isSaving || isSending" class="rp-spinner"></span>
-        {{ isSaving ? 'Zapisywanie…' : isSending ? 'Wysyłanie…' : 'Wyślij do klienta' }}
-      </button>
-    </div>
+@if (!isLoading && loadError) {
+  <div class="rp-error">
+    <p>Nie udało się załadować danych.</p>
+    <button class="btn-rp-retry" (click)="loadData()">Spróbuj ponownie</button>
   </div>
+}
 
-  <!-- Pakiet ekspresowy: zakres prac z pakietu (bez ceny — pakiet opłacony przy rezerwacji) -->
-  <div class="rp-section rp-express-scope" *ngIf="expressPlan">
-    <div class="rp-section-header">
-      <h4>Zakres prac z pakietu</h4>
-      <span class="rp-optional">serwis ekspresowy · pakiet opłacony przy rezerwacji</span>
-    </div>
-    <p class="rp-express-package-name" *ngIf="expressPackageName">{{ expressPackageName }}</p>
-    <ul class="rp-express-scope-list" *ngIf="expressScopeLines.length > 0">
-      <li *ngFor="let line of expressScopeLines">{{ line }}</li>
-    </ul>
-    <p class="rp-empty-hint" *ngIf="expressScopeLines.length === 0">Pakiet nie ma opisanego zakresu prac.</p>
-    <p class="rp-express-note">
-      Zakres z pakietu wykonujesz bez zatwierdzania przez klienta. Części i usługi dodane poniżej klient musi potwierdzić i opłacić.
-    </p>
-  </div>
-
-  <!-- Pakiet serwisowy -->
-  <div class="rp-section" *ngIf="!expressPlan">
-    <div class="rp-section-header">
-      <h4>Pakiet serwisowy</h4>
-      <span class="rp-optional">opcjonalny<ng-container *ngIf="order.bicycleType"> · dla typu: {{ order.bicycleType }}</ng-container></span>
-    </div>
-
-    <p class="rp-empty-hint" *ngIf="packagesForBikeType.length === 0">
-      Brak aktywnych pakietów dla typu roweru „{{ bikeTypeLabel }}".
-    </p>
-
-    <div class="rp-packages" *ngIf="packagesForBikeType.length > 0">
-      <button
-        *ngFor="let pkg of packagesForBikeType"
-        class="rp-package-btn"
-        [class.selected]="selectedPackage?.id === pkg.id"
-        (click)="selectPackage(pkg)"
-      >
-        <span class="rp-pkg-name">{{ pkg.displayName }}</span>
-        <span class="rp-pkg-price">{{ pkg.price | number:'1.2-2' }} zł</span>
-        <span class="rp-pkg-desc" *ngIf="pkg.description">{{ pkg.description }}</span>
-      </button>
-      <button
-        class="rp-package-btn rp-package-none"
-        [class.selected]="!selectedPackage"
-        (click)="selectedPackage = null"
-      >
-        <span class="rp-pkg-name">Bez pakietu</span>
-        <span class="rp-pkg-desc">Tylko wybrane usługi i części</span>
-      </button>
-    </div>
-  </div>
-
-  <!-- Usługi -->
-  <div class="rp-section">
-    <h4>Usługi</h4>
-
-    <div class="rp-add-item">
-      <div class="rp-autocomplete-wrapper">
-        <input
-          type="text"
-          class="rp-item-name-input"
-          [(ngModel)]="newItemName"
-          (input)="onNewItemNameInput()"
-          (blur)="onAutocompleteBlur()"
-          (keydown)="onNewItemNameKeydown($event)"
-          placeholder="Wyszukaj usługę lub wpisz własną…"
-        />
-        <div class="rp-autocomplete-dropdown" *ngIf="showAutocomplete">
-          <button
-            *ngFor="let item of autocompleteResults; let i = index"
-            class="rp-ac-option"
-            [class.focused]="focusedAutocompleteIndex === i"
-            (mousedown)="selectAutocompleteItem(item)"
-          >
-            <span class="rp-ac-name">{{ item.name }}</span>
-            <span class="rp-ac-price" *ngIf="item.price !== null">{{ item.price | number:'1.2-2' }} zł</span>
-            <span class="rp-ac-no-price" *ngIf="item.price === null">brak ceny</span>
-          </button>
-        </div>
-      </div>
-      <button class="btn-rp-add no-print" (click)="addLineItem()" [disabled]="!newItemName.trim()">+ Dodaj</button>
-    </div>
-
-    <div class="rp-items-list" *ngIf="serviceItems.length > 0">
-      <div class="rp-item-row" *ngFor="let item of serviceItems; let i = index" [class.rp-item-row--excluded]="item.excluded">
-        <span class="rp-item-name">{{ item.name }}</span>
-        <span class="rp-item-excluded-tag" *ngIf="item.excluded">klient zrezygnował</span>
-        <input
-          type="number"
-          class="rp-item-price-edit"
-          [ngModel]="item.price"
-          (ngModelChange)="updateServiceItemPrice(i, $event)"
-          min="0"
-          step="0.01"
-        />
-        <span class="rp-currency">zł</span>
-        <button class="rp-btn-remove no-print" (click)="removeServiceItem(i)">&times;</button>
-      </div>
-    </div>
-
-    <p class="rp-empty-hint" *ngIf="serviceItems.length === 0">Brak usług. Dodaj powyżej.</p>
-  </div>
-
-  <!-- Części -->
-  <div class="rp-section">
-    <h4>Części</h4>
-
-    <div class="rp-add-item">
-      <div class="rp-autocomplete-wrapper">
-        <input
-          type="text"
-          class="rp-item-name-input"
-          [(ngModel)]="newPartName"
-          (input)="onNewPartNameInput()"
-          (blur)="onPartAutocompleteBlur()"
-          (keydown)="onNewPartNameKeydown($event)"
-          placeholder="Wyszukaj część lub wpisz własną…"
-        />
-        <div class="rp-autocomplete-dropdown" *ngIf="showPartAutocomplete">
-          <button
-            *ngFor="let item of partAutocompleteResults; let i = index"
-            class="rp-ac-option"
-            [class.focused]="focusedPartAutocompleteIndex === i"
-            (mousedown)="selectPartAutocompleteItem(item)"
-          >
-            <span class="rp-ac-name">{{ item.name }}</span>
-            <span class="rp-ac-price" *ngIf="item.price !== null">{{ item.price | number:'1.2-2' }} zł</span>
-            <span class="rp-ac-no-price" *ngIf="item.price === null">brak ceny</span>
-          </button>
-        </div>
-      </div>
-      <button class="btn-rp-add no-print" (click)="addPartItem()" [disabled]="!newPartName.trim()">+ Dodaj</button>
-    </div>
-
-    <div class="rp-items-list" *ngIf="partItems.length > 0">
-      <div class="rp-item-row" *ngFor="let item of partItems; let i = index" [class.rp-item-row--excluded]="item.excluded">
-        <span class="rp-item-name">{{ item.name }}</span>
-        <span class="rp-item-excluded-tag" *ngIf="item.excluded">klient zrezygnował</span>
-        <input
-          type="number"
-          class="rp-item-price-edit"
-          [ngModel]="item.price"
-          (ngModelChange)="updatePartItemPrice(i, $event)"
-          min="0"
-          step="0.01"
-        />
-        <span class="rp-currency">zł</span>
-        <button class="rp-btn-remove no-print" (click)="removePartItem(i)">&times;</button>
-      </div>
-    </div>
-
-    <p class="rp-empty-hint" *ngIf="partItems.length === 0">Brak części. Dodaj powyżej.</p>
-  </div>
-
-  <!-- Podsumowanie -->
-  <div class="rp-section rp-summary-section">
-    <div class="rp-summary-rows">
-      <div class="rp-summary-row rp-summary-row--package" *ngIf="selectedPackage && !expressPlan" [class.rp-summary-row--excluded]="planPackageExcluded">
-        <span>Pakiet &ndash; {{ selectedPackage.displayName }}
-          <span class="rp-item-excluded-tag" *ngIf="planPackageExcluded">klient zrezygnował</span>
-          <span class="rp-price-overridden-hint" *ngIf="!planPackageExcluded && packagePriceOverride !== null && packagePriceOverride !== selectedPackage.price">
-            (cennikowa: {{ selectedPackage.price | number:'1.2-2' }} zł)
+@if (!isLoading && !loadError) {
+  <div class="repair-plan-container">
+    <!-- Nagłówek planu: tytuł + status + akcje -->
+    <div class="rp-head">
+      <div class="rp-head-title">
+        <h3>Plan naprawy</h3>
+        @if (!planStatus || planStatus === 'DRAFT') {
+          <span class="rp-status-chip">Szkic · nie wysłano do klienta</span>
+        }
+        @if (planStatus && planStatus !== 'DRAFT') {
+          <span class="rp-status-chip" [class]="'rp-status-chip rp-status-chip--' + planStatus.toLowerCase()">
+            {{ planStatusLabels[planStatus] }}
+            @if (planStatus === 'SENT_TO_CLIENT' && !planRequiresConfirmation) {
+              <span class="rp-status-note">(informacyjnie, bez wymaganego potwierdzenia)</span>
+            }
           </span>
-        </span>
-        <span class="rp-package-price-edit-wrapper" *ngIf="!planPackageExcluded">
-          <input
-            type="number"
-            class="rp-item-price-edit"
-            [ngModel]="packagePriceOverride ?? selectedPackage.price"
-            (ngModelChange)="updatePackagePrice($event)"
-            min="0"
-            step="0.01"
-          />
-          <span class="rp-currency">zł</span>
-        </span>
-        <span *ngIf="planPackageExcluded">{{ selectedPackage.price | number:'1.2-2' }} zł</span>
+        }
+        @if (expressPlan && planAmountDue > 0) {
+          <span class="rp-pay-chip rp-pay-chip--due">Do zapłaty przez klienta: {{ planAmountDue | number:'1.2-2' }} zł</span>
+        }
+        @if (expressPlan && planAmountPaid > 0 && planAmountDue === 0) {
+          <span class="rp-pay-chip rp-pay-chip--paid">Dopłata opłacona: {{ planAmountPaid | number:'1.2-2' }} zł</span>
+        }
       </div>
-      <div class="rp-summary-row" *ngIf="lineItemsCount > 0">
-        <span>Usługi i części ({{ lineItemsCount }})</span>
-        <span>{{ itemsCost | number:'1.2-2' }} zł</span>
+      <div class="rp-action-buttons no-print">
+        <button class="btn-rp-print" (click)="printPlan()">Drukuj</button>
+        <button class="btn-rp-send" (click)="sendToClient()" [disabled]="isSaving || isSending">
+          @if (isSaving || isSending) {
+            <span class="rp-spinner"></span>
+          }
+          {{ isSaving ? 'Zapisywanie…' : isSending ? 'Wysyłanie…' : 'Wyślij do klienta' }}
+        </button>
       </div>
-      <div class="rp-summary-divider"></div>
-      <div class="rp-summary-total">
-        <span>{{ expressPlan ? 'Razem (dodatki)' : 'Razem' }}</span>
-        <div class="rp-total-values">
-          <del *ngIf="customTotalEnabled" class="rp-total-original">{{ calculatedTotal | number:'1.2-2' }} zł</del>
-          <strong>{{ finalTotal | number:'1.2-2' }} zł</strong>
+    </div>
+    <!-- Pakiet ekspresowy: zakres prac z pakietu (bez ceny — pakiet opłacony przy rezerwacji) -->
+    @if (expressPlan) {
+      <div class="rp-section rp-express-scope">
+        <div class="rp-section-header">
+          <h4>Zakres prac z pakietu</h4>
+          <span class="rp-optional">serwis ekspresowy · pakiet opłacony przy rezerwacji</span>
         </div>
+        @if (expressPackageName) {
+          <p class="rp-express-package-name">{{ expressPackageName }}</p>
+        }
+        @if (expressScopeLines.length > 0) {
+          <ul class="rp-express-scope-list">
+            @for (line of expressScopeLines; track line) {
+              <li>{{ line }}</li>
+            }
+          </ul>
+        }
+        @if (expressScopeLines.length === 0) {
+          <p class="rp-empty-hint">Pakiet nie ma opisanego zakresu prac.</p>
+        }
+        <p class="rp-express-note">
+          Zakres z pakietu wykonujesz bez zatwierdzania przez klienta. Części i usługi dodane poniżej klient musi potwierdzić i opłacić.
+        </p>
       </div>
-    </div>
+    }
+    <!-- Pakiet serwisowy -->
+    @if (!expressPlan) {
+      <div class="rp-section">
+        <div class="rp-section-header">
+          <h4>Pakiet serwisowy</h4>
+          <span class="rp-optional">opcjonalny@if (order.bicycleType) {
+            · dla typu: {{ order.bicycleType }}
+          }</span>
+        </div>
+        @if (packagesForBikeType.length === 0) {
+          <p class="rp-empty-hint">
+            Brak aktywnych pakietów dla typu roweru „{{ bikeTypeLabel }}".
+          </p>
+        }
+        @if (packagesForBikeType.length > 0) {
+          <div class="rp-packages">
+            @for (pkg of packagesForBikeType; track pkg) {
+              <button
+                class="rp-package-btn"
+                [class.selected]="selectedPackage?.id === pkg.id"
+                (click)="selectPackage(pkg)"
+                >
+                <span class="rp-pkg-name">{{ pkg.displayName }}</span>
+                <span class="rp-pkg-price">{{ pkg.price | number:'1.2-2' }} zł</span>
+                @if (pkg.description) {
+                  <span class="rp-pkg-desc">{{ pkg.description }}</span>
+                }
+              </button>
+            }
+            <button
+              class="rp-package-btn rp-package-none"
+              [class.selected]="!selectedPackage"
+              (click)="selectedPackage = null"
+              >
+              <span class="rp-pkg-name">Bez pakietu</span>
+              <span class="rp-pkg-desc">Tylko wybrane usługi i części</span>
+            </button>
+          </div>
+        }
+      </div>
+    }
+    <!-- Usługi -->
+    <div class="rp-section">
+      <h4>Usługi</h4>
+      <div class="rp-add-item">
+        <div class="rp-autocomplete-wrapper">
+          <input
+            type="text"
+            class="rp-item-name-input"
+            [(ngModel)]="newItemName"
+            (input)="onNewItemNameInput()"
+            (blur)="onAutocompleteBlur()"
+            (keydown)="onNewItemNameKeydown($event)"
+            placeholder="Wyszukaj usługę lub wpisz własną…"
+            />
+            @if (showAutocomplete) {
+              <div class="rp-autocomplete-dropdown">
+                @for (item of autocompleteResults; track item; let i = $index) {
+                  <button
+                    class="rp-ac-option"
+                    [class.focused]="focusedAutocompleteIndex === i"
+                    (mousedown)="selectAutocompleteItem(item)"
+                    >
+                    <span class="rp-ac-name">{{ item.name }}</span>
+                    @if (item.price !== null) {
+                      <span class="rp-ac-price">{{ item.price | number:'1.2-2' }} zł</span>
+                    }
+                    @if (item.price === null) {
+                      <span class="rp-ac-no-price">brak ceny</span>
+                    }
+                  </button>
+                }
+              </div>
+            }
+          </div>
+          <button class="btn-rp-add no-print" (click)="addLineItem()" [disabled]="!newItemName.trim()">+ Dodaj</button>
+        </div>
+        @if (serviceItems.length > 0) {
+          <div class="rp-items-list">
+            @for (item of serviceItems; track item; let i = $index) {
+              <div class="rp-item-row" [class.rp-item-row--excluded]="item.excluded">
+                <span class="rp-item-name">{{ item.name }}</span>
+                @if (item.excluded) {
+                  <span class="rp-item-excluded-tag">klient zrezygnował</span>
+                }
+                <input
+                  type="number"
+                  class="rp-item-price-edit"
+                  [ngModel]="item.price"
+                  (ngModelChange)="updateServiceItemPrice(i, $event)"
+                  min="0"
+                  step="0.01"
+                  />
+                  <span class="rp-currency">zł</span>
+                  <button class="rp-btn-remove no-print" (click)="removeServiceItem(i)">&times;</button>
+                </div>
+              }
+            </div>
+          }
+          @if (serviceItems.length === 0) {
+            <p class="rp-empty-hint">Brak usług. Dodaj powyżej.</p>
+          }
+        </div>
+        <!-- Części -->
+        <div class="rp-section">
+          <h4>Części</h4>
+          <div class="rp-add-item">
+            <div class="rp-autocomplete-wrapper">
+              <input
+                type="text"
+                class="rp-item-name-input"
+                [(ngModel)]="newPartName"
+                (input)="onNewPartNameInput()"
+                (blur)="onPartAutocompleteBlur()"
+                (keydown)="onNewPartNameKeydown($event)"
+                placeholder="Wyszukaj część lub wpisz własną…"
+                />
+                @if (showPartAutocomplete) {
+                  <div class="rp-autocomplete-dropdown">
+                    @for (item of partAutocompleteResults; track item; let i = $index) {
+                      <button
+                        class="rp-ac-option"
+                        [class.focused]="focusedPartAutocompleteIndex === i"
+                        (mousedown)="selectPartAutocompleteItem(item)"
+                        >
+                        <span class="rp-ac-name">{{ item.name }}</span>
+                        @if (item.price !== null) {
+                          <span class="rp-ac-price">{{ item.price | number:'1.2-2' }} zł</span>
+                        }
+                        @if (item.price === null) {
+                          <span class="rp-ac-no-price">brak ceny</span>
+                        }
+                      </button>
+                    }
+                  </div>
+                }
+              </div>
+              <button class="btn-rp-add no-print" (click)="addPartItem()" [disabled]="!newPartName.trim()">+ Dodaj</button>
+            </div>
+            @if (partItems.length > 0) {
+              <div class="rp-items-list">
+                @for (item of partItems; track item; let i = $index) {
+                  <div class="rp-item-row" [class.rp-item-row--excluded]="item.excluded">
+                    <span class="rp-item-name">{{ item.name }}</span>
+                    @if (item.excluded) {
+                      <span class="rp-item-excluded-tag">klient zrezygnował</span>
+                    }
+                    <input
+                      type="number"
+                      class="rp-item-price-edit"
+                      [ngModel]="item.price"
+                      (ngModelChange)="updatePartItemPrice(i, $event)"
+                      min="0"
+                      step="0.01"
+                      />
+                      <span class="rp-currency">zł</span>
+                      <button class="rp-btn-remove no-print" (click)="removePartItem(i)">&times;</button>
+                    </div>
+                  }
+                </div>
+              }
+              @if (partItems.length === 0) {
+                <p class="rp-empty-hint">Brak części. Dodaj powyżej.</p>
+              }
+            </div>
+            <!-- Podsumowanie -->
+            <div class="rp-section rp-summary-section">
+              <div class="rp-summary-rows">
+                @if (selectedPackage && !expressPlan) {
+                  <div class="rp-summary-row rp-summary-row--package" [class.rp-summary-row--excluded]="planPackageExcluded">
+                    <span>Pakiet &ndash; {{ selectedPackage.displayName }}
+                      @if (planPackageExcluded) {
+                        <span class="rp-item-excluded-tag">klient zrezygnował</span>
+                      }
+                      @if (!planPackageExcluded && packagePriceOverride !== null && packagePriceOverride !== selectedPackage.price) {
+                        <span class="rp-price-overridden-hint">
+                          (cennikowa: {{ selectedPackage.price | number:'1.2-2' }} zł)
+                        </span>
+                      }
+                    </span>
+                    @if (!planPackageExcluded) {
+                      <span class="rp-package-price-edit-wrapper">
+                        <input
+                          type="number"
+                          class="rp-item-price-edit"
+                          [ngModel]="packagePriceOverride ?? selectedPackage.price"
+                          (ngModelChange)="updatePackagePrice($event)"
+                          min="0"
+                          step="0.01"
+                          />
+                          <span class="rp-currency">zł</span>
+                        </span>
+                      }
+                      @if (planPackageExcluded) {
+                        <span>{{ selectedPackage.price | number:'1.2-2' }} zł</span>
+                      }
+                    </div>
+                  }
+                  @if (lineItemsCount > 0) {
+                    <div class="rp-summary-row">
+                      <span>Usługi i części ({{ lineItemsCount }})</span>
+                      <span>{{ itemsCost | number:'1.2-2' }} zł</span>
+                    </div>
+                  }
+                  <div class="rp-summary-divider"></div>
+                  <div class="rp-summary-total">
+                    <span>{{ expressPlan ? 'Razem (dodatki)' : 'Razem' }}</span>
+                    <div class="rp-total-values">
+                      @if (customTotalEnabled) {
+                        <del class="rp-total-original">{{ calculatedTotal | number:'1.2-2' }} zł</del>
+                      }
+                      <strong>{{ finalTotal | number:'1.2-2' }} zł</strong>
+                    </div>
+                  </div>
+                </div>
+                <div class="rp-custom-total no-print">
+                  <label class="rp-checkbox-label">
+                    <input type="checkbox" [(ngModel)]="customTotalEnabled" (change)="onCustomTotalToggle()" />
+                    {{ expressPlan ? 'Zmień łączną kwotę dodatków' : 'Zmień łączną kwotę' }}
+                  </label>
+                  @if (customTotalEnabled) {
+                    <input
+                      type="number"
+                      class="rp-custom-total-input"
+                      [(ngModel)]="customTotalValue"
+                      min="0"
+                      step="0.01"
+                      />
+                  }
+                  @if (customTotalEnabled) {
+                    <span class="rp-currency">zł</span>
+                  }
+                </div>
+                <div class="rp-notes">
+                  <label for="repairPlanNotes">Notatki do planu</label>
+                  <textarea
+                    id="repairPlanNotes"
+                    [(ngModel)]="notes"
+                    rows="3"
+                    placeholder="Dodatkowe uwagi, warunki, terminy..."
+                  ></textarea>
+                </div>
+              </div>
+              <!-- Podpowiedź o zapisie -->
+              @if (!planStatus || planStatus === 'DRAFT') {
+                <p class="rp-autosave-hint no-print">Szkic zapisuje się automatycznie przy zamknięciu okna</p>
+              }
+              @if (planStatus && planStatus !== 'DRAFT') {
+                <p class="rp-autosave-hint no-print">Plan już wysłany — zmiany zapiszesz przyciskiem „Wyślij do klienta”</p>
+              }
+            </div>
+          }
 
-    <div class="rp-custom-total no-print">
-      <label class="rp-checkbox-label">
-        <input type="checkbox" [(ngModel)]="customTotalEnabled" (change)="onCustomTotalToggle()" />
-        {{ expressPlan ? 'Zmień łączną kwotę dodatków' : 'Zmień łączną kwotę' }}
-      </label>
-      <input
-        *ngIf="customTotalEnabled"
-        type="number"
-        class="rp-custom-total-input"
-        [(ngModel)]="customTotalValue"
-        min="0"
-        step="0.01"
-      />
-      <span *ngIf="customTotalEnabled" class="rp-currency">zł</span>
-    </div>
-
-    <div class="rp-notes">
-      <label for="repairPlanNotes">Notatki do planu</label>
-      <textarea
-        id="repairPlanNotes"
-        [(ngModel)]="notes"
-        rows="3"
-        placeholder="Dodatkowe uwagi, warunki, terminy..."
-      ></textarea>
-    </div>
-  </div>
-
-  <!-- Podpowiedź o zapisie -->
-  <p class="rp-autosave-hint no-print" *ngIf="!planStatus || planStatus === 'DRAFT'">Szkic zapisuje się automatycznie przy zamknięciu okna</p>
-  <p class="rp-autosave-hint no-print" *ngIf="planStatus && planStatus !== 'DRAFT'">Plan już wysłany — zmiany zapiszesz przyciskiem „Wyślij do klienta”</p>
-
-</div>
-
-<!-- Popup: potwierdzenie planu -->
-<div class="rp-popup-overlay" *ngIf="showSendPopup" (click)="showSendPopup = false">
-  <div class="rp-popup" (click)="$event.stopPropagation()">
-    <div class="rp-popup-icon">📨</div>
-    <h3>Wyślij plan naprawy</h3>
-    <p>Czy klient musi potwierdzić plan naprawy przed rozpoczęciem prac?</p>
-    <div class="rp-popup-actions">
-      <button class="rp-popup-btn rp-popup-btn--secondary" (click)="showSendPopup = false">Anuluj</button>
-      <button class="rp-popup-btn rp-popup-btn--outline" (click)="onConfirmSend(false)">Nie, wyślij informacyjnie</button>
-      <button class="rp-popup-btn rp-popup-btn--primary" (click)="onConfirmSend(true)">Tak, wymagaj potwierdzenia</button>
-    </div>
-  </div>
-</div>
+          <!-- Popup: potwierdzenie planu -->
+          @if (showSendPopup) {
+            <div class="rp-popup-overlay" (click)="showSendPopup = false">
+              <div class="rp-popup" (click)="$event.stopPropagation()">
+                <div class="rp-popup-icon">📨</div>
+                <h3>Wyślij plan naprawy</h3>
+                <p>Czy klient musi potwierdzić plan naprawy przed rozpoczęciem prac?</p>
+                <div class="rp-popup-actions">
+                  <button class="rp-popup-btn rp-popup-btn--secondary" (click)="showSendPopup = false">Anuluj</button>
+                  <button class="rp-popup-btn rp-popup-btn--outline" (click)="onConfirmSend(false)">Nie, wyślij informacyjnie</button>
+                  <button class="rp-popup-btn rp-popup-btn--primary" (click)="onConfirmSend(true)">Tak, wymagaj potwierdzenia</button>
+                </div>
+              </div>
+            </div>
+          }

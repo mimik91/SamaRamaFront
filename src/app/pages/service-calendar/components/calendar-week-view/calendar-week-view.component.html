@@ -1,101 +1,40 @@
 <!-- Mobile: pionowy infinite scroll -->
-<ng-container *ngIf="isMobile; else desktopView">
+@if (isMobile) {
   <!-- Fixed bar — pojawia się gdy header zjechał z ekranu -->
   <div class="mobile-fixed-bar" [class.mobile-fixed-bar--visible]="showStickyBar">
     <button class="sticky-btn sticky-btn-today" (click)="scrollToToday()">Dzisiaj</button>
     <button class="sticky-btn sticky-btn-top" (click)="scrollToTop()">↑ Nagłówek</button>
   </div>
-
   <div class="mobile-view">
     <!-- Sentinel: gdy zjechał z ekranu → pokaż fixed bar -->
     <div #headerSentinel class="header-sentinel"></div>
-
     <!-- Załaduj poprzedni miesiąc -->
     <button class="btn-load-prev" (click)="loadPreviousDays.emit()">
       ↑ Wcześniejszy miesiąc
     </button>
-
     <!-- Lista dni -->
-    <div
-      *ngFor="let day of mobileDays"
-      [id]="'day-' + day.date"
-      class="mobile-day-section"
-      [class.mobile-today]="isDayToday(day)"
-    >
-      <!-- Belka dnia -->
-      <div class="mobile-day-header" [class.mobile-day-header-today]="isDayToday(day)">
-        <div class="mobile-day-label">
-          <span class="mobile-day-name">{{ getDayName(day) }}</span>
-          <span class="mobile-day-date">{{ getMobileDayDate(day) }}</span>
-        </div>
-        <div class="mobile-day-capacity" [class]="'cap-' + getCapacityClass(day)">
-          {{ day.bikesCount }}/{{ day.maxBikesPerDay }}
-        </div>
-      </div>
-
-      <!-- Zlecenia -->
-      <div class="mobile-day-orders">
-        <app-order-bar
-          *ngFor="let order of day.orders"
-          [order]="order"
-          [compact]="false"
-          [showTechnician]="calendarMode === 'ADVANCED'"
-          (orderClick)="onOrderClick($event)"
-          (acceptBike)="acceptBike.emit($event)"
-          (startProgress)="startProgress.emit($event)"
-          (markReadyForPickup)="markReadyForPickup.emit($event)"
-          (markCompleted)="markCompleted.emit($event)"
-          (backToProgress)="backToProgress.emit($event)"
-        ></app-order-bar>
-
-        <div class="mobile-day-empty" *ngIf="day.orders.length === 0">
-          Brak zleceń
-        </div>
-      </div>
-    </div>
-
-    <!-- Sentinel — ładuje następny tydzień gdy widoczny w viewport -->
-    <div class="scroll-sentinel" #sentinel></div>
-
-  </div>
-</ng-container>
-
-<!-- Desktop: siatka miesięczna 5×7 -->
-<ng-template #desktopView>
-  <div class="week-view">
-    <div class="week-grid">
-      <!-- Nagłówki dni tygodnia -->
-      <div class="week-headers">
-        <div class="day-name-header" *ngFor="let name of weekDayNames">{{ name }}</div>
-      </div>
-
-      <!-- Wiersze tygodni (5 × 7) -->
-      <div class="week-row" *ngFor="let week of weeks">
+    @for (day of mobileDays; track day) {
       <div
-        class="day-column"
-        *ngFor="let day of week"
-        [class.today]="isDayToday(day)"
-        [class.selected]="isDaySelected(day)"
-        [class.other-month]="isDayOtherMonth(day)"
-      >
-        <div class="day-header" (click)="onDayClick(day)">
-          <span class="day-number" [class.today]="isDayToday(day)">{{ getDayNumber(day) }}</span>
+        [id]="'day-' + day.date"
+        class="mobile-day-section"
+        [class.mobile-today]="isDayToday(day)"
+        >
+        <!-- Belka dnia -->
+        <div class="mobile-day-header" [class.mobile-day-header-today]="isDayToday(day)">
+          <div class="mobile-day-label">
+            <span class="mobile-day-name">{{ getDayName(day) }}</span>
+            <span class="mobile-day-date">{{ getMobileDayDate(day) }}</span>
+          </div>
+          <div class="mobile-day-capacity" [class]="'cap-' + getCapacityClass(day)">
+            {{ day.bikesCount }}/{{ day.maxBikesPerDay }}
+          </div>
         </div>
-
-        <div class="day-capacity" [class]="getCapacityClass(day)">
-          <span class="capacity-count">{{ day.bikesCount }}</span>
-          <span class="capacity-separator">/</span>
-          <span class="capacity-max">{{ day.maxBikesPerDay }}</span>
-        </div>
-
-        <div class="day-orders">
-          <ng-container *ngFor="let item of getDisplayItems(day)">
-
-            <!-- Pojedyncze zlecenie -->
+        <!-- Zlecenia -->
+        <div class="mobile-day-orders">
+          @for (order of day.orders; track order) {
             <app-order-bar
-              *ngIf="item.type === 'single'"
-              [order]="item.order!"
-              [compact]="true"
+              [order]="order"
+              [compact]="false"
               [showTechnician]="calendarMode === 'ADVANCED'"
               (orderClick)="onOrderClick($event)"
               (acceptBike)="acceptBike.emit($event)"
@@ -104,54 +43,115 @@
               (markCompleted)="markCompleted.emit($event)"
               (backToProgress)="backToProgress.emit($event)"
             ></app-order-bar>
-
-            <!-- Zgrupowane zlecenia (3+) -->
-            <ng-container *ngIf="item.type === 'group'">
-              <!-- Zwinięty -->
-              <div
-                *ngIf="!isGroupExpanded(item.key!)"
-                class="order-group-collapsed"
-                (click)="toggleGroup(item.key!)"
-              >
-                <div class="order-group-info">
-                  <span class="order-group-client">{{ item.clientName }}</span>
-                  <span class="order-group-count">{{ groupBikesLabel(item.orders!.length) }}</span>
-                  <span class="order-group-brands">{{ groupBrandsSummary(item.orders!) }}</span>
-                </div>
-                <span class="order-group-chevron">▼</span>
-              </div>
-
-              <!-- Rozwinięty -->
-              <div *ngIf="isGroupExpanded(item.key!)" class="order-group-expanded">
-                <div class="order-group-header" (click)="toggleGroup(item.key!)">
-                  <span>{{ item.clientName }} · {{ groupBikesLabel(item.orders!.length) }}</span>
-                  <span class="order-group-chevron">▲</span>
-                </div>
-                <div class="order-group-body">
-                  <app-order-bar
-                    *ngFor="let order of item.orders"
-                    [order]="order"
-                    [compact]="true"
-                    [showTechnician]="calendarMode === 'ADVANCED'"
-                    (orderClick)="onOrderClick($event)"
-                    (acceptBike)="acceptBike.emit($event)"
-                    (startProgress)="startProgress.emit($event)"
-                    (markReadyForPickup)="markReadyForPickup.emit($event)"
-                    (markCompleted)="markCompleted.emit($event)"
-                    (backToProgress)="backToProgress.emit($event)"
-                  ></app-order-bar>
-                </div>
-              </div>
-            </ng-container>
-
-          </ng-container>
-
-          <div class="day-empty" *ngIf="day.orders.length === 0">
-            <span class="empty-icon">+</span>
-          </div>
+          }
+          @if (day.orders.length === 0) {
+            <div class="mobile-day-empty">
+              Brak zleceń
+            </div>
+          }
         </div>
       </div>
+    }
+    <!-- Sentinel — ładuje następny tydzień gdy widoczny w viewport -->
+    <div class="scroll-sentinel" #sentinel></div>
+  </div>
+} @else {
+  <div class="week-view">
+    <div class="week-grid">
+      <!-- Nagłówki dni tygodnia -->
+      <div class="week-headers">
+        @for (name of weekDayNames; track name) {
+          <div class="day-name-header">{{ name }}</div>
+        }
       </div>
+      <!-- Wiersze tygodni (5 × 7) -->
+      @for (week of weeks; track week) {
+        <div class="week-row">
+          @for (day of week; track day) {
+            <div
+              class="day-column"
+              [class.today]="isDayToday(day)"
+              [class.selected]="isDaySelected(day)"
+              [class.other-month]="isDayOtherMonth(day)"
+              >
+              <div class="day-header" (click)="onDayClick(day)">
+                <span class="day-number" [class.today]="isDayToday(day)">{{ getDayNumber(day) }}</span>
+              </div>
+              <div class="day-capacity" [class]="getCapacityClass(day)">
+                <span class="capacity-count">{{ day.bikesCount }}</span>
+                <span class="capacity-separator">/</span>
+                <span class="capacity-max">{{ day.maxBikesPerDay }}</span>
+              </div>
+              <div class="day-orders">
+                @for (item of getDisplayItems(day); track item) {
+                  <!-- Pojedyncze zlecenie -->
+                  @if (item.type === 'single') {
+                    <app-order-bar
+                      [order]="item.order!"
+                      [compact]="true"
+                      [showTechnician]="calendarMode === 'ADVANCED'"
+                      (orderClick)="onOrderClick($event)"
+                      (acceptBike)="acceptBike.emit($event)"
+                      (startProgress)="startProgress.emit($event)"
+                      (markReadyForPickup)="markReadyForPickup.emit($event)"
+                      (markCompleted)="markCompleted.emit($event)"
+                      (backToProgress)="backToProgress.emit($event)"
+                    ></app-order-bar>
+                  }
+                  <!-- Zgrupowane zlecenia (3+) -->
+                  @if (item.type === 'group') {
+                    <!-- Zwinięty -->
+                    @if (!isGroupExpanded(item.key!)) {
+                      <div
+                        class="order-group-collapsed"
+                        (click)="toggleGroup(item.key!)"
+                        >
+                        <div class="order-group-info">
+                          <span class="order-group-client">{{ item.clientName }}</span>
+                          <span class="order-group-count">{{ groupBikesLabel(item.orders!.length) }}</span>
+                          <span class="order-group-brands">{{ groupBrandsSummary(item.orders!) }}</span>
+                        </div>
+                        <span class="order-group-chevron">▼</span>
+                      </div>
+                    }
+                    <!-- Rozwinięty -->
+                    @if (isGroupExpanded(item.key!)) {
+                      <div class="order-group-expanded">
+                        <div class="order-group-header" (click)="toggleGroup(item.key!)">
+                          <span>{{ item.clientName }} · {{ groupBikesLabel(item.orders!.length) }}</span>
+                          <span class="order-group-chevron">▲</span>
+                        </div>
+                        <div class="order-group-body">
+                          @for (order of item.orders; track order) {
+                            <app-order-bar
+                              [order]="order"
+                              [compact]="true"
+                              [showTechnician]="calendarMode === 'ADVANCED'"
+                              (orderClick)="onOrderClick($event)"
+                              (acceptBike)="acceptBike.emit($event)"
+                              (startProgress)="startProgress.emit($event)"
+                              (markReadyForPickup)="markReadyForPickup.emit($event)"
+                              (markCompleted)="markCompleted.emit($event)"
+                              (backToProgress)="backToProgress.emit($event)"
+                            ></app-order-bar>
+                          }
+                        </div>
+                      </div>
+                    }
+                  }
+                }
+                @if (day.orders.length === 0) {
+                  <div class="day-empty">
+                    <span class="empty-icon">+</span>
+                  </div>
+                }
+              </div>
+            </div>
+          }
+        </div>
+      }
     </div>
   </div>
-</ng-template>
+}
+
+<!-- Desktop: siatka miesięczna 5×7 -->

@@ -21,8 +21,8 @@ export class AuthService {
   private currentUserSubject = new BehaviorSubject<UserSession | null>(null);
   currentUser$ = this.currentUserSubject.asObservable();
   
-  // Token expiration time in milliseconds (24 hours)
-  private tokenExpirationTime = 24 * 60 * 60 * 1000;
+  // Token expiration time in milliseconds (5 days) - musi odpowiadać jwt.expirationMs na backendzie
+  private tokenExpirationTime = 5 * 24 * 60 * 60 * 1000;
   
   // WAŻNE: Flagi żeby zapobiec wielokrotnemu ładowaniu
   private isSessionLoaded = false;

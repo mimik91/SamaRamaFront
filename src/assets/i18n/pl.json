@@ -619,7 +619,7 @@
       "first_name_required": "Imię jest wymagane",
       "last_name_required": "Nazwisko jest wymagane",
       "email_invalid": "Wprowadź poprawny adres email",
-      "password_min_length": "Hasło musi mieć co najmniej 6 znaków",
+      "password_min_length": "Hasło musi mieć co najmniej 8 znaków",
       "phone_invalid": "Wprowadź poprawny numer telefonu (9 cyfr)",
       "fill_all_fields": "Wypełnij wszystkie wymagane pola formularza."
     },

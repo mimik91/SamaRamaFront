@@ -1,4 +1,11 @@
-import { Component, OnInit, OnDestroy, inject, PLATFORM_ID } from '@angular/core';
+import {
+  Component,
+  OnInit,
+  OnDestroy,
+  inject,
+  PLATFORM_ID,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Meta } from '@angular/platform-browser';
@@ -6,7 +13,9 @@ import { environment } from '../../environments/environments';
 
 declare function gtag(...args: unknown[]): void;
 declare global {
-  interface Window { dataLayer: unknown[]; }
+  interface Window {
+    dataLayer: unknown[];
+  }
 }
 
 const REDIRECT_SECONDS = 30; // TYMCZASOWO wydłużone do testów Tag Assistant - przywrócić do 5 po teście
@@ -27,7 +36,8 @@ const REDIRECT_SECONDS = 30; // TYMCZASOWO wydłużone do testów Tag Assistant 
   standalone: true,
   imports: [],
   templateUrl: './transaction-success.component.html',
-  styleUrls: ['./transaction-success.component.css']
+  changeDetection: ChangeDetectionStrategy.Eager,
+  styleUrls: ['./transaction-success.component.css'],
 })
 export class TransactionSuccessComponent implements OnInit, OnDestroy {
   private route = inject(ActivatedRoute);
@@ -60,7 +70,7 @@ export class TransactionSuccessComponent implements OnInit, OnDestroy {
     try {
       gtag('event', 'konwersja_sukces', {
         event_category: 'konwersja',
-        event_label: this.eventLabel
+        event_label: this.eventLabel,
       });
       // Push jawnego obiektu {event: ...} - gtag() wysyła do dataLayer surowy
       // obiekt arguments, którego trigger Custom Event w GTM nie rozpoznaje.
@@ -68,7 +78,7 @@ export class TransactionSuccessComponent implements OnInit, OnDestroy {
       window.dataLayer.push({
         event: 'konwersja_sukces',
         event_category: 'konwersja',
-        event_label: this.eventLabel
+        event_label: this.eventLabel,
       });
     } catch {
       // gtag niedostępny

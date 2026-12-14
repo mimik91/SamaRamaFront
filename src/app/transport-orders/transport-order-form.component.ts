@@ -1,8 +1,25 @@
 // src/app/transport-orders/transport-order-form.component.ts
-import { Component, OnInit, OnDestroy, inject, PLATFORM_ID, HostListener } from '@angular/core';
+import {
+  Component,
+  OnInit,
+  OnDestroy,
+  inject,
+  PLATFORM_ID,
+  HostListener,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
 import { CommonModule } from '@angular/common';
-import { ReactiveFormsModule, FormBuilder, FormGroup, FormArray, FormControl, Validators, AbstractControl, ValidationErrors } from '@angular/forms';
+import {
+  ReactiveFormsModule,
+  FormBuilder,
+  FormGroup,
+  FormArray,
+  FormControl,
+  Validators,
+  AbstractControl,
+  ValidationErrors,
+} from '@angular/forms';
 import { ActivatedRoute, Router, NavigationStart } from '@angular/router';
 import { Meta } from '@angular/platform-browser';
 import { Subscription } from 'rxjs';
@@ -21,13 +38,13 @@ import { DiscountService } from '../shared/services/discount.service';
 
 type PickupType = 'ADDRESS' | 'OFFICE';
 
-
 @Component({
   selector: 'app-transport-order-form',
   standalone: true,
   imports: [CommonModule, ReactiveFormsModule],
   templateUrl: './transport-order-form.component.html',
-  styleUrls: ['./transport-order-form.component.css']
+  changeDetection: ChangeDetectionStrategy.Eager,
+  styleUrls: ['./transport-order-form.component.css'],
 })
 export class TransportOrderFormComponent implements OnInit, OnDestroy {
   private fb = inject(FormBuilder);
@@ -103,8 +120,8 @@ export class TransportOrderFormComponent implements OnInit, OnDestroy {
   serviceSuffix: string | null = null;
 
   // Transport availability states
-  transportNotAvailable = false;  // serwis za daleko (transportAvailable = false && city != Kraków)
-  transportComingSoon = false;    // serwis w Krakowie ale transport jeszcze niedostępny
+  transportNotAvailable = false; // serwis za daleko (transportAvailable = false && city != Kraków)
+  transportComingSoon = false; // serwis w Krakowie ale transport jeszcze niedostępny
 
   // Pickup type selection
   pickupType: PickupType = 'ADDRESS';
@@ -122,16 +139,20 @@ export class TransportOrderFormComponent implements OnInit, OnDestroy {
   constructor() {
     // Ustawienie dat z environment
     const tomorrow = new Date();
-    tomorrow.setDate(tomorrow.getDate() + environment.settings.transport.minDaysInAdvance);
+    tomorrow.setDate(
+      tomorrow.getDate() + environment.settings.transport.minDaysInAdvance,
+    );
     this.minDate = tomorrow.toISOString().split('T')[0];
 
     const maxDate = new Date();
-    maxDate.setDate(maxDate.getDate() + environment.settings.transport.maxDaysInAdvance);
+    maxDate.setDate(
+      maxDate.getDate() + environment.settings.transport.maxDaysInAdvance,
+    );
     this.maxDate = maxDate.toISOString().split('T')[0];
 
     // Initialize forms
     this.bicyclesForm = this.fb.group({
-      bicycles: this.fb.array([])
+      bicycles: this.fb.array([]),
     });
 
     this.contactAndTransportForm = this.fb.group({
@@ -139,18 +160,37 @@ export class TransportOrderFormComponent implements OnInit, OnDestroy {
       clientFirstName: ['', [Validators.required, Validators.minLength(2)]],
       clientLastName: ['', [Validators.required, Validators.minLength(2)]],
       clientEmail: ['', [Validators.required, Validators.email]],
-      clientPhone: ['', [Validators.required, Validators.pattern(new RegExp(`^\\d{${environment.settings.validation.phoneNumberLength}}$`))]],
+      clientPhone: [
+        '',
+        [
+          Validators.required,
+          Validators.pattern(
+            new RegExp(
+              `^\\d{${environment.settings.validation.phoneNumberLength}}$`,
+            ),
+          ),
+        ],
+      ],
 
       // Szczegóły transportu
       pickupDate: ['', [Validators.required, this.dateValidator.bind(this)]],
 
       // ROZBITY ADRES
-      pickupStreet: ['', [Validators.required, Validators.minLength(environment.settings.validation.minModelLength)]],
+      pickupStreet: [
+        '',
+        [
+          Validators.required,
+          Validators.minLength(environment.settings.validation.minModelLength),
+        ],
+      ],
       pickupBuildingNumber: ['', [Validators.required]],
       pickupCity: ['', [Validators.required]],
-      pickupPostalCode: ['', [Validators.pattern(environment.settings.validation.postalCodePattern)]],
+      pickupPostalCode: [
+        '',
+        [Validators.pattern(environment.settings.validation.postalCodePattern)],
+      ],
 
-      additionalNotes: ['']
+      additionalNotes: [''],
     });
   }
 
@@ -179,11 +219,10 @@ export class TransportOrderFormComponent implements OnInit, OnDestroy {
     this.addBicycleToForm();
 
     if (isPlatformBrowser(this.platformId)) {
-      this.routerSub = this.router.events.pipe(
-        filter(e => e instanceof NavigationStart)
-      ).subscribe(() => this.sendSessionSync());
+      this.routerSub = this.router.events
+        .pipe(filter((e) => e instanceof NavigationStart))
+        .subscribe(() => this.sendSessionSync());
     }
-
   }
 
   private loadServiceInfo(): void {
@@ -197,25 +236,32 @@ export class TransportOrderFormComponent implements OnInit, OnDestroy {
       // backendu (serviceId -> suffix), więc nie da się tego bezpiecznie przekierować
       // podczas SSR bez większej przebudowy - ograniczone do przeglądarki (te URL-e
       // z query-param praktycznie nie mają wartości SEO/backlinków).
-      this.route.queryParams.subscribe(params => {
+      this.route.queryParams.subscribe((params) => {
         const serviceId = params['serviceId'];
         if (serviceId) {
-          this.transportOrderService.getSuffixByServiceId(+serviceId).subscribe({
-            next: (response) => {
-              if (response.suffix) {
-                this.router.navigate(['/', response.suffix, 'zamow-transport'], { replaceUrl: true });
-              } else {
+          this.transportOrderService
+            .getSuffixByServiceId(+serviceId)
+            .subscribe({
+              next: (response) => {
+                if (response.suffix) {
+                  this.router.navigate(
+                    ['/', response.suffix, 'zamow-transport'],
+                    { replaceUrl: true },
+                  );
+                } else {
+                  this.loadServiceDetails(serviceId);
+                }
+              },
+              error: () => {
+                // Serwis niezarejestrowany — brak sufixu, ładuj szczegóły bezpośrednio po serviceId
                 this.loadServiceDetails(serviceId);
-              }
-            },
-            error: () => {
-              // Serwis niezarejestrowany — brak sufixu, ładuj szczegóły bezpośrednio po serviceId
-              this.loadServiceDetails(serviceId);
-            }
-          });
+              },
+            });
         } else {
           this.selectedServiceInfo = { id: null, name: '', address: '' };
-          this.notificationService.error(this.i18n.instant('transport_order.service_info.error_no_service'));
+          this.notificationService.error(
+            this.i18n.instant('transport_order.service_info.error_no_service'),
+          );
         }
       });
     }
@@ -228,7 +274,9 @@ export class TransportOrderFormComponent implements OnInit, OnDestroy {
         if (response.id) {
           this.loadServiceDetails(response.id.toString());
         } else {
-          const message = this.i18n.instant('transport_order.service_info.error_service_not_found');
+          const message = this.i18n.instant(
+            'transport_order.service_info.error_service_not_found',
+          );
           this.error = message;
           this.notificationService.error(message);
           this.notFound404();
@@ -237,12 +285,14 @@ export class TransportOrderFormComponent implements OnInit, OnDestroy {
       },
       error: (error) => {
         console.error('Error loading service by suffix:', error);
-        const message = this.i18n.instant('transport_order.service_info.error_service_not_found');
+        const message = this.i18n.instant(
+          'transport_order.service_info.error_service_not_found',
+        );
         this.error = message;
         this.notificationService.error(message);
         this.notFound404();
         this.loading = false;
-      }
+      },
     });
   }
 
@@ -253,7 +303,9 @@ export class TransportOrderFormComponent implements OnInit, OnDestroy {
         if (serviceDetails) {
           // Przekieruj na rezerwację jeśli dostępna
           if (serviceDetails.reservationAvailable && this.serviceSuffix) {
-            this.router.navigate(['/', this.serviceSuffix, 'zarezerwuj'], { replaceUrl: true });
+            this.router.navigate(['/', this.serviceSuffix, 'zarezerwuj'], {
+              replaceUrl: true,
+            });
             return;
           }
 
@@ -267,7 +319,7 @@ export class TransportOrderFormComponent implements OnInit, OnDestroy {
                 id: serviceDetails.id,
                 name: serviceDetails.name,
                 address: this.formatServiceAddress(serviceDetails),
-                logoUrl: serviceDetails.logoUrl || null
+                logoUrl: serviceDetails.logoUrl || null,
               };
             } else {
               // Serwis za daleko
@@ -276,7 +328,7 @@ export class TransportOrderFormComponent implements OnInit, OnDestroy {
                 id: serviceDetails.id,
                 name: serviceDetails.name,
                 address: this.formatServiceAddress(serviceDetails),
-                logoUrl: serviceDetails.logoUrl || null
+                logoUrl: serviceDetails.logoUrl || null,
               };
             }
             this.loading = false;
@@ -287,13 +339,15 @@ export class TransportOrderFormComponent implements OnInit, OnDestroy {
             id: serviceDetails.id,
             name: serviceDetails.name,
             address: this.formatServiceAddress(serviceDetails),
-            logoUrl: serviceDetails.logoUrl || null
+            logoUrl: serviceDetails.logoUrl || null,
           };
           this.actualTransportCost = serviceDetails.transportCost || null;
           console.log('Service details loaded:', this.selectedServiceInfo);
           console.log('Transport cost:', this.actualTransportCost);
         } else {
-          const message = this.i18n.instant('transport_order.service_info.error_service_not_found');
+          const message = this.i18n.instant(
+            'transport_order.service_info.error_service_not_found',
+          );
           this.error = message;
           this.notificationService.error(message);
           this.notFound404();
@@ -302,12 +356,14 @@ export class TransportOrderFormComponent implements OnInit, OnDestroy {
       },
       error: (error) => {
         console.error('Error loading service details:', error);
-        const message = this.i18n.instant('transport_order.service_info.error_loading');
+        const message = this.i18n.instant(
+          'transport_order.service_info.error_loading',
+        );
         this.error = message;
         this.notificationService.error(message);
         this.notFound404();
         this.loading = false;
-      }
+      },
     });
   }
 
@@ -330,7 +386,7 @@ export class TransportOrderFormComponent implements OnInit, OnDestroy {
       error: () => {
         this.loadingBrands = false;
         this.brands = environment.settings.fallback.brands;
-      }
+      },
     });
   }
 
@@ -343,15 +399,21 @@ export class TransportOrderFormComponent implements OnInit, OnDestroy {
       },
       error: () => {
         this.loadingCities = false;
-        this.cities = this.sortCitiesKrakowFirst(environment.settings.fallback.cities);
-      }
+        this.cities = this.sortCitiesKrakowFirst(
+          environment.settings.fallback.cities,
+        );
+      },
     });
   }
 
   private loadOfficeAddresses(): void {
     this.transportOrderService.getOfficeAddresses().subscribe({
-      next: (offices) => { this.officeAddresses = offices; },
-      error: () => { this.officeAddresses = []; }
+      next: (offices) => {
+        this.officeAddresses = offices;
+      },
+      error: () => {
+        this.officeAddresses = [];
+      },
     });
   }
 
@@ -370,8 +432,8 @@ export class TransportOrderFormComponent implements OnInit, OnDestroy {
     const q = (event.target as HTMLInputElement).value;
     this.officeNameControl.setValue(q, { emitEvent: false });
     if (q.length >= 3) {
-      this.filteredOffices = this.officeAddresses.filter(o =>
-        o.name.toLowerCase().includes(q.toLowerCase())
+      this.filteredOffices = this.officeAddresses.filter((o) =>
+        o.name.toLowerCase().includes(q.toLowerCase()),
       );
       this.showOfficeDropdown = this.filteredOffices.length > 0;
     } else {
@@ -388,7 +450,9 @@ export class TransportOrderFormComponent implements OnInit, OnDestroy {
   }
 
   onOfficeBlur(): void {
-    setTimeout(() => { this.showOfficeDropdown = false; }, 200);
+    setTimeout(() => {
+      this.showOfficeDropdown = false;
+    }, 200);
   }
 
   clearOfficeSelection(): void {
@@ -406,9 +470,13 @@ export class TransportOrderFormComponent implements OnInit, OnDestroy {
     this.selectedOffice = office;
     this.officeNameControl.setValue(office.name);
     this.contactAndTransportForm.get('pickupStreet')?.setValue(office.street);
-    this.contactAndTransportForm.get('pickupBuildingNumber')?.setValue(office.building);
+    this.contactAndTransportForm
+      .get('pickupBuildingNumber')
+      ?.setValue(office.building);
     this.contactAndTransportForm.get('pickupCity')?.setValue(office.city);
-    this.contactAndTransportForm.get('pickupPostalCode')?.setValue(office.postalCode || '');
+    this.contactAndTransportForm
+      .get('pickupPostalCode')
+      ?.setValue(office.postalCode || '');
     this.showOfficeDropdown = false;
   }
 
@@ -429,7 +497,9 @@ export class TransportOrderFormComponent implements OnInit, OnDestroy {
       }
     } else {
       this.markCurrentFormTouched();
-      this.notificationService.warning(this.i18n.instant('transport_order.validation.fill_required_fields'));
+      this.notificationService.warning(
+        this.i18n.instant('transport_order.validation.fill_required_fields'),
+      );
     }
   }
 
@@ -455,33 +525,54 @@ export class TransportOrderFormComponent implements OnInit, OnDestroy {
 
   isCurrentStepValid(): boolean {
     switch (this.currentStep) {
-      case 1: return this.isStepValid(1);
-      case 2: return this.isStepValid(2);
-      case 3: return this.isStepValid(1) && this.isStepValid(2) && this.termsAcceptedControl.valid;
-      default: return false;
+      case 1:
+        return this.isStepValid(1);
+      case 2:
+        return this.isStepValid(2);
+      case 3:
+        return (
+          this.isStepValid(1) &&
+          this.isStepValid(2) &&
+          this.termsAcceptedControl.valid
+        );
+      default:
+        return false;
     }
   }
 
   isStepValid(step: number): boolean {
     switch (step) {
-      case 1: return this.bicyclesForm.valid && this.bicyclesArray.length > 0;
-      case 2: return this.contactAndTransportForm.valid &&
-        (this.pickupType !== 'OFFICE' || !!this.officeNameControl.value?.trim());
-      case 3: return true;
-      default: return false;
+      case 1:
+        return this.bicyclesForm.valid && this.bicyclesArray.length > 0;
+      case 2:
+        return (
+          this.contactAndTransportForm.valid &&
+          (this.pickupType !== 'OFFICE' ||
+            !!this.officeNameControl.value?.trim())
+        );
+      case 3:
+        return true;
+      default:
+        return false;
     }
   }
 
   markCurrentFormTouched(): void {
     switch (this.currentStep) {
-      case 1: this.markFormGroupTouched(this.bicyclesForm); break;
-      case 2: this.markFormGroupTouched(this.contactAndTransportForm); break;
-      case 3: this.termsAcceptedControl.markAsTouched(); break;
+      case 1:
+        this.markFormGroupTouched(this.bicyclesForm);
+        break;
+      case 2:
+        this.markFormGroupTouched(this.contactAndTransportForm);
+        break;
+      case 3:
+        this.termsAcceptedControl.markAsTouched();
+        break;
     }
   }
 
   private markFormGroupTouched(formGroup: FormGroup | FormArray): void {
-    Object.values(formGroup.controls).forEach(control => {
+    Object.values(formGroup.controls).forEach((control) => {
       if (control instanceof FormGroup || control instanceof FormArray) {
         this.markFormGroupTouched(control);
       } else {
@@ -496,11 +587,13 @@ export class TransportOrderFormComponent implements OnInit, OnDestroy {
   }
 
   addBicycleToForm(): void {
-    this.bicyclesArray.push(this.fb.group({
-      brand: ['', [Validators.required]],
-      model: [''],
-      description: ['']
-    }));
+    this.bicyclesArray.push(
+      this.fb.group({
+        brand: ['', [Validators.required]],
+        model: [''],
+        description: [''],
+      }),
+    );
   }
 
   removeBicycleFromForm(index: number): void {
@@ -514,8 +607,8 @@ export class TransportOrderFormComponent implements OnInit, OnDestroy {
     const value = this.bicyclesArray.at(index)?.get('brand')?.value || '';
     this.showAllBrands = false;
     if (value.length >= 3) {
-      this.filteredBrands = this.brands.filter(b =>
-        b.toLowerCase().includes(value.toLowerCase())
+      this.filteredBrands = this.brands.filter((b) =>
+        b.toLowerCase().includes(value.toLowerCase()),
       );
       this.activeBrandDropdown = index;
     } else {
@@ -527,8 +620,8 @@ export class TransportOrderFormComponent implements OnInit, OnDestroy {
   onBrandFocus(index: number): void {
     const value = this.bicyclesArray.at(index)?.get('brand')?.value || '';
     if (value.length >= 3) {
-      this.filteredBrands = this.brands.filter(b =>
-        b.toLowerCase().includes(value.toLowerCase())
+      this.filteredBrands = this.brands.filter((b) =>
+        b.toLowerCase().includes(value.toLowerCase()),
       );
       this.activeBrandDropdown = index;
     }
@@ -574,7 +667,9 @@ export class TransportOrderFormComponent implements OnInit, OnDestroy {
     if (selectedCount === 1) {
       return baseCost;
     }
-    return baseCost + (selectedCount - 1) * TRANSPORT_PRICING.additionalBikeCost;
+    return (
+      baseCost + (selectedCount - 1) * TRANSPORT_PRICING.additionalBikeCost
+    );
   }
 
   getBaseTransportCost(): number {
@@ -601,8 +696,12 @@ export class TransportOrderFormComponent implements OnInit, OnDestroy {
     }
     if (this.finalTransportPrice !== null) {
       const additionalBikes = Math.max(0, this.getSelectedBicyclesCount() - 1);
-      const additionalBikeUnitPrice = this.discountedAdditionalBikePrice ?? TRANSPORT_PRICING.additionalBikeCost;
-      return this.finalTransportPrice + additionalBikes * additionalBikeUnitPrice;
+      const additionalBikeUnitPrice =
+        this.discountedAdditionalBikePrice ??
+        TRANSPORT_PRICING.additionalBikeCost;
+      return (
+        this.finalTransportPrice + additionalBikes * additionalBikeUnitPrice
+      );
     }
     return this.getEstimatedTransportCost();
   }
@@ -610,7 +709,8 @@ export class TransportOrderFormComponent implements OnInit, OnDestroy {
   applyDiscountCoupon(): void {
     const couponCode = this.discountCouponControl.value?.trim();
     // Transport już darmowy dla wszystkich rowerów — kupon nie ma nic do obniżenia.
-    if (!couponCode || this.isApplyingCoupon || this.actualTransportCost === 0) return;
+    if (!couponCode || this.isApplyingCoupon || this.actualTransportCost === 0)
+      return;
 
     this.isApplyingCoupon = true;
     this.couponMessage = null;
@@ -618,7 +718,9 @@ export class TransportOrderFormComponent implements OnInit, OnDestroy {
 
     const orderDate = this.contactAndTransportForm.get('pickupDate')?.value;
     if (!orderDate) {
-      this.notificationService.warning(this.i18n.instant('transport_order.discount.select_date_first'));
+      this.notificationService.warning(
+        this.i18n.instant('transport_order.discount.select_date_first'),
+      );
       this.isApplyingCoupon = false;
       return;
     }
@@ -626,65 +728,94 @@ export class TransportOrderFormComponent implements OnInit, OnDestroy {
     const baseCost = this.getBaseTransportCost();
     const remainderPrice = this.getAdditionalBikesCost();
 
-    this.discountService.applyDiscount({
-      coupon: couponCode,
-      scope: 'TRANSPORT',
-      firstUnitPrice: baseCost,
-      remainderPrice,
-      orderDate: orderDate
-    }).subscribe({
-      next: (res) => {
-        this.finalTransportPrice = res.firstUnitPrice;
-        const additionalBikes = Math.max(0, this.getSelectedBicyclesCount() - 1);
-        this.discountedAdditionalBikePrice = additionalBikes > 0 ? res.remainderPrice / additionalBikes : null;
-        this.couponMessage = this.i18n.instant('transport_order.discount.coupon_applied', { coupon: couponCode });
-        this.isCouponInvalid = false;
-        this.isApplyingCoupon = false;
-      },
-      error: () => {
-        this.finalTransportPrice = null;
-        this.discountedAdditionalBikePrice = null;
-        this.couponMessage = this.i18n.instant('transport_order.discount.coupon_invalid');
-        this.isCouponInvalid = true;
-        this.isApplyingCoupon = false;
-      }
-    });
+    this.discountService
+      .applyDiscount({
+        coupon: couponCode,
+        scope: 'TRANSPORT',
+        firstUnitPrice: baseCost,
+        remainderPrice,
+        orderDate: orderDate,
+      })
+      .subscribe({
+        next: (res) => {
+          this.finalTransportPrice = res.firstUnitPrice;
+          const additionalBikes = Math.max(
+            0,
+            this.getSelectedBicyclesCount() - 1,
+          );
+          this.discountedAdditionalBikePrice =
+            additionalBikes > 0 ? res.remainderPrice / additionalBikes : null;
+          this.couponMessage = this.i18n.instant(
+            'transport_order.discount.coupon_applied',
+            { coupon: couponCode },
+          );
+          this.isCouponInvalid = false;
+          this.isApplyingCoupon = false;
+        },
+        error: () => {
+          this.finalTransportPrice = null;
+          this.discountedAdditionalBikePrice = null;
+          this.couponMessage = this.i18n.instant(
+            'transport_order.discount.coupon_invalid',
+          );
+          this.isCouponInvalid = true;
+          this.isApplyingCoupon = false;
+        },
+      });
   }
 
   // Form submission
   onSubmit(): void {
-    if (!this.isStepValid(1) || !this.isStepValid(2) || !this.termsAcceptedControl.valid) {
+    if (
+      !this.isStepValid(1) ||
+      !this.isStepValid(2) ||
+      !this.termsAcceptedControl.valid
+    ) {
       this.termsAcceptedControl.markAsTouched();
-      this.notificationService.warning(this.i18n.instant('transport_order.validation.fill_all_and_accept'));
+      this.notificationService.warning(
+        this.i18n.instant('transport_order.validation.fill_all_and_accept'),
+      );
       return;
     }
 
     if (!this.selectedServiceInfo.id) {
-      this.notificationService.error(this.i18n.instant('transport_order.validation.no_service_selected'));
+      this.notificationService.error(
+        this.i18n.instant('transport_order.validation.no_service_selected'),
+      );
       return;
     }
 
     const bicyclesData = this.bicyclesForm.value.bicycles as BicycleFormData[];
     const contactAndTransportData = this.contactAndTransportForm.value;
 
-    const bicycleInfo = bicyclesData.map((bike, index) =>
-        `${this.i18n.instant('transport_order.bicycle_form.bicycle_number')} ${index + 1}: ${bike.brand} ${bike.model || ''} (${bike.type || 'brak typu'})`
-    ).join('\n');
+    const bicycleInfo = bicyclesData
+      .map(
+        (bike, index) =>
+          `${this.i18n.instant('transport_order.bicycle_form.bicycle_number')} ${index + 1}: ${bike.brand} ${bike.model || ''} (${bike.type || 'brak typu'})`,
+      )
+      .join('\n');
 
     const finalPrice = this.getFinalPriceToSend();
 
     const userNotes = contactAndTransportData.additionalNotes?.trim() || '';
-    const officeLabel = this.pickupType === 'OFFICE' ? this.officeNameControl.value?.trim() : null;
-    const officePart = officeLabel ? `***** ${officeLabel.toUpperCase()} *****` : '';
+    const officeLabel =
+      this.pickupType === 'OFFICE'
+        ? this.officeNameControl.value?.trim()
+        : null;
+    const officePart = officeLabel
+      ? `***** ${officeLabel.toUpperCase()} *****`
+      : '';
     const transportNotes = officePart
-      ? (userNotes ? `${officePart}\n${userNotes}` : officePart)
+      ? userNotes
+        ? `${officePart}\n${userNotes}`
+        : officePart
       : userNotes;
 
     const orderData: Record<string, unknown> = {
-      bicycles: bicyclesData.map(bike => ({
+      bicycles: bicyclesData.map((bike) => ({
         brand: bike.brand,
         model: bike.model || '',
-        additionalInfo: bike.description || ''
+        additionalInfo: bike.description || '',
       })),
       email: contactAndTransportData.clientEmail,
       phone: contactAndTransportData.clientPhone,
@@ -699,24 +830,34 @@ export class TransportOrderFormComponent implements OnInit, OnDestroy {
       transportPrice: finalPrice,
       transportNotes,
       additionalNotes: bicycleInfo,
-      discountCoupon: this.finalTransportPrice !== null ? this.discountCouponControl.value : null
+      discountCoupon:
+        this.finalTransportPrice !== null
+          ? this.discountCouponControl.value
+          : null,
     };
 
     if (finalPrice === 0) {
       this.submitting = true;
-      this.transportOrderService.createGuestTransportOrder(orderData).subscribe({
-        next: (response) => {
-          this.submitting = false;
-          const ids = response.orderIds ?? (response.id ? [response.id] : []);
-          this.router.navigate(['/ordersummary'], {
-            queryParams: { orderIds: ids.join(','), token: response.summaryToken }
-          });
-        },
-        error: () => {
-          this.submitting = false;
-          this.notificationService.error(this.i18n.instant('transport_order.validation.submit_error'));
-        }
-      });
+      this.transportOrderService
+        .createGuestTransportOrder(orderData)
+        .subscribe({
+          next: (response) => {
+            this.submitting = false;
+            const ids = response.orderIds ?? (response.id ? [response.id] : []);
+            this.router.navigate(['/ordersummary'], {
+              queryParams: {
+                orderIds: ids.join(','),
+                token: response.summaryToken,
+              },
+            });
+          },
+          error: () => {
+            this.submitting = false;
+            this.notificationService.error(
+              this.i18n.instant('transport_order.validation.submit_error'),
+            );
+          },
+        });
       return;
     }
 
@@ -725,8 +866,8 @@ export class TransportOrderFormComponent implements OnInit, OnDestroy {
         orderType: 'TRANSPORT',
         orderData,
         totalPrice: finalPrice,
-        bikeCount: this.getSelectedBicyclesCount()
-      }
+        bikeCount: this.getSelectedBicyclesCount(),
+      },
     });
   }
 
@@ -768,7 +909,9 @@ export class TransportOrderFormComponent implements OnInit, OnDestroy {
   }
 
   getCurrentForm(): FormGroup {
-    return this.currentStep === 1 ? this.bicyclesForm : this.contactAndTransportForm;
+    return this.currentStep === 1
+      ? this.bicyclesForm
+      : this.contactAndTransportForm;
   }
 
   isStepCompleted(step: number): boolean {
@@ -787,7 +930,7 @@ export class TransportOrderFormComponent implements OnInit, OnDestroy {
     const stepKeys: { [key: number]: string } = {
       1: 'transport_order.steps.bicycle_data',
       2: 'transport_order.steps.contact_transport',
-      3: 'transport_order.steps.summary'
+      3: 'transport_order.steps.summary',
     };
     return this.i18n.instant(stepKeys[step] || '');
   }
@@ -796,7 +939,7 @@ export class TransportOrderFormComponent implements OnInit, OnDestroy {
     const stepKeys: { [key: number]: string } = {
       1: 'transport_order.step_descriptions.bicycle_data',
       2: 'transport_order.step_descriptions.contact_transport',
-      3: 'transport_order.step_descriptions.summary'
+      3: 'transport_order.step_descriptions.summary',
     };
     return this.i18n.instant(stepKeys[step] || '');
   }
@@ -825,7 +968,7 @@ export class TransportOrderFormComponent implements OnInit, OnDestroy {
       firstName: contact.clientFirstName?.trim() || '',
       lastName: contact.clientLastName?.trim() || '',
       email: contact.clientEmail?.trim() || '',
-      phone: contact.clientPhone?.trim() || ''
+      phone: contact.clientPhone?.trim() || '',
     });
   }
 }

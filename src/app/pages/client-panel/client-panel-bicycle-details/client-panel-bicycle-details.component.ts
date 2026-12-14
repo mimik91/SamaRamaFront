@@ -1,21 +1,51 @@
-import { Component, OnInit, inject, ViewChild, ElementRef, HostListener } from '@angular/core';
+import {
+  Component,
+  OnInit,
+  inject,
+  ViewChild,
+  ElementRef,
+  HostListener,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
+import {
+  ReactiveFormsModule,
+  FormBuilder,
+  FormGroup,
+  Validators,
+} from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
-import { BicycleService, GroupedImagesResponse, BicycleImage, ActiveTransportResponse, ActiveServiceOrderCard, ServiceOrderMessage, ServiceOrderDetail } from '../bicycle.service';
+import {
+  BicycleService,
+  GroupedImagesResponse,
+  BicycleImage,
+  ActiveTransportResponse,
+  ActiveServiceOrderCard,
+  ServiceOrderMessage,
+  ServiceOrderDetail,
+} from '../bicycle.service';
 import { Bicycle } from '../../../shared/models/bicycle.model';
-import { RepairPlanResponse, RepairPlanItemResponse } from '../../../shared/models/repair-plan.models';
+import {
+  RepairPlanResponse,
+  RepairPlanItemResponse,
+} from '../../../shared/models/repair-plan.models';
 import { RepairPlanPaymentService } from '../../../shared/services/repair-plan-payment.service';
 import { NotificationService } from '../../../core/notification.service';
-import { ServiceRecord, RepairPlanItemDto } from '../../../service-records/service-record.model';
+import {
+  ServiceRecord,
+  RepairPlanItemDto,
+} from '../../../service-records/service-record.model';
 import { ServiceRecordService } from '../../../service-records/service-record.service';
 import { formatServiceDurationDays } from '../../../service-records/service-duration.util';
 import { EnumerationService } from '../../../core/enumeration.service';
 import { BicycleSelectionService } from '../bicycle-selection.service';
 import { ImageUtilsService } from '../../../core/image-utils.service';
-import { CalendarOrderStatus, getStatusColor } from '../../../shared/models/service-calendar.models';
+import {
+  CalendarOrderStatus,
+  getStatusColor,
+} from '../../../shared/models/service-calendar.models';
 import { getTransportStatusColor } from '../../../core/models/transport-order-status.util';
 import { BookServiceModalComponent } from '../modals/book-service-modal/book-service-modal.component';
 import { StolenBikeAcknowledgmentModalComponent } from '../../../shared/stolen-bike-acknowledgment-modal/stolen-bike-acknowledgment-modal.component';
@@ -23,9 +53,17 @@ import { StolenBikeAcknowledgmentModalComponent } from '../../../shared/stolen-b
 @Component({
   selector: 'app-client-panel-bicycle-details',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, FormsModule, RouterLink, BookServiceModalComponent, StolenBikeAcknowledgmentModalComponent],
+  imports: [
+    CommonModule,
+    ReactiveFormsModule,
+    FormsModule,
+    RouterLink,
+    BookServiceModalComponent,
+    StolenBikeAcknowledgmentModalComponent,
+  ],
   templateUrl: './client-panel-bicycle-details.component.html',
-  styleUrls: ['./client-panel-bicycle-details.component.css']
+  changeDetection: ChangeDetectionStrategy.Eager,
+  styleUrls: ['./client-panel-bicycle-details.component.css'],
 })
 export class ClientPanelDetailsComponent implements OnInit {
   @ViewChild('photoInput') photoInput!: ElementRef<HTMLInputElement>;
@@ -51,7 +89,7 @@ export class ClientPanelDetailsComponent implements OnInit {
     DRAFT: 'Szkic',
     SENT_TO_CLIENT: 'Wysłany do klienta',
     ACCEPTED: 'Zaakceptowany',
-    REJECTED: 'Odrzucony'
+    REJECTED: 'Odrzucony',
   };
 
   formatDuration(hours: number | null | undefined): string {
@@ -133,7 +171,7 @@ export class ClientPanelDetailsComponent implements OnInit {
       type: [''],
       frameMaterial: [''],
       frameNumber: [''],
-      productionDate: ['']
+      productionDate: [''],
     });
   }
 
@@ -141,12 +179,12 @@ export class ClientPanelDetailsComponent implements OnInit {
 
   get mainPhotoUrl(): string | null {
     const photos = this.bicycleImages?.images?.MAIN_PHOTO;
-    return (photos && photos.length > 0) ? photos[0].url : null;
+    return photos && photos.length > 0 ? photos[0].url : null;
   }
 
   get mainPhotoImageId(): number | null {
     const photos = this.bicycleImages?.images?.MAIN_PHOTO;
-    return (photos && photos.length > 0) ? photos[0].imageId : null;
+    return photos && photos.length > 0 ? photos[0].imageId : null;
   }
 
   get galleryImages(): BicycleImage[] {
@@ -157,14 +195,28 @@ export class ClientPanelDetailsComponent implements OnInit {
   }
 
   get galleryUploadLabel(): string {
-    if (!this.isGalleryUploading) return this.activeGalleryTab === 'RECEIPT' ? '+ Dodaj dowód zakupu' : '+ Dodaj zdjęcia';
+    if (!this.isGalleryUploading)
+      return this.activeGalleryTab === 'RECEIPT'
+        ? '+ Dodaj dowód zakupu'
+        : '+ Dodaj zdjęcia';
     return this.galleryUploadTotal > 1
       ? `Dodawanie (${this.galleryUploadCurrent}/${this.galleryUploadTotal})…`
       : 'Dodawanie…';
   }
 
-  readonly transportStepLabels = ['Zamówiony', 'Potwierdzony', 'Rower odebrany', 'Dostarczony do serwisu'];
-  readonly repairStepLabels = ['Zgłoszone', 'Potwierdzone', 'W trakcie', 'Gotowe do odbioru', 'Odebrane'];
+  readonly transportStepLabels = [
+    'Zamówiony',
+    'Potwierdzony',
+    'Rower odebrany',
+    'Dostarczony do serwisu',
+  ];
+  readonly repairStepLabels = [
+    'Zgłoszone',
+    'Potwierdzone',
+    'W trakcie',
+    'Gotowe do odbioru',
+    'Odebrane',
+  ];
 
   private static readonly REPAIR_STEP_BY_STATUS: Record<string, number> = {
     PENDING_CONFIRMATION: 0,
@@ -175,7 +227,7 @@ export class ClientPanelDetailsComponent implements OnInit {
     WAITING_FOR_PARTS: 2,
     AWAITING_CLIENT_DECISION: 2,
     READY_FOR_PICKUP: 3,
-    COMPLETED: 4
+    COMPLETED: 4,
   };
 
   private static readonly TRANSPORT_STEP_BY_STATUS: Record<string, number> = {
@@ -183,19 +235,29 @@ export class ClientPanelDetailsComponent implements OnInit {
     CONFIRMED: 1,
     PICKED_UP: 2,
     ON_THE_WAY: 2,
-    DELIVERED: 3
+    DELIVERED: 3,
   };
 
   get repairStepIndex(): number {
-    return ClientPanelDetailsComponent.REPAIR_STEP_BY_STATUS[this.activeServiceOrder?.status ?? ''] ?? 0;
+    return (
+      ClientPanelDetailsComponent.REPAIR_STEP_BY_STATUS[
+        this.activeServiceOrder?.status ?? ''
+      ] ?? 0
+    );
   }
 
   get transportStepIndex(): number {
-    return ClientPanelDetailsComponent.TRANSPORT_STEP_BY_STATUS[this.activeTransport?.transport?.status ?? ''] ?? 0;
+    return (
+      ClientPanelDetailsComponent.TRANSPORT_STEP_BY_STATUS[
+        this.activeTransport?.transport?.status ?? ''
+      ] ?? 0
+    );
   }
 
   get showTransportCard(): boolean {
-    return !!this.activeTransport?.hasActiveTransport && !this.isTransportDelivered;
+    return (
+      !!this.activeTransport?.hasActiveTransport && !this.isTransportDelivered
+    );
   }
 
   get hasReceipt(): boolean {
@@ -213,7 +275,11 @@ export class ClientPanelDetailsComponent implements OnInit {
   menuOpen = false;
 
   scrollToSection(id: string): void {
-    setTimeout(() => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
+    setTimeout(() =>
+      document
+        .getElementById(id)
+        ?.scrollIntoView({ behavior: 'smooth', block: 'start' }),
+    );
   }
 
   toggleMenu(event: Event): void {
@@ -232,13 +298,15 @@ export class ClientPanelDetailsComponent implements OnInit {
 
   get hasGallery(): boolean {
     return !!(
-      (this.bicycleImages?.images?.GALLERY?.length) ||
-      (this.bicycleImages?.images?.RECEIPT?.length)
+      this.bicycleImages?.images?.GALLERY?.length ||
+      this.bicycleImages?.images?.RECEIPT?.length
     );
   }
 
   get serviceOrderStatusColor(): string {
-    return getStatusColor((this.activeServiceOrder?.status ?? '') as CalendarOrderStatus);
+    return getStatusColor(
+      (this.activeServiceOrder?.status ?? '') as CalendarOrderStatus,
+    );
   }
 
   get transportOrderStatusColor(): string {
@@ -256,7 +324,9 @@ export class ClientPanelDetailsComponent implements OnInit {
     const pickup = this.activeTransport?.transport?.pickupDate;
     if (!proposed || !planned || !pickup) return null;
 
-    const deltaDays = Math.round((new Date(proposed).getTime() - new Date(planned).getTime()) / 86400000);
+    const deltaDays = Math.round(
+      (new Date(proposed).getTime() - new Date(planned).getTime()) / 86400000,
+    );
     if (deltaDays === 0) return null;
 
     const shifted = new Date(pickup);
@@ -270,7 +340,12 @@ export class ClientPanelDetailsComponent implements OnInit {
     if (this.route.snapshot.queryParamMap.get('doplata') === 'ok') {
       // dane karty ładują się już po zaksięgowaniu wpłaty; parametr zdejmujemy, by odświeżenie strony nie powtarzało komunikatu
       this.notificationService.success('Dziękujemy! Wpłata została przyjęta.');
-      this.router.navigate([], { relativeTo: this.route, queryParams: { doplata: null }, queryParamsHandling: 'merge', replaceUrl: true });
+      this.router.navigate([], {
+        relativeTo: this.route,
+        queryParams: { doplata: null },
+        queryParamsHandling: 'merge',
+        replaceUrl: true,
+      });
     }
     const id = this.route.snapshot.paramMap.get('id');
     if (id) {
@@ -283,18 +358,42 @@ export class ClientPanelDetailsComponent implements OnInit {
 
   private loadEnumerations(): void {
     this.enumerationService.getEnumeration('BRAND').subscribe({
-      next: (brands) => { this.brands = brands; this.loadingBrands = false; },
-      error: () => { this.loadingBrands = false; this.notificationService.error('Nie udało się pobrać listy marek rowerów'); }
+      next: (brands) => {
+        this.brands = brands;
+        this.loadingBrands = false;
+      },
+      error: () => {
+        this.loadingBrands = false;
+        this.notificationService.error(
+          'Nie udało się pobrać listy marek rowerów',
+        );
+      },
     });
 
     this.enumerationService.getEnumeration('BIKE_TYPE').subscribe({
-      next: (types) => { this.bikeTypes = types; this.loadingTypes = false; },
-      error: () => { this.loadingTypes = false; this.notificationService.error('Nie udało się pobrać listy typów rowerów'); }
+      next: (types) => {
+        this.bikeTypes = types;
+        this.loadingTypes = false;
+      },
+      error: () => {
+        this.loadingTypes = false;
+        this.notificationService.error(
+          'Nie udało się pobrać listy typów rowerów',
+        );
+      },
     });
 
     this.enumerationService.getEnumeration('FRAME_MATERIAL').subscribe({
-      next: (materials) => { this.frameMaterials = materials; this.loadingMaterials = false; },
-      error: () => { this.loadingMaterials = false; this.notificationService.error('Nie udało się pobrać listy materiałów ram'); }
+      next: (materials) => {
+        this.frameMaterials = materials;
+        this.loadingMaterials = false;
+      },
+      error: () => {
+        this.loadingMaterials = false;
+        this.notificationService.error(
+          'Nie udało się pobrać listy materiałów ram',
+        );
+      },
     });
   }
 
@@ -314,7 +413,7 @@ export class ClientPanelDetailsComponent implements OnInit {
         console.error('Error loading bicycle:', error);
         this.notificationService.error('Nie udało się załadować danych roweru');
         this.loading = false;
-      }
+      },
     });
   }
 
@@ -327,29 +426,44 @@ export class ClientPanelDetailsComponent implements OnInit {
     }
     const section = params.get('sekcja');
     if (section === 'historia' || section === 'dokumenty') {
-      setTimeout(() => document.getElementById(section)?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 300);
+      setTimeout(
+        () =>
+          document
+            .getElementById(section)
+            ?.scrollIntoView({ behavior: 'smooth', block: 'start' }),
+        300,
+      );
     }
   }
 
   loadBicycleStatus(bicycleId: number): void {
     this.bicycleService.getActiveBicycleTransport(bicycleId).subscribe({
-      next: (response) => { this.activeTransport = response; },
-      error: () => { this.activeTransport = null; }
+      next: (response) => {
+        this.activeTransport = response;
+      },
+      error: () => {
+        this.activeTransport = null;
+      },
     });
 
     this.bicycleService.getActiveServiceOrders().subscribe({
       next: (orders) => {
-        this.activeServiceOrder = orders.find(o => o.bicycleId != null
-          ? o.bicycleId === bicycleId
-          : o.bicycleBrand === this.bicycle?.brand && o.bicycleModel === this.bicycle?.model
-        ) ?? null;
+        this.activeServiceOrder =
+          orders.find((o) =>
+            o.bicycleId != null
+              ? o.bicycleId === bicycleId
+              : o.bicycleBrand === this.bicycle?.brand &&
+                o.bicycleModel === this.bicycle?.model,
+          ) ?? null;
         // Aktywne zlecenie jest zawsze rozwinięte (plan naprawy i wiadomości obok siebie)
         if (this.activeServiceOrder && !this.isServiceOrderExpanded) {
           this.isServiceOrderExpanded = true;
           this.loadServiceOrderDetails(this.activeServiceOrder.id);
         }
       },
-      error: () => { this.activeServiceOrder = null; }
+      error: () => {
+        this.activeServiceOrder = null;
+      },
     });
   }
 
@@ -371,8 +485,12 @@ export class ClientPanelDetailsComponent implements OnInit {
     this.repairPlanPackageExcluded = false;
 
     this.bicycleService.getServiceOrderDetail(orderId).subscribe({
-      next: (detail) => { this.serviceOrderDetail = detail; },
-      error: () => { this.serviceOrderDetail = null; }
+      next: (detail) => {
+        this.serviceOrderDetail = detail;
+      },
+      error: () => {
+        this.serviceOrderDetail = null;
+      },
     });
 
     this.bicycleService.getServiceOrderMessages(orderId).subscribe({
@@ -381,25 +499,41 @@ export class ClientPanelDetailsComponent implements OnInit {
         this.serviceOrderUnreadCount = response.unreadCount;
         this.isLoadingServiceOrderDetail = false;
         if (response.unreadCount > 0) {
-          this.bicycleService.markServiceOrderMessagesAsRead(orderId).subscribe();
+          this.bicycleService
+            .markServiceOrderMessagesAsRead(orderId)
+            .subscribe();
         }
       },
-      error: () => { this.isLoadingServiceOrderDetail = false; }
+      error: () => {
+        this.isLoadingServiceOrderDetail = false;
+      },
     });
 
     this.bicycleService.getServiceOrderImages(orderId).subscribe({
-      next: (images) => { this.serviceOrderImages = images; },
-      error: () => { this.serviceOrderImages = []; }
+      next: (images) => {
+        this.serviceOrderImages = images;
+      },
+      error: () => {
+        this.serviceOrderImages = [];
+      },
     });
 
     this.bicycleService.getRepairPlan(orderId).subscribe({
-      next: (plan) => { this.repairPlan = plan; },
-      error: () => { this.repairPlan = null; }
+      next: (plan) => {
+        this.repairPlan = plan;
+      },
+      error: () => {
+        this.repairPlan = null;
+      },
     });
   }
 
   get repairPlanAwaitingDecision(): boolean {
-    return !!this.repairPlan && this.repairPlan.status === 'SENT_TO_CLIENT' && this.repairPlan.requiresConfirmation;
+    return (
+      !!this.repairPlan &&
+      this.repairPlan.status === 'SENT_TO_CLIENT' &&
+      this.repairPlan.requiresConfirmation
+    );
   }
 
   /** Plan serwisu ekspresowego: pakiet jest opłacony przy rezerwacji, klient płaci tylko za dodatki. */
@@ -413,38 +547,54 @@ export class ClientPanelDetailsComponent implements OnInit {
     if (!plan) return 0;
     if (this.isEditingRepairPlanItems) {
       const sum = plan.items
-        .filter(item => !this.excludedRepairPlanItemIds.has(item.id))
+        .filter((item) => !this.excludedRepairPlanItemIds.has(item.id))
         .reduce((acc, item) => acc + item.price, 0);
       return Math.round(sum * 100) / 100;
     }
-    const total = (plan.customTotal ?? plan.calculatedTotal) - (plan.packagePriceSnapshot ?? 0);
+    const total =
+      (plan.customTotal ?? plan.calculatedTotal) -
+      (plan.packagePriceSnapshot ?? 0);
     return Math.max(0, Math.round(total * 100) / 100);
   }
 
   /** Klient ma do wyboru „zapłać teraz / później" tylko, gdy po potwierdzeniu są dodatki do opłacenia. */
   get repairPlanNeedsPayment(): boolean {
-    return this.isExpressRepairPlan && this.repairPlanAwaitingDecision && this.repairPlanExtrasPreview > 0;
+    return (
+      this.isExpressRepairPlan &&
+      this.repairPlanAwaitingDecision &&
+      this.repairPlanExtrasPreview > 0
+    );
   }
 
   get isEditingRepairPlanItems(): boolean {
-    return this.excludedRepairPlanItemIds.size > 0 || this.repairPlanPackageExcluded;
+    return (
+      this.excludedRepairPlanItemIds.size > 0 || this.repairPlanPackageExcluded
+    );
   }
 
   get repairPlanPartItems(): RepairPlanItemResponse[] {
-    return this.repairPlan?.items.filter(i => i.type === 'PART') ?? [];
+    return this.repairPlan?.items.filter((i) => i.type === 'PART') ?? [];
   }
 
   get repairPlanServiceItems(): RepairPlanItemResponse[] {
-    return this.repairPlan?.items.filter(i => i.type === 'SERVICE') ?? [];
+    return this.repairPlan?.items.filter((i) => i.type === 'SERVICE') ?? [];
   }
 
-  filterHistoryItemsByType(items: RepairPlanItemDto[], type: 'PART' | 'SERVICE'): RepairPlanItemDto[] {
-    return items.filter(i => i.type === type);
+  filterHistoryItemsByType(
+    items: RepairPlanItemDto[],
+    type: 'PART' | 'SERVICE',
+  ): RepairPlanItemDto[] {
+    return items.filter((i) => i.type === type);
   }
 
   get repairPlanHasDiscount(): boolean {
     const plan = this.repairPlan;
-    return !this.isEditingRepairPlanItems && !!plan && plan.customTotal != null && plan.customTotal < plan.calculatedTotal;
+    return (
+      !this.isEditingRepairPlanItems &&
+      !!plan &&
+      plan.customTotal != null &&
+      plan.customTotal < plan.calculatedTotal
+    );
   }
 
   get repairPlanPreviewTotal(): number {
@@ -453,9 +603,11 @@ export class ClientPanelDetailsComponent implements OnInit {
     if (!this.isEditingRepairPlanItems) {
       return plan.customTotal ?? plan.calculatedTotal;
     }
-    const packagePrice = this.repairPlanPackageExcluded ? 0 : (plan.packagePriceSnapshot ?? 0);
+    const packagePrice = this.repairPlanPackageExcluded
+      ? 0
+      : (plan.packagePriceSnapshot ?? 0);
     const itemsSum = plan.items
-      .filter(item => !this.excludedRepairPlanItemIds.has(item.id))
+      .filter((item) => !this.excludedRepairPlanItemIds.has(item.id))
       .reduce((sum, item) => sum + item.price, 0);
     return packagePrice + itemsSum;
   }
@@ -463,8 +615,8 @@ export class ClientPanelDetailsComponent implements OnInit {
   parseRepairPlanPackageItems(description: string | null): string[] {
     return (description ?? '')
       .split('\n')
-      .map(line => line.replace(/^[-–•]\s*/, '').trim())
-      .filter(line => line.length > 0);
+      .map((line) => line.replace(/^[-–•]\s*/, '').trim())
+      .filter((line) => line.length > 0);
   }
 
   isRepairPlanItemExcluded(itemId: number): boolean {
@@ -495,36 +647,51 @@ export class ClientPanelDetailsComponent implements OnInit {
     this.isDecidingRepairPlan = true;
     const excludedItemIds = Array.from(this.excludedRepairPlanItemIds);
     const excludePackage = this.repairPlanPackageExcluded;
-    this.bicycleService.confirmRepairPlan(this.activeServiceOrder.id, excludedItemIds, excludePackage, mode === 'later').subscribe({
-      next: (response) => {
-        const plan = this.repairPlan;
-        if (response?.plan) {
-          // odpowiedź serwera ma aktualne flagi wykreśleń, sumy i kwotę „do zapłaty"
-          this.repairPlan = response.plan;
-        } else if (plan) {
-          plan.status = 'ACCEPTED';
-          if (excludedItemIds.length > 0 || excludePackage) {
-            plan.items.forEach(item => { item.excluded = excludedItemIds.includes(item.id); });
-            plan.packageExcluded = excludePackage;
-            plan.customTotal = null;
+    this.bicycleService
+      .confirmRepairPlan(
+        this.activeServiceOrder.id,
+        excludedItemIds,
+        excludePackage,
+        mode === 'later',
+      )
+      .subscribe({
+        next: (response) => {
+          const plan = this.repairPlan;
+          if (response?.plan) {
+            // odpowiedź serwera ma aktualne flagi wykreśleń, sumy i kwotę „do zapłaty"
+            this.repairPlan = response.plan;
+          } else if (plan) {
+            plan.status = 'ACCEPTED';
+            if (excludedItemIds.length > 0 || excludePackage) {
+              plan.items.forEach((item) => {
+                item.excluded = excludedItemIds.includes(item.id);
+              });
+              plan.packageExcluded = excludePackage;
+              plan.customTotal = null;
+            }
           }
-        }
-        this.isDecidingRepairPlan = false;
-        const amountDue = response?.amountDue ?? 0;
-        if (mode === 'now' && amountDue > 0) {
-          this.notificationService.success('Plan naprawy potwierdzony. Przechodzimy do płatności…');
-          this.payRepairPlanDue(true);
-        } else if (mode === 'later' && amountDue > 0) {
-          this.notificationService.success('Plan naprawy potwierdzony. Dopłatę możesz opłacić później z tej karty.');
-        } else {
-          this.notificationService.success('Plan naprawy potwierdzony.');
-        }
-      },
-      error: (err) => {
-        this.isDecidingRepairPlan = false;
-        this.notificationService.error(err.error?.message || 'Nie udało się potwierdzić planu naprawy.');
-      }
-    });
+          this.isDecidingRepairPlan = false;
+          const amountDue = response?.amountDue ?? 0;
+          if (mode === 'now' && amountDue > 0) {
+            this.notificationService.success(
+              'Plan naprawy potwierdzony. Przechodzimy do płatności…',
+            );
+            this.payRepairPlanDue(true);
+          } else if (mode === 'later' && amountDue > 0) {
+            this.notificationService.success(
+              'Plan naprawy potwierdzony. Dopłatę możesz opłacić później z tej karty.',
+            );
+          } else {
+            this.notificationService.success('Plan naprawy potwierdzony.');
+          }
+        },
+        error: (err) => {
+          this.isDecidingRepairPlan = false;
+          this.notificationService.error(
+            err.error?.message || 'Nie udało się potwierdzić planu naprawy.',
+          );
+        },
+      });
   }
 
   /** Przekierowanie do PayU z dopłatą do planu naprawy; kwotę wylicza backend z bazy. */
@@ -533,16 +700,21 @@ export class ClientPanelDetailsComponent implements OnInit {
 
     this.isPayingRepairPlan = true;
     const returnUrl = this.router.url.split('?')[0];
-    this.repairPlanPayment.pay({ orderId: this.activeServiceOrder.id }, returnUrl).subscribe({
-      // po sukcesie przeglądarka przechodzi do PayU (strona się przeładowuje)
-      error: (err) => {
-        this.isPayingRepairPlan = false;
-        const reason = err.error?.message || 'Nie udało się uruchomić płatności.';
-        this.notificationService.error(afterConfirm
-          ? `Plan został potwierdzony, ale płatność się nie rozpoczęła: ${reason} Użyj przycisku „Zapłać teraz" poniżej.`
-          : `${reason} Spróbuj ponownie lub skontaktuj się z nami.`);
-      }
-    });
+    this.repairPlanPayment
+      .pay({ orderId: this.activeServiceOrder.id }, returnUrl)
+      .subscribe({
+        // po sukcesie przeglądarka przechodzi do PayU (strona się przeładowuje)
+        error: (err) => {
+          this.isPayingRepairPlan = false;
+          const reason =
+            err.error?.message || 'Nie udało się uruchomić płatności.';
+          this.notificationService.error(
+            afterConfirm
+              ? `Plan został potwierdzony, ale płatność się nie rozpoczęła: ${reason} Użyj przycisku „Zapłać teraz" poniżej.`
+              : `${reason} Spróbuj ponownie lub skontaktuj się z nami.`,
+          );
+        },
+      });
   }
 
   openRejectReasonModal(): void {
@@ -565,16 +737,23 @@ export class ClientPanelDetailsComponent implements OnInit {
       return;
     }
 
-    this.bicycleService.sendServiceOrderMessage(this.activeServiceOrder.id, `Powód odrzucenia planu naprawy: ${reason}`).subscribe({
-      next: (msg) => {
-        this.serviceOrderMessages = [...this.serviceOrderMessages, msg];
-        this.rejectRepairPlan();
-      },
-      error: () => {
-        this.notificationService.error('Nie udało się wysłać powodu odrzucenia, ale plan zostanie odrzucony.');
-        this.rejectRepairPlan();
-      }
-    });
+    this.bicycleService
+      .sendServiceOrderMessage(
+        this.activeServiceOrder.id,
+        `Powód odrzucenia planu naprawy: ${reason}`,
+      )
+      .subscribe({
+        next: (msg) => {
+          this.serviceOrderMessages = [...this.serviceOrderMessages, msg];
+          this.rejectRepairPlan();
+        },
+        error: () => {
+          this.notificationService.error(
+            'Nie udało się wysłać powodu odrzucenia, ale plan zostanie odrzucony.',
+          );
+          this.rejectRepairPlan();
+        },
+      });
   }
 
   private rejectRepairPlan(): void {
@@ -589,44 +768,71 @@ export class ClientPanelDetailsComponent implements OnInit {
       },
       error: (err) => {
         this.isDecidingRepairPlan = false;
-        this.notificationService.error(err.error?.message || 'Nie udało się odrzucić planu naprawy.');
-      }
+        this.notificationService.error(
+          err.error?.message || 'Nie udało się odrzucić planu naprawy.',
+        );
+      },
     });
   }
 
   acceptProposedDate(): void {
-    if (!this.activeServiceOrder || this.isAcceptingProposedDate || this.isRejectingProposedDate) return;
+    if (
+      !this.activeServiceOrder ||
+      this.isAcceptingProposedDate ||
+      this.isRejectingProposedDate
+    )
+      return;
 
     this.isAcceptingProposedDate = true;
-    this.bicycleService.acceptProposedDate(this.activeServiceOrder.id).subscribe({
-      next: () => {
-        this.isAcceptingProposedDate = false;
-        this.notificationService.success('Nowa data wizyty została potwierdzona.');
-        if (this.bicycle) this.loadBicycleStatus(this.bicycle.id);
-      },
-      error: (err) => {
-        this.isAcceptingProposedDate = false;
-        this.notificationService.error(err.error?.message || 'Nie udało się potwierdzić nowej daty.');
-      }
-    });
+    this.bicycleService
+      .acceptProposedDate(this.activeServiceOrder.id)
+      .subscribe({
+        next: () => {
+          this.isAcceptingProposedDate = false;
+          this.notificationService.success(
+            'Nowa data wizyty została potwierdzona.',
+          );
+          if (this.bicycle) this.loadBicycleStatus(this.bicycle.id);
+        },
+        error: (err) => {
+          this.isAcceptingProposedDate = false;
+          this.notificationService.error(
+            err.error?.message || 'Nie udało się potwierdzić nowej daty.',
+          );
+        },
+      });
   }
 
   rejectProposedDate(): void {
-    if (!this.activeServiceOrder || this.isAcceptingProposedDate || this.isRejectingProposedDate) return;
-    if (!confirm('Czy na pewno chcesz odrzucić nowy termin? Rezerwacja zostanie anulowana.')) return;
+    if (
+      !this.activeServiceOrder ||
+      this.isAcceptingProposedDate ||
+      this.isRejectingProposedDate
+    )
+      return;
+    if (
+      !confirm(
+        'Czy na pewno chcesz odrzucić nowy termin? Rezerwacja zostanie anulowana.',
+      )
+    )
+      return;
 
     this.isRejectingProposedDate = true;
-    this.bicycleService.rejectProposedDate(this.activeServiceOrder.id).subscribe({
-      next: () => {
-        this.isRejectingProposedDate = false;
-        this.notificationService.success('Rezerwacja została anulowana.');
-        if (this.bicycle) this.loadBicycleStatus(this.bicycle.id);
-      },
-      error: (err) => {
-        this.isRejectingProposedDate = false;
-        this.notificationService.error(err.error?.message || 'Nie udało się odrzucić nowej daty.');
-      }
-    });
+    this.bicycleService
+      .rejectProposedDate(this.activeServiceOrder.id)
+      .subscribe({
+        next: () => {
+          this.isRejectingProposedDate = false;
+          this.notificationService.success('Rezerwacja została anulowana.');
+          if (this.bicycle) this.loadBicycleStatus(this.bicycle.id);
+        },
+        error: (err) => {
+          this.isRejectingProposedDate = false;
+          this.notificationService.error(
+            err.error?.message || 'Nie udało się odrzucić nowej daty.',
+          );
+        },
+      });
   }
 
   sendServiceOrderMessage(): void {
@@ -634,17 +840,19 @@ export class ClientPanelDetailsComponent implements OnInit {
     if (!content || !this.activeServiceOrder || this.isSendingMessage) return;
 
     this.isSendingMessage = true;
-    this.bicycleService.sendServiceOrderMessage(this.activeServiceOrder.id, content).subscribe({
-      next: (msg) => {
-        this.serviceOrderMessages = [...this.serviceOrderMessages, msg];
-        this.newMessageContent = '';
-        this.isSendingMessage = false;
-      },
-      error: () => {
-        this.notificationService.error('Nie udało się wysłać wiadomości');
-        this.isSendingMessage = false;
-      }
-    });
+    this.bicycleService
+      .sendServiceOrderMessage(this.activeServiceOrder.id, content)
+      .subscribe({
+        next: (msg) => {
+          this.serviceOrderMessages = [...this.serviceOrderMessages, msg];
+          this.newMessageContent = '';
+          this.isSendingMessage = false;
+        },
+        error: () => {
+          this.notificationService.error('Nie udało się wysłać wiadomości');
+          this.isSendingMessage = false;
+        },
+      });
   }
 
   loadBicycleImages(bicycleId: number): void {
@@ -657,7 +865,7 @@ export class ClientPanelDetailsComponent implements OnInit {
           console.error('Error loading bicycle images:', error);
         }
         this.bicycleImages = null;
-      }
+      },
     });
   }
 
@@ -673,7 +881,7 @@ export class ClientPanelDetailsComponent implements OnInit {
           console.error('Error loading service records:', error);
           this.errorMessage = 'Nie udało się załadować historii serwisowej';
         }
-      }
+      },
     });
   }
 
@@ -693,14 +901,14 @@ export class ClientPanelDetailsComponent implements OnInit {
         type: this.bicycle.type,
         frameMaterial: this.bicycle.frameMaterial,
         frameNumber: this.bicycle.frameNumber || '',
-        productionDate: this.formatDateForForm(this.bicycle.productionDate)
+        productionDate: this.formatDateForForm(this.bicycle.productionDate),
       });
     }
   }
 
   isFieldInvalid(fieldName: string): boolean {
     const field = this.bicycleForm.get(fieldName);
-    return field ? (field.invalid && (field.dirty || field.touched)) : false;
+    return field ? field.invalid && (field.dirty || field.touched) : false;
   }
 
   startEditing(): void {
@@ -709,7 +917,10 @@ export class ClientPanelDetailsComponent implements OnInit {
 
     setTimeout(() => {
       if (this.editFormElement) {
-        this.editFormElement.nativeElement.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        this.editFormElement.nativeElement.scrollIntoView({
+          behavior: 'smooth',
+          block: 'start',
+        });
       }
     }, 100);
   }
@@ -737,7 +948,9 @@ export class ClientPanelDetailsComponent implements OnInit {
       }
 
       this.selectedFile = file;
-      this.imageUtils.createPreviewUrl(file).then(url => { this.previewUrl = url; });
+      this.imageUtils.createPreviewUrl(file).then((url) => {
+        this.previewUrl = url;
+      });
     }
   }
 
@@ -753,7 +966,9 @@ export class ClientPanelDetailsComponent implements OnInit {
 
       const validation = this.imageUtils.validateImage(file);
       if (!validation.valid) {
-        this.notificationService.error(validation.error || 'Nieprawidłowy plik');
+        this.notificationService.error(
+          validation.error || 'Nieprawidłowy plik',
+        );
         return;
       }
 
@@ -785,24 +1000,31 @@ export class ClientPanelDetailsComponent implements OnInit {
       if (validation.valid) {
         validFiles.push(file);
       } else {
-        this.notificationService.error(`"${file.name}": ${validation.error || 'Nieprawidłowy plik'}`);
+        this.notificationService.error(
+          `"${file.name}": ${validation.error || 'Nieprawidłowy plik'}`,
+        );
       }
     }
 
-    if (validFiles.length === 0) { input.value = ''; return; }
+    if (validFiles.length === 0) {
+      input.value = '';
+      return;
+    }
 
     // Enforce limit
     let filesToUpload = validFiles;
     if (limit !== undefined) {
       const available = limit - currentCount;
       if (available <= 0) {
-        this.notificationService.error(`Osiągnięto limit zdjęć (${limit}) dla tej kategorii`);
+        this.notificationService.error(
+          `Osiągnięto limit zdjęć (${limit}) dla tej kategorii`,
+        );
         input.value = '';
         return;
       }
       if (validFiles.length > available) {
         this.notificationService.warning(
-          `Można dodać jeszcze ${available} z ${validFiles.length} wybranych zdjęć (limit: ${limit})`
+          `Można dodać jeszcze ${available} z ${validFiles.length} wybranych zdjęć (limit: ${limit})`,
         );
         filesToUpload = validFiles.slice(0, available);
       }
@@ -816,7 +1038,12 @@ export class ClientPanelDetailsComponent implements OnInit {
     let failed = 0;
     for (let i = 0; i < filesToUpload.length; i++) {
       try {
-        await this.uploadGalleryPhotoToR2(this.bicycle.id, filesToUpload[i], type, currentCount + i);
+        await this.uploadGalleryPhotoToR2(
+          this.bicycle.id,
+          filesToUpload[i],
+          type,
+          currentCount + i,
+        );
         uploaded++;
       } catch (error) {
         console.error('Error uploading gallery photo:', error);
@@ -826,9 +1053,13 @@ export class ClientPanelDetailsComponent implements OnInit {
     }
 
     if (uploaded > 0 && failed === 0) {
-      this.notificationService.success(uploaded === 1 ? 'Zdjęcie zostało dodane' : `Dodano ${uploaded} zdjęć`);
+      this.notificationService.success(
+        uploaded === 1 ? 'Zdjęcie zostało dodane' : `Dodano ${uploaded} zdjęć`,
+      );
     } else if (uploaded > 0) {
-      this.notificationService.warning(`Dodano ${uploaded} z ${filesToUpload.length} zdjęć`);
+      this.notificationService.warning(
+        `Dodano ${uploaded} z ${filesToUpload.length} zdjęć`,
+      );
     } else {
       this.notificationService.error('Nie udało się dodać zdjęć');
     }
@@ -840,16 +1071,22 @@ export class ClientPanelDetailsComponent implements OnInit {
     input.value = '';
   }
 
-  private async uploadGalleryPhotoToR2(bicycleId: number, file: File, type: 'GALLERY' | 'RECEIPT', displayOrder?: number): Promise<void> {
+  private async uploadGalleryPhotoToR2(
+    bicycleId: number,
+    file: File,
+    type: 'GALLERY' | 'RECEIPT',
+    displayOrder?: number,
+  ): Promise<void> {
     const compressedFile = await this.imageUtils.compressImage(file, {
       maxWidth: 1920,
       maxHeight: 1920,
       quality: 0.85,
-      outputFormat: 'webp'
+      outputFormat: 'webp',
     });
 
     const dimensions = await this.imageUtils.getImageDimensions(compressedFile);
-    const order = displayOrder ?? (this.bicycleImages?.images?.[type]?.length ?? 0);
+    const order =
+      displayOrder ?? this.bicycleImages?.images?.[type]?.length ?? 0;
 
     const uploadResponse = await firstValueFrom(
       this.bicycleService.generateImageUploadUrl(bicycleId, {
@@ -860,19 +1097,26 @@ export class ClientPanelDetailsComponent implements OnInit {
         height: dimensions.height,
         weight: Math.round(compressedFile.size / 1024),
         sizeBytes: compressedFile.size,
-        displayOrder: order
-      })
+        displayOrder: order,
+      }),
     );
 
     if (!uploadResponse || !uploadResponse.uploadUrl) {
       throw new Error('Nie udało się wygenerować URL do uploadu');
     }
 
-    await this.bicycleService.uploadToR2(uploadResponse.uploadUrl, compressedFile);
+    await this.bicycleService.uploadToR2(
+      uploadResponse.uploadUrl,
+      compressedFile,
+    );
   }
 
   confirmDeletePhoto(): void {
-    if (confirm('Czy chcesz usunąć zdjęcie główne? Tej operacji nie można cofnąć.')) {
+    if (
+      confirm(
+        'Czy chcesz usunąć zdjęcie główne? Tej operacji nie można cofnąć.',
+      )
+    ) {
       this.deletePhoto();
     }
   }
@@ -885,20 +1129,22 @@ export class ClientPanelDetailsComponent implements OnInit {
 
     this.isPhotoDeleting = true;
 
-    this.bicycleService.deleteBicycleImageById(this.bicycle.id, imageId).subscribe({
-      next: () => {
-        this.notificationService.success('Zdjęcie zostało usunięte');
-        if (this.bicycleImages?.images) {
-          this.bicycleImages.images.MAIN_PHOTO = [];
-        }
-        this.isPhotoDeleting = false;
-      },
-      error: (error: any) => {
-        console.error('Error deleting photo:', error);
-        this.notificationService.error('Nie udało się usunąć zdjęcia');
-        this.isPhotoDeleting = false;
-      }
-    });
+    this.bicycleService
+      .deleteBicycleImageById(this.bicycle.id, imageId)
+      .subscribe({
+        next: () => {
+          this.notificationService.success('Zdjęcie zostało usunięte');
+          if (this.bicycleImages?.images) {
+            this.bicycleImages.images.MAIN_PHOTO = [];
+          }
+          this.isPhotoDeleting = false;
+        },
+        error: (error: any) => {
+          console.error('Error deleting photo:', error);
+          this.notificationService.error('Nie udało się usunąć zdjęcia');
+          this.isPhotoDeleting = false;
+        },
+      });
   }
 
   onSubmit(): void {
@@ -910,7 +1156,11 @@ export class ClientPanelDetailsComponent implements OnInit {
 
     let productionDate = this.bicycleForm.value.productionDate;
 
-    if (productionDate && typeof productionDate === 'string' && productionDate.trim() !== '') {
+    if (
+      productionDate &&
+      typeof productionDate === 'string' &&
+      productionDate.trim() !== ''
+    ) {
       try {
         productionDate = new Date(productionDate).toISOString().split('T')[0];
       } catch (e) {
@@ -927,33 +1177,45 @@ export class ClientPanelDetailsComponent implements OnInit {
       type: this.bicycleForm.value.type || null,
       frameMaterial: this.bicycleForm.value.frameMaterial || null,
       productionDate: productionDate,
-      frameNumber: this.bicycleForm.value.frameNumber || null
+      frameNumber: this.bicycleForm.value.frameNumber || null,
     };
 
-    const isComplete = !!(this.bicycleForm.value.frameNumber || this.bicycle.frameNumber);
+    const isComplete = !!(
+      this.bicycleForm.value.frameNumber || this.bicycle.frameNumber
+    );
 
-    this.bicycleService.updateBicycle(this.bicycle.id, bicycleData, isComplete).subscribe({
-      next: async () => {
-        if (this.selectedFile) {
-          try {
-            await this.uploadPhotoToR2(this.bicycle!.id, this.selectedFile);
-            this.notificationService.success('Dane roweru zostały zaktualizowane, wraz ze zdjęciem');
-          } catch (error) {
-            console.error('Error uploading photo:', error);
-            this.notificationService.warning('Dane roweru zostały zaktualizowane, ale nie udało się dodać zdjęcia');
+    this.bicycleService
+      .updateBicycle(this.bicycle.id, bicycleData, isComplete)
+      .subscribe({
+        next: async () => {
+          if (this.selectedFile) {
+            try {
+              await this.uploadPhotoToR2(this.bicycle!.id, this.selectedFile);
+              this.notificationService.success(
+                'Dane roweru zostały zaktualizowane, wraz ze zdjęciem',
+              );
+            } catch (error) {
+              console.error('Error uploading photo:', error);
+              this.notificationService.warning(
+                'Dane roweru zostały zaktualizowane, ale nie udało się dodać zdjęcia',
+              );
+            }
+            this.finishUpdate();
+          } else {
+            this.notificationService.success(
+              'Dane roweru zostały zaktualizowane',
+            );
+            this.finishUpdate();
           }
-          this.finishUpdate();
-        } else {
-          this.notificationService.success('Dane roweru zostały zaktualizowane');
-          this.finishUpdate();
-        }
-      },
-      error: (errorMsg: any) => {
-        console.error('Error updating bicycle:', errorMsg);
-        this.notificationService.error('Nie udało się zaktualizować danych roweru');
-        this.isSubmitting = false;
-      }
-    });
+        },
+        error: (errorMsg: any) => {
+          console.error('Error updating bicycle:', errorMsg);
+          this.notificationService.error(
+            'Nie udało się zaktualizować danych roweru',
+          );
+          this.isSubmitting = false;
+        },
+      });
   }
 
   private async uploadPhotoToR2(bicycleId: number, file: File): Promise<void> {
@@ -961,7 +1223,7 @@ export class ClientPanelDetailsComponent implements OnInit {
       maxWidth: 1920,
       maxHeight: 1920,
       quality: 0.85,
-      outputFormat: 'webp'
+      outputFormat: 'webp',
     });
 
     const dimensions = await this.imageUtils.getImageDimensions(compressedFile);
@@ -969,7 +1231,7 @@ export class ClientPanelDetailsComponent implements OnInit {
     console.log('[BicycleDetails] Uploading photo:', {
       originalSize: this.imageUtils.formatFileSize(file.size),
       compressedSize: this.imageUtils.formatFileSize(compressedFile.size),
-      dimensions: `${dimensions.width}x${dimensions.height}`
+      dimensions: `${dimensions.width}x${dimensions.height}`,
     });
 
     const uploadResponse = await firstValueFrom(
@@ -981,15 +1243,18 @@ export class ClientPanelDetailsComponent implements OnInit {
         height: dimensions.height,
         weight: Math.round(compressedFile.size / 1024),
         sizeBytes: compressedFile.size,
-        displayOrder: 0
-      })
+        displayOrder: 0,
+      }),
     );
 
     if (!uploadResponse || !uploadResponse.uploadUrl) {
       throw new Error('Nie udało się wygenerować URL do uploadu');
     }
 
-    await this.bicycleService.uploadToR2(uploadResponse.uploadUrl, compressedFile);
+    await this.bicycleService.uploadToR2(
+      uploadResponse.uploadUrl,
+      compressedFile,
+    );
   }
 
   finishUpdate(): void {
@@ -1022,7 +1287,9 @@ export class ClientPanelDetailsComponent implements OnInit {
 
   lightboxPrev(event: Event): void {
     event.stopPropagation();
-    this.lightboxIndex = (this.lightboxIndex - 1 + this.galleryImages.length) % this.galleryImages.length;
+    this.lightboxIndex =
+      (this.lightboxIndex - 1 + this.galleryImages.length) %
+      this.galleryImages.length;
   }
 
   lightboxNext(event: Event): void {
@@ -1032,14 +1299,23 @@ export class ClientPanelDetailsComponent implements OnInit {
 
   onLightboxKey(event: KeyboardEvent): void {
     if (event.key === 'Escape') this.closeLightbox();
-    if (event.key === 'ArrowLeft') this.lightboxIndex = (this.lightboxIndex - 1 + this.galleryImages.length) % this.galleryImages.length;
-    if (event.key === 'ArrowRight') this.lightboxIndex = (this.lightboxIndex + 1) % this.galleryImages.length;
+    if (event.key === 'ArrowLeft')
+      this.lightboxIndex =
+        (this.lightboxIndex - 1 + this.galleryImages.length) %
+        this.galleryImages.length;
+    if (event.key === 'ArrowRight')
+      this.lightboxIndex = (this.lightboxIndex + 1) % this.galleryImages.length;
   }
 
   @HostListener('document:keydown', ['$event'])
   onDocumentKey(event: KeyboardEvent): void {
-    if (this.soLightboxOpen) { this.onSoLightboxKey(event); return; }
-    if (this.lightboxOpen) { this.onLightboxKey(event); }
+    if (this.soLightboxOpen) {
+      this.onSoLightboxKey(event);
+      return;
+    }
+    if (this.lightboxOpen) {
+      this.onLightboxKey(event);
+    }
   }
 
   openSoLightbox(index: number): void {
@@ -1053,23 +1329,33 @@ export class ClientPanelDetailsComponent implements OnInit {
 
   soLightboxPrev(event: Event): void {
     event.stopPropagation();
-    this.soLightboxIndex = (this.soLightboxIndex - 1 + this.serviceOrderImages.length) % this.serviceOrderImages.length;
+    this.soLightboxIndex =
+      (this.soLightboxIndex - 1 + this.serviceOrderImages.length) %
+      this.serviceOrderImages.length;
   }
 
   soLightboxNext(event: Event): void {
     event.stopPropagation();
-    this.soLightboxIndex = (this.soLightboxIndex + 1) % this.serviceOrderImages.length;
+    this.soLightboxIndex =
+      (this.soLightboxIndex + 1) % this.serviceOrderImages.length;
   }
 
   onSoLightboxKey(event: KeyboardEvent): void {
     if (event.key === 'Escape') this.closeSoLightbox();
-    if (event.key === 'ArrowLeft') this.soLightboxIndex = (this.soLightboxIndex - 1 + this.serviceOrderImages.length) % this.serviceOrderImages.length;
-    if (event.key === 'ArrowRight') this.soLightboxIndex = (this.soLightboxIndex + 1) % this.serviceOrderImages.length;
+    if (event.key === 'ArrowLeft')
+      this.soLightboxIndex =
+        (this.soLightboxIndex - 1 + this.serviceOrderImages.length) %
+        this.serviceOrderImages.length;
+    if (event.key === 'ArrowRight')
+      this.soLightboxIndex =
+        (this.soLightboxIndex + 1) % this.serviceOrderImages.length;
   }
 
   confirmDeleteLightboxImage(event: Event): void {
     event.stopPropagation();
-    if (confirm('Czy chcesz usunąć to zdjęcie? Tej operacji nie można cofnąć.')) {
+    if (
+      confirm('Czy chcesz usunąć to zdjęcie? Tej operacji nie można cofnąć.')
+    ) {
       this.deleteLightboxImage();
     }
   }
@@ -1082,24 +1368,26 @@ export class ClientPanelDetailsComponent implements OnInit {
 
     this.isLightboxDeleting = true;
 
-    this.bicycleService.deleteBicycleImageById(this.bicycle.id, image.imageId).subscribe({
-      next: () => {
-        this.notificationService.success('Zdjęcie zostało usunięte');
-        this.loadBicycleImages(this.bicycle!.id);
-        const remaining = this.galleryImages.length - 1;
-        if (remaining === 0) {
-          this.closeLightbox();
-        } else {
-          this.lightboxIndex = Math.min(this.lightboxIndex, remaining - 1);
-        }
-        this.isLightboxDeleting = false;
-      },
-      error: (error: any) => {
-        console.error('Error deleting image:', error);
-        this.notificationService.error('Nie udało się usunąć zdjęcia');
-        this.isLightboxDeleting = false;
-      }
-    });
+    this.bicycleService
+      .deleteBicycleImageById(this.bicycle.id, image.imageId)
+      .subscribe({
+        next: () => {
+          this.notificationService.success('Zdjęcie zostało usunięte');
+          this.loadBicycleImages(this.bicycle!.id);
+          const remaining = this.galleryImages.length - 1;
+          if (remaining === 0) {
+            this.closeLightbox();
+          } else {
+            this.lightboxIndex = Math.min(this.lightboxIndex, remaining - 1);
+          }
+          this.isLightboxDeleting = false;
+        },
+        error: (error: any) => {
+          console.error('Error deleting image:', error);
+          this.notificationService.error('Nie udało się usunąć zdjęcia');
+          this.isLightboxDeleting = false;
+        },
+      });
   }
 
   goBack(): void {
@@ -1117,14 +1405,17 @@ export class ClientPanelDetailsComponent implements OnInit {
     const isCurrentlyStolen = !!this.bicycle.stolen;
 
     if (isCurrentlyStolen) {
-      if (!confirm('Czy rower się znalazł? Cofnąć zgłoszenie kradzieży?')) return;
+      if (!confirm('Czy rower się znalazł? Cofnąć zgłoszenie kradzieży?'))
+        return;
       this.submitStolenStatus(false, false);
       return;
     }
 
     const missing = this.getMissingStolenReportFields();
     if (missing.length > 0) {
-      this.notificationService.error(`Aby zgłosić rower jako skradziony, uzupełnij najpierw: ${missing.join(', ')}.`);
+      this.notificationService.error(
+        `Aby zgłosić rower jako skradziony, uzupełnij najpierw: ${missing.join(', ')}.`,
+      );
       return;
     }
 
@@ -1150,24 +1441,37 @@ export class ClientPanelDetailsComponent implements OnInit {
     this.showStolenAckModal = false;
   }
 
-  private submitStolenStatus(newValue: boolean, acknowledgedNoPolice: boolean): void {
+  private submitStolenStatus(
+    newValue: boolean,
+    acknowledgedNoPolice: boolean,
+  ): void {
     if (!this.bicycle) return;
-    this.bicycleService.updateStolenStatus(this.bicycle.id, newValue, acknowledgedNoPolice).subscribe({
-      next: (res) => {
-        this.bicycle!.stolen = newValue;
-        const backendMsg = res?.message;
-        const defaultMsg = newValue ? 'Rower zgłoszony jako skradziony' : 'Zgłoszenie kradzieży cofnięte';
-        this.notificationService.success(backendMsg || defaultMsg);
-      },
-      error: (err) => {
-        const backendMsg = err?.error?.message;
-        this.notificationService.error(backendMsg || 'Nie udało się zaktualizować statusu roweru');
-      }
-    });
+    this.bicycleService
+      .updateStolenStatus(this.bicycle.id, newValue, acknowledgedNoPolice)
+      .subscribe({
+        next: (res) => {
+          this.bicycle!.stolen = newValue;
+          const backendMsg = res?.message;
+          const defaultMsg = newValue
+            ? 'Rower zgłoszony jako skradziony'
+            : 'Zgłoszenie kradzieży cofnięte';
+          this.notificationService.success(backendMsg || defaultMsg);
+        },
+        error: (err) => {
+          const backendMsg = err?.error?.message;
+          this.notificationService.error(
+            backendMsg || 'Nie udało się zaktualizować statusu roweru',
+          );
+        },
+      });
   }
 
   confirmDelete(): void {
-    if (confirm('Czy na pewno chcesz usunąć ten rower? Tej operacji nie można cofnąć.')) {
+    if (
+      confirm(
+        'Czy na pewno chcesz usunąć ten rower? Tej operacji nie można cofnąć.',
+      )
+    ) {
       this.deleteBicycle();
     }
   }
@@ -1185,7 +1489,7 @@ export class ClientPanelDetailsComponent implements OnInit {
       error: (error) => {
         console.error('Błąd podczas usuwania roweru:', error);
         this.notificationService.error('Wystąpił błąd podczas usuwania roweru');
-      }
+      },
     });
   }
 

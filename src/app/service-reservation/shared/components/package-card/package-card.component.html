@@ -8,9 +8,11 @@
   (click)="onClick()"
   (keydown.enter)="onClick()"
   (keydown.space)="$event.preventDefault(); onClick()"
->
+  >
   <h3 class="package-title">{{ title }}</h3>
-  <p *ngIf="description" class="package-desc">{{ description }}</p>
+  @if (description) {
+    <p class="package-desc">{{ description }}</p>
+  }
   <div class="package-price">
     <span class="price-amount">{{ price }}</span>
     <span class="price-currency">zł</span>

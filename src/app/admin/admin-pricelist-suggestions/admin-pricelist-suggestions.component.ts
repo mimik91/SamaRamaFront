@@ -1,5 +1,10 @@
-import { Component, OnInit, inject } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import {
+  Component,
+  OnInit,
+  inject,
+  ChangeDetectionStrategy,
+} from '@angular/core';
+
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { NotificationService } from '../../core/notification.service';
@@ -16,9 +21,10 @@ import { PricelistSuggestionDto } from '../../shared/models/pricelist-suggestion
 @Component({
   selector: 'app-admin-pricelist-suggestions',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [FormsModule],
   templateUrl: './admin-pricelist-suggestions.component.html',
-  styleUrls: ['./admin-pricelist-suggestions.component.css']
+  changeDetection: ChangeDetectionStrategy.Eager,
+  styleUrls: ['./admin-pricelist-suggestions.component.css'],
 })
 export class AdminPricelistSuggestionsComponent implements OnInit {
   private pricelistService = inject(PricelistService);
@@ -52,24 +58,30 @@ export class AdminPricelistSuggestionsComponent implements OnInit {
         }
         this.pricelistService.adminListCategories().subscribe({
           next: (categories) => {
-            this.categories = categories.sort((a, b) => a.displayOrder - b.displayOrder);
+            this.categories = categories.sort(
+              (a, b) => a.displayOrder - b.displayOrder,
+            );
             this.loading = false;
           },
           error: () => {
-            this.notificationService.error('Nie udało się załadować kategorii cennika.');
+            this.notificationService.error(
+              'Nie udało się załadować kategorii cennika.',
+            );
             this.loading = false;
-          }
+          },
         });
       },
       error: () => {
-        this.notificationService.error('Nie udało się załadować sugestii cennikowych.');
+        this.notificationService.error(
+          'Nie udało się załadować sugestii cennikowych.',
+        );
         this.loading = false;
-      }
+      },
     });
   }
 
   totalProposals(suggestion: PricelistSuggestionDto): number {
-    return suggestion.submissions.filter(s => s.proposedPrice > 0).length;
+    return suggestion.submissions.filter((s) => s.proposedPrice > 0).length;
   }
 
   approve(suggestion: PricelistSuggestionDto): void {
@@ -77,26 +89,40 @@ export class AdminPricelistSuggestionsComponent implements OnInit {
     const categoryId = this.selectedCategoryIds[suggestion.id];
     if (!finalName || !categoryId) return;
 
-    if (!confirm(`Zatwierdzić sugestię jako "${finalName}"? Zgłaszające serwisy z ceną > 0 zł dostaną wpis w swoim cenniku.`)) {
+    if (
+      !confirm(
+        `Zatwierdzić sugestię jako "${finalName}"? Zgłaszające serwisy z ceną > 0 zł dostaną wpis w swoim cenniku.`,
+      )
+    ) {
       return;
     }
 
     this.approvingId = suggestion.id;
-    this.pricelistService.adminApproveSuggestion(suggestion.id, { finalName, categoryId }).subscribe({
-      next: (res) => {
-        this.approvingId = null;
-        this.notificationService.success(`Zatwierdzono "${finalName}" (wyceniono u ${res.pricedServices} serwisów).`);
-        this.loadData();
-      },
-      error: (err) => {
-        this.approvingId = null;
-        this.notificationService.error(err?.error?.message ?? 'Nie udało się zatwierdzić sugestii.');
-      }
-    });
+    this.pricelistService
+      .adminApproveSuggestion(suggestion.id, { finalName, categoryId })
+      .subscribe({
+        next: (res) => {
+          this.approvingId = null;
+          this.notificationService.success(
+            `Zatwierdzono "${finalName}" (wyceniono u ${res.pricedServices} serwisów).`,
+          );
+          this.loadData();
+        },
+        error: (err) => {
+          this.approvingId = null;
+          this.notificationService.error(
+            err?.error?.message ?? 'Nie udało się zatwierdzić sugestii.',
+          );
+        },
+      });
   }
 
   reject(suggestion: PricelistSuggestionDto): void {
-    if (!confirm(`Odrzucić sugestię "${suggestion.originalName}"? Ta sama nazwa może wrócić przy kolejnym zgłoszeniu.`)) {
+    if (
+      !confirm(
+        `Odrzucić sugestię "${suggestion.originalName}"? Ta sama nazwa może wrócić przy kolejnym zgłoszeniu.`,
+      )
+    ) {
       return;
     }
     this.rejectingId = suggestion.id;
@@ -109,7 +135,7 @@ export class AdminPricelistSuggestionsComponent implements OnInit {
       error: () => {
         this.rejectingId = null;
         this.notificationService.error('Nie udało się odrzucić sugestii.');
-      }
+      },
     });
   }
 

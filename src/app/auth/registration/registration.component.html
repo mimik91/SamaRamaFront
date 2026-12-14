@@ -56,107 +56,123 @@
               autocomplete="given-name"
               [class.is-invalid]="isFieldInvalid('firstName')"
               [attr.aria-invalid]="isFieldInvalid('firstName')"
-            >
-            <span class="reg-error" *ngIf="isFieldInvalid('firstName')">Imię jest wymagane</span>
-          </div>
+              >
+              @if (isFieldInvalid('firstName')) {
+                <span class="reg-error">Imię jest wymagane</span>
+              }
+            </div>
 
-          <div class="reg-field">
-            <label for="lastName">Nazwisko</label>
-            <input
-              type="text"
-              id="lastName"
-              formControlName="lastName"
-              autocomplete="family-name"
-              [class.is-invalid]="isFieldInvalid('lastName')"
-              [attr.aria-invalid]="isFieldInvalid('lastName')"
-            >
-            <span class="reg-error" *ngIf="isFieldInvalid('lastName')">Nazwisko jest wymagane</span>
-          </div>
-        </div>
+            <div class="reg-field">
+              <label for="lastName">Nazwisko</label>
+              <input
+                type="text"
+                id="lastName"
+                formControlName="lastName"
+                autocomplete="family-name"
+                [class.is-invalid]="isFieldInvalid('lastName')"
+                [attr.aria-invalid]="isFieldInvalid('lastName')"
+                >
+                @if (isFieldInvalid('lastName')) {
+                  <span class="reg-error">Nazwisko jest wymagane</span>
+                }
+              </div>
+            </div>
 
-        <div class="reg-field">
-          <label for="email">E-mail</label>
-          <input
-            type="email"
-            id="email"
-            formControlName="email"
-            autocomplete="email"
-            placeholder="np. anna@poczta.pl"
-            [class.is-invalid]="isFieldInvalid('email')"
-            [attr.aria-invalid]="isFieldInvalid('email')"
-          >
-          <span class="reg-error" *ngIf="isFieldInvalid('email')">Wprowadź poprawny adres e-mail</span>
-        </div>
+            <div class="reg-field">
+              <label for="email">E-mail</label>
+              <input
+                type="email"
+                id="email"
+                formControlName="email"
+                autocomplete="email"
+                placeholder="np. anna@poczta.pl"
+                [class.is-invalid]="isFieldInvalid('email')"
+                [attr.aria-invalid]="isFieldInvalid('email')"
+                >
+                @if (isFieldInvalid('email')) {
+                  <span class="reg-error">Wprowadź poprawny adres e-mail</span>
+                }
+              </div>
 
-        <div class="reg-field">
-          <label for="phoneNumber">Telefon</label>
-          <div class="reg-phone" [class.is-invalid]="isFieldInvalid('phoneNumber')">
-            <span class="reg-phone-prefix" aria-hidden="true">+48</span>
-            <input
-              type="tel"
-              id="phoneNumber"
-              formControlName="phoneNumber"
-              autocomplete="tel-national"
-              inputmode="numeric"
-              placeholder="123456789"
-              [attr.aria-invalid]="isFieldInvalid('phoneNumber')"
-              aria-describedby="phone-hint"
-            >
-          </div>
-          <span class="reg-error" *ngIf="isFieldInvalid('phoneNumber')">Wprowadź poprawny numer telefonu (9 cyfr)</span>
-          <span class="reg-hint" id="phone-hint">Do powiadomień SMS o Twoich zleceniach.</span>
-        </div>
+              <div class="reg-field">
+                <label for="phoneNumber">Telefon</label>
+                <div class="reg-phone" [class.is-invalid]="isFieldInvalid('phoneNumber')">
+                  <span class="reg-phone-prefix" aria-hidden="true">+48</span>
+                  <input
+                    type="tel"
+                    id="phoneNumber"
+                    formControlName="phoneNumber"
+                    autocomplete="tel-national"
+                    inputmode="numeric"
+                    placeholder="123456789"
+                    [attr.aria-invalid]="isFieldInvalid('phoneNumber')"
+                    aria-describedby="phone-hint"
+                    >
+                  </div>
+                  @if (isFieldInvalid('phoneNumber')) {
+                    <span class="reg-error">Wprowadź poprawny numer telefonu (9 cyfr)</span>
+                  }
+                  <span class="reg-hint" id="phone-hint">Do powiadomień SMS o Twoich zleceniach.</span>
+                </div>
 
-        <div class="reg-field">
-          <label for="password">Hasło</label>
-          <div class="reg-password" [class.is-invalid]="isFieldInvalid('password')">
-            <input
-              [type]="showPassword ? 'text' : 'password'"
-              id="password"
-              formControlName="password"
-              autocomplete="new-password"
-              [attr.aria-invalid]="isFieldInvalid('password')"
-              aria-describedby="password-hint"
-            >
-            <button type="button" class="reg-password-toggle" (click)="showPassword = !showPassword" [attr.aria-pressed]="showPassword">
-              {{ showPassword ? 'Ukryj' : 'Pokaż' }}
-            </button>
-          </div>
-          <span class="reg-error" *ngIf="isFieldInvalid('password')">Hasło musi mieć co najmniej 6 znaków</span>
-          <span class="reg-hint" id="password-hint">Minimum 6 znaków.</span>
-        </div>
+                <div class="reg-field">
+                  <label for="password">Hasło</label>
+                  <div class="reg-password" [class.is-invalid]="isFieldInvalid('password')">
+                    <input
+                      [type]="showPassword ? 'text' : 'password'"
+                      id="password"
+                      formControlName="password"
+                      autocomplete="new-password"
+                      [attr.aria-invalid]="isFieldInvalid('password')"
+                      aria-describedby="password-hint"
+                      >
+                      <button type="button" class="reg-password-toggle" (click)="showPassword = !showPassword" [attr.aria-pressed]="showPassword">
+                        {{ showPassword ? 'Ukryj' : 'Pokaż' }}
+                      </button>
+                    </div>
+                    @if (isFieldInvalid('password')) {
+                      <span class="reg-error">Hasło musi mieć co najmniej 8 znaków</span>
+                    }
+                    <span class="reg-hint" id="password-hint">Minimum 8 znaków.</span>
+                  </div>
 
-        <div class="reg-consent">
-          <label>
-            <input
-              type="checkbox"
-              formControlName="privacyAccepted"
-              [class.is-invalid]="isFieldInvalid('privacyAccepted')"
-            >
-            <span>Akceptuję <a routerLink="/privacy-policy" target="_blank">Politykę prywatności</a>.</span>
-          </label>
-          <span class="reg-error" *ngIf="isFieldInvalid('privacyAccepted')">Musisz zaakceptować politykę prywatności</span>
-        </div>
+                  <div class="reg-consent">
+                    <label>
+                      <input
+                        type="checkbox"
+                        formControlName="privacyAccepted"
+                        [class.is-invalid]="isFieldInvalid('privacyAccepted')"
+                        >
+                        <span>Akceptuję <a routerLink="/privacy-policy" target="_blank">Politykę prywatności</a>.</span>
+                      </label>
+                      @if (isFieldInvalid('privacyAccepted')) {
+                        <span class="reg-error">Musisz zaakceptować politykę prywatności</span>
+                      }
+                    </div>
 
-        <button type="submit" class="reg-submit" [disabled]="registrationForm.invalid || isSubmitting">
-          {{ isSubmitting ? 'Rejestracja w toku...' : 'Załóż konto' }}
-        </button>
+                    <button type="submit" class="reg-submit" [disabled]="registrationForm.invalid || isSubmitting">
+                      {{ isSubmitting ? 'Rejestracja w toku...' : 'Załóż konto' }}
+                    </button>
 
-        <div class="reg-messages" aria-live="polite">
-          <div *ngIf="errorMessage" class="reg-alert reg-alert--error" role="alert">{{ errorMessage }}</div>
-          <div *ngIf="successMessage" class="reg-alert reg-alert--success" role="status">
-            <p>{{ successMessage }}</p>
-            <p class="reg-alert-note">
-              Jeśli nie otrzymasz e-maila z linkiem weryfikacyjnym w ciągu kilku minut,
-              sprawdź folder spam lub przejdź do strony logowania, aby ponownie wysłać link weryfikacyjny.
-            </p>
-          </div>
-        </div>
-      </form>
+                    <div class="reg-messages" aria-live="polite">
+                      @if (errorMessage) {
+                        <div class="reg-alert reg-alert--error" role="alert">{{ errorMessage }}</div>
+                      }
+                      @if (successMessage) {
+                        <div class="reg-alert reg-alert--success" role="status">
+                          <p>{{ successMessage }}</p>
+                          <p class="reg-alert-note">
+                            Jeśli nie otrzymasz e-maila z linkiem weryfikacyjnym w ciągu kilku minut,
+                            sprawdź folder spam lub przejdź do strony logowania, aby ponownie wysłać link weryfikacyjny.
+                          </p>
+                        </div>
+                      }
+                    </div>
+                  </form>
 
-      <p class="reg-alt">Masz już konto? <a routerLink="/login">Zaloguj się</a></p>
-      <p class="reg-alt reg-alt--service">Prowadzisz serwis rowerowy? <a routerLink="/register-service">Zarejestruj serwis →</a></p>
-    </section>
+                  <p class="reg-alt">Masz już konto? <a routerLink="/login">Zaloguj się</a></p>
+                  <p class="reg-alt reg-alt--service">Prowadzisz serwis rowerowy? <a routerLink="/register-service">Zarejestruj serwis →</a></p>
+                </section>
 
-  </div>
-</main>
+              </div>
+            </main>

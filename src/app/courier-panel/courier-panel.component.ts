@@ -1,4 +1,9 @@
-import { Component, OnInit, inject } from '@angular/core';
+import {
+  Component,
+  OnInit,
+  inject,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { CourierService } from './courier-service';
@@ -12,7 +17,8 @@ import { Router } from '@angular/router';
   standalone: true,
   imports: [CommonModule, FormsModule],
   templateUrl: './courier-panel.component.html',
-  styleUrls: ['./courier-panel.component.css']
+  changeDetection: ChangeDetectionStrategy.Eager,
+  styleUrls: ['./courier-panel.component.css'],
 })
 export class CourierPanelComponent implements OnInit {
   private courierService = inject(CourierService);
@@ -50,7 +56,7 @@ export class CourierPanelComponent implements OnInit {
   loadOrders(): void {
     this.isLoading = true;
     this.error = '';
-    
+
     this.courierService.getCourierOrders().subscribe({
       next: (orders) => {
         this.orders = orders;
@@ -62,7 +68,7 @@ export class CourierPanelComponent implements OnInit {
         this.error = 'Błąd podczas ładowania zamówień';
         this.notificationService.error('Błąd podczas ładowania zamówień');
         this.isLoading = false;
-      }
+      },
     });
   }
 
@@ -72,7 +78,9 @@ export class CourierPanelComponent implements OnInit {
         if (response?.message) {
           this.notificationService.info(response.message);
         } else {
-          this.notificationService.success('Status zamówienia został zaktualizowany');
+          this.notificationService.success(
+            'Status zamówienia został zaktualizowany',
+          );
         }
         this.loadOrders();
       },
@@ -84,7 +92,7 @@ export class CourierPanelComponent implements OnInit {
         } else {
           this.notificationService.error('Błąd podczas aktualizacji statusu');
         }
-      }
+      },
     });
   }
 
@@ -131,13 +139,15 @@ export class CourierPanelComponent implements OnInit {
           this.changeStatus(orderId, 'COMPLETED');
         } else {
           this.pickupCodeModal!.isVerifying = false;
-          this.pickupCodeModal!.error = 'Nieprawidłowy kod odbioru. Spróbuj ponownie.';
+          this.pickupCodeModal!.error =
+            'Nieprawidłowy kod odbioru. Spróbuj ponownie.';
         }
       },
       error: () => {
         this.pickupCodeModal!.isVerifying = false;
-        this.pickupCodeModal!.error = 'Błąd weryfikacji kodu. Spróbuj ponownie.';
-      }
+        this.pickupCodeModal!.error =
+          'Błąd weryfikacji kodu. Spróbuj ponownie.';
+      },
     });
   }
 

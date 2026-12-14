@@ -9,153 +9,159 @@
       Powrót
     </button>
   </div>
-  
-  <div *ngIf="loading" class="loading-container">
-    <div class="loading-spinner"></div>
-    <p>Ładowanie danych...</p>
-  </div>
-  
-  <div *ngIf="!loading" class="account-content">
-    <!-- Formularz danych użytkownika -->
-     <!--
-    <div class="account-section">
-      <h2>Dane użytkownika</h2>
-      
-      <form [formGroup]="profileForm" (ngSubmit)="saveProfile()">
-        <div class="form-group">
-          <label for="firstName">Imię*</label>
-          <input 
-            type="text" 
-            id="firstName" 
-            formControlName="firstName"
-            [class.is-invalid]="isFieldInvalid(profileForm, 'firstName')"
-          >
-          <div *ngIf="hasError(profileForm, 'firstName', 'required')" class="error-message">
-            Imię jest wymagane
-          </div>
-          <div *ngIf="hasError(profileForm, 'firstName', 'minlength')" class="error-message">
-            Imię musi mieć co najmniej 2 znaki
-          </div>
-        </div>
-        
-        <div class="form-group">
-          <label for="lastName">Nazwisko*</label>
-          <input 
-            type="text" 
-            id="lastName" 
-            formControlName="lastName"
-            [class.is-invalid]="isFieldInvalid(profileForm, 'lastName')"
-          >
-          <div *ngIf="hasError(profileForm, 'lastName', 'required')" class="error-message">
-            Nazwisko jest wymagane
-          </div>
-          <div *ngIf="hasError(profileForm, 'lastName', 'minlength')" class="error-message">
-            Nazwisko musi mieć co najmniej 2 znaki
-          </div>
-        </div>
-        
-        <div class="form-group">
-          <label for="email">Email</label>
-          <input 
-            type="email" 
-            id="email" 
-            formControlName="email" 
-            class="readonly-input"
-          >
-          <p class="help-text">Email nie może zostać zmieniony</p>
-        </div>
-        
-        <div class="form-group">
-          <label for="phoneNumber">Telefon kontaktowy</label>
-          <input 
-            type="tel" 
-            id="phoneNumber" 
-            formControlName="phoneNumber"
-            [class.is-invalid]="isFieldInvalid(profileForm, 'phoneNumber')"
-            placeholder="123456789"
-          >
-          <div *ngIf="hasError(profileForm, 'phoneNumber', 'pattern')" class="error-message">
-            Wprowadź poprawny numer telefonu (9 cyfr)
-          </div>
-        </div>
-        
-        <div class="form-actions">
-          <button 
-            type="submit" 
-            class="primary-btn" 
-            [disabled]="profileForm.invalid || profileForm.pristine || savingProfile"
-          >
-            {{ savingProfile ? 'Zapisywanie...' : 'Zapisz zmiany' }}
-          </button>
-        </div>
-      </form>
-    </div>
-  -->
-    <!-- Formularz zmiany hasła -->
-    <div class="account-section">
-      <h2>Zmiana hasła</h2>
-      
-      <form [formGroup]="passwordForm" (ngSubmit)="changePassword()">
-        <div class="form-group">
-          <label for="currentPassword">Aktualne hasło*</label>
-          <input 
-            type="password" 
-            id="currentPassword" 
-            formControlName="currentPassword"
-            [class.is-invalid]="isFieldInvalid(passwordForm, 'currentPassword')"
-          >
-          <div *ngIf="hasError(passwordForm, 'currentPassword', 'required')" class="error-message">
-            Aktualne hasło jest wymagane
-          </div>
-          <div *ngIf="hasError(passwordForm, 'currentPassword', 'minlength')" class="error-message">
-            Hasło musi mieć co najmniej 6 znaków
-          </div>
-        </div>
-        
-        <div class="form-group">
-          <label for="newPassword">Nowe hasło*</label>
-          <input 
-            type="password" 
-            id="newPassword" 
-            formControlName="newPassword"
-            [class.is-invalid]="isFieldInvalid(passwordForm, 'newPassword')"
-          >
-          <div *ngIf="hasError(passwordForm, 'newPassword', 'required')" class="error-message">
-            Nowe hasło jest wymagane
-          </div>
-          <div *ngIf="hasError(passwordForm, 'newPassword', 'minlength')" class="error-message">
-            Hasło musi mieć co najmniej 6 znaków
-          </div>
-        </div>
-        
-        <div class="form-group">
-          <label for="confirmPassword">Powtórz nowe hasło*</label>
-          <input 
-            type="password" 
-            id="confirmPassword" 
-            formControlName="confirmPassword"
-            [class.is-invalid]="isFieldInvalid(passwordForm, 'confirmPassword') || passwordForm.hasError('mismatch')"
-          >
-          <div *ngIf="hasError(passwordForm, 'confirmPassword', 'required')" class="error-message">
-            Potwierdzenie hasła jest wymagane
-          </div>
-          <div *ngIf="passwordForm.hasError('mismatch') && passwordForm.get('confirmPassword')?.touched" class="error-message">
-            Hasła nie są identyczne
-          </div>
-        </div>
-        
-        <div class="form-actions">
-          <button 
-            type="submit" 
-            class="primary-btn" 
-            [disabled]="passwordForm.invalid || changingPassword"
-          >
-            {{ changingPassword ? 'Zmienianie hasła...' : 'Zmień hasło' }}
-          </button>
-        </div>
-      </form>
-    </div>
 
-    <app-api-key-section></app-api-key-section>
-  </div>
-</div>
+  @if (loading) {
+    <div class="loading-container">
+      <div class="loading-spinner"></div>
+      <p>Ładowanie danych...</p>
+    </div>
+  }
+
+  @if (!loading) {
+    <div class="account-content">
+      <!-- Formularz danych użytkownika -->
+      <!--
+      <div class="account-section">
+        <h2>Dane użytkownika</h2>
+        <form [formGroup]="profileForm" (ngSubmit)="saveProfile()">
+          <div class="form-group">
+            <label for="firstName">Imię*</label>
+            <input
+              type="text"
+              id="firstName"
+              formControlName="firstName"
+              [class.is-invalid]="isFieldInvalid(profileForm, 'firstName')"
+              >
+              <div *ngIf="hasError(profileForm, 'firstName', 'required')" class="error-message">
+                Imię jest wymagane
+              </div>
+              <div *ngIf="hasError(profileForm, 'firstName', 'minlength')" class="error-message">
+                Imię musi mieć co najmniej 2 znaki
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="lastName">Nazwisko*</label>
+              <input
+                type="text"
+                id="lastName"
+                formControlName="lastName"
+                [class.is-invalid]="isFieldInvalid(profileForm, 'lastName')"
+                >
+                <div *ngIf="hasError(profileForm, 'lastName', 'required')" class="error-message">
+                  Nazwisko jest wymagane
+                </div>
+                <div *ngIf="hasError(profileForm, 'lastName', 'minlength')" class="error-message">
+                  Nazwisko musi mieć co najmniej 2 znaki
+                </div>
+              </div>
+              <div class="form-group">
+                <label for="email">Email</label>
+                <input
+                  type="email"
+                  id="email"
+                  formControlName="email"
+                  class="readonly-input"
+                  >
+                  <p class="help-text">Email nie może zostać zmieniony</p>
+                </div>
+                <div class="form-group">
+                  <label for="phoneNumber">Telefon kontaktowy</label>
+                  <input
+                    type="tel"
+                    id="phoneNumber"
+                    formControlName="phoneNumber"
+                    [class.is-invalid]="isFieldInvalid(profileForm, 'phoneNumber')"
+                    placeholder="123456789"
+                    >
+                    <div *ngIf="hasError(profileForm, 'phoneNumber', 'pattern')" class="error-message">
+                      Wprowadź poprawny numer telefonu (9 cyfr)
+                    </div>
+                  </div>
+                  <div class="form-actions">
+                    <button
+                      type="submit"
+                      class="primary-btn"
+                      [disabled]="profileForm.invalid || profileForm.pristine || savingProfile"
+                      >
+                      {{ savingProfile ? 'Zapisywanie...' : 'Zapisz zmiany' }}
+                    </button>
+                  </div>
+                </form>
+              </div>
+              -->
+              <!-- Formularz zmiany hasła -->
+              <div class="account-section">
+                <h2>Zmiana hasła</h2>
+                <form [formGroup]="passwordForm" (ngSubmit)="changePassword()">
+                  <div class="form-group">
+                    <label for="currentPassword">Aktualne hasło*</label>
+                    <input
+                      type="password"
+                      id="currentPassword"
+                      formControlName="currentPassword"
+                      [class.is-invalid]="isFieldInvalid(passwordForm, 'currentPassword')"
+                      >
+                      @if (hasError(passwordForm, 'currentPassword', 'required')) {
+                        <div class="error-message">
+                          Aktualne hasło jest wymagane
+                        </div>
+                      }
+                      @if (hasError(passwordForm, 'currentPassword', 'minlength')) {
+                        <div class="error-message">
+                          Hasło musi mieć co najmniej 6 znaków
+                        </div>
+                      }
+                    </div>
+                    <div class="form-group">
+                      <label for="newPassword">Nowe hasło*</label>
+                      <input
+                        type="password"
+                        id="newPassword"
+                        formControlName="newPassword"
+                        [class.is-invalid]="isFieldInvalid(passwordForm, 'newPassword')"
+                        >
+                        @if (hasError(passwordForm, 'newPassword', 'required')) {
+                          <div class="error-message">
+                            Nowe hasło jest wymagane
+                          </div>
+                        }
+                        @if (hasError(passwordForm, 'newPassword', 'minlength')) {
+                          <div class="error-message">
+                            Hasło musi mieć co najmniej 8 znaków
+                          </div>
+                        }
+                      </div>
+                      <div class="form-group">
+                        <label for="confirmPassword">Powtórz nowe hasło*</label>
+                        <input
+                          type="password"
+                          id="confirmPassword"
+                          formControlName="confirmPassword"
+                          [class.is-invalid]="isFieldInvalid(passwordForm, 'confirmPassword') || passwordForm.hasError('mismatch')"
+                          >
+                          @if (hasError(passwordForm, 'confirmPassword', 'required')) {
+                            <div class="error-message">
+                              Potwierdzenie hasła jest wymagane
+                            </div>
+                          }
+                          @if (passwordForm.hasError('mismatch') && passwordForm.get('confirmPassword')?.touched) {
+                            <div class="error-message">
+                              Hasła nie są identyczne
+                            </div>
+                          }
+                        </div>
+                        <div class="form-actions">
+                          <button
+                            type="submit"
+                            class="primary-btn"
+                            [disabled]="passwordForm.invalid || changingPassword"
+                            >
+                            {{ changingPassword ? 'Zmienianie hasła...' : 'Zmień hasło' }}
+                          </button>
+                        </div>
+                      </form>
+                    </div>
+                    <app-api-key-section></app-api-key-section>
+                  </div>
+                }
+              </div>

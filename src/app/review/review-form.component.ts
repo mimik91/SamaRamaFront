@@ -1,19 +1,31 @@
-import { Component, OnInit, inject } from '@angular/core';
-import { CommonModule } from '@angular/common';
-import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import {
+  Component,
+  OnInit,
+  inject,
+  ChangeDetectionStrategy,
+} from '@angular/core';
+
+import {
+  FormBuilder,
+  FormGroup,
+  ReactiveFormsModule,
+  Validators,
+} from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
 import { ReviewService } from '../shared/services/review.service';
 import { NotificationService } from '../core/notification.service';
 import { ReviewContext } from '../shared/models/review.model';
 
-type ReviewPageState = 'loading' | 'form' | 'alreadySubmitted' | 'invalid' | 'success';
+type ReviewPageState =
+  'loading' | 'form' | 'alreadySubmitted' | 'invalid' | 'success';
 
 @Component({
   selector: 'app-review-form',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule],
+  imports: [ReactiveFormsModule],
   templateUrl: './review-form.component.html',
-  styleUrls: ['./review-form.component.css']
+  changeDetection: ChangeDetectionStrategy.Eager,
+  styleUrls: ['./review-form.component.css'],
 })
 export class ReviewFormComponent implements OnInit {
   private route = inject(ActivatedRoute);
@@ -35,7 +47,7 @@ export class ReviewFormComponent implements OnInit {
     issueResolved: [null, Validators.required],
     communicationClear: [null, Validators.required],
     overallRating: [0, [Validators.required, Validators.min(1)]],
-    comment: ['']
+    comment: [''],
   });
 
   ngOnInit(): void {
@@ -52,7 +64,7 @@ export class ReviewFormComponent implements OnInit {
       },
       error: () => {
         this.state = 'invalid';
-      }
+      },
     });
   }
 
@@ -68,34 +80,41 @@ export class ReviewFormComponent implements OnInit {
   submit(): void {
     if (this.form.invalid || !this.token) {
       this.form.markAllAsTouched();
-      this.notificationService.warning('Odpowiedz na wszystkie pytania przed wysłaniem.');
+      this.notificationService.warning(
+        'Odpowiedz na wszystkie pytania przed wysłaniem.',
+      );
       return;
     }
 
     this.submitting = true;
     const value = this.form.value;
 
-    this.reviewService.submitReview(this.token, {
-      courteousService: value.courteousService,
-      priceWasKnownUpfront: value.priceWasKnownUpfront,
-      turnaroundAcceptable: value.turnaroundAcceptable,
-      issueResolved: value.issueResolved,
-      communicationClear: value.communicationClear,
-      overallRating: value.overallRating,
-      comment: value.comment?.trim() || null
-    }).subscribe({
-      next: () => {
-        this.state = 'success';
-        this.submitting = false;
-      },
-      error: (err) => {
-        this.submitting = false;
-        if (err.status === 409) {
-          this.state = 'alreadySubmitted';
-          return;
-        }
-        this.notificationService.error(err.error?.message || 'Nie udało się wysłać opinii. Spróbuj ponownie.');
-      }
-    });
+    this.reviewService
+      .submitReview(this.token, {
+        courteousService: value.courteousService,
+        priceWasKnownUpfront: value.priceWasKnownUpfront,
+        turnaroundAcceptable: value.turnaroundAcceptable,
+        issueResolved: value.issueResolved,
+        communicationClear: value.communicationClear,
+        overallRating: value.overallRating,
+        comment: value.comment?.trim() || null,
+      })
+      .subscribe({
+        next: () => {
+          this.state = 'success';
+          this.submitting = false;
+        },
+        error: (err) => {
+          this.submitting = false;
+          if (err.status === 409) {
+            this.state = 'alreadySubmitted';
+            return;
+          }
+          this.notificationService.error(
+            err.error?.message ||
+              'Nie udało się wysłać opinii. Spróbuj ponownie.',
+          );
+        },
+      });
   }
 }

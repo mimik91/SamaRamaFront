@@ -1,8 +1,11 @@
-import { Component, Input } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
+
 import { ReservationFormStore } from '../../reservation-form.store';
 import { DeliveryType } from '../../reservation-form.models';
-import { PICKUP_WINDOWS, formatWeekdayDate } from '../../reservation-form.utils';
+import {
+  PICKUP_WINDOWS,
+  formatWeekdayDate,
+} from '../../reservation-form.utils';
 
 export interface DeliveryOption {
   type: DeliveryType;
@@ -20,19 +23,22 @@ export interface DeliveryOption {
  * Gotowe opcje dostawy (teksty, godziny, plakietki) — wspólne dla zwykłej rezerwacji i ekspresu.
  * `priceBadge` to cena/informacja przy opcjach z transportem (np. „29 zł", „w cenie").
  */
-export function deliveryOptions(types: DeliveryType[], priceBadge: string): DeliveryOption[] {
+export function deliveryOptions(
+  types: DeliveryType[],
+  priceBadge: string,
+): DeliveryOption[] {
   const all: DeliveryOption[] = [
     {
       type: 'SELF',
       title: 'Przywiozę rower sam',
-      description: 'Dostarczam rower osobiście do serwisu'
+      description: 'Dostarczam rower osobiście do serwisu',
     },
     {
       type: 'DOOR_TO_DOOR',
       title: 'Transport door-to-door',
       description: `Odbierzemy rower spod domu, ${PICKUP_WINDOWS.DOOR_TO_DOOR}`,
       badge: '★ Polecane',
-      priceBadge
+      priceBadge,
     },
     {
       type: 'OFFICE',
@@ -40,19 +46,23 @@ export function deliveryOptions(types: DeliveryType[], priceBadge: string): Deli
       description: `Odbierzemy rower spod pracy, ${PICKUP_WINDOWS.OFFICE}`,
       badge: 'Biurowce',
       badgeTone: 'info',
-      priceBadge
-    }
+      priceBadge,
+    },
   ];
-  return all.filter(o => types.includes(o.type));
+  return all.filter((o) => types.includes(o.type));
 }
 
 /** Kafelki wyboru sposobu dostarczenia roweru (samodzielnie / spod domu / spod biurowca). */
 @Component({
   selector: 'app-delivery-selector',
   standalone: true,
-  imports: [CommonModule],
+  imports: [],
   templateUrl: './delivery-selector.component.html',
-  styleUrls: ['../../reservation-form.shared.css', './delivery-selector.component.css']
+  changeDetection: ChangeDetectionStrategy.Eager,
+  styleUrls: [
+    '../../reservation-form.shared.css',
+    './delivery-selector.component.css',
+  ],
 })
 export class DeliverySelectorComponent {
   @Input({ required: true }) store!: ReservationFormStore;

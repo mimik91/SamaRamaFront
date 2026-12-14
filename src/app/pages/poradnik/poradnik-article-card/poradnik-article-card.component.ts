@@ -1,4 +1,4 @@
-import { Component, Input } from '@angular/core';
+import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { PoradnikArticle } from '../../../shared/models/poradnik-article.model';
@@ -8,7 +8,8 @@ import { PoradnikArticle } from '../../../shared/models/poradnik-article.model';
   standalone: true,
   imports: [CommonModule, RouterLink],
   templateUrl: './poradnik-article-card.component.html',
-  styleUrls: ['./poradnik-article-card.component.css']
+  changeDetection: ChangeDetectionStrategy.Eager,
+  styleUrls: ['./poradnik-article-card.component.css'],
 })
 export class PoradnikArticleCardComponent {
   @Input({ required: true }) article!: PoradnikArticle;

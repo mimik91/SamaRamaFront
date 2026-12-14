@@ -11,11 +11,12 @@
   </header>
 
   <div class="poradnik-list-grid">
-    <app-poradnik-article-card
-      *ngFor="let article of articles; let i = index"
-      [article]="article"
-      [lazyImage]="i > 1"
-    ></app-poradnik-article-card>
+    @for (article of articles; track article; let i = $index) {
+      <app-poradnik-article-card
+        [article]="article"
+        [lazyImage]="i > 1"
+      ></app-poradnik-article-card>
+    }
   </div>
 
   <a routerLink="/" class="poradnik-back-link">← Wróć do strony głównej</a>

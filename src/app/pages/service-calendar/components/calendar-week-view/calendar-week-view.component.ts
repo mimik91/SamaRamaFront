@@ -1,6 +1,18 @@
-import { Component, Input, Output, EventEmitter, inject, PLATFORM_ID, OnDestroy, ElementRef, ViewChild, NgZone } from '@angular/core';
+import {
+  Component,
+  Input,
+  Output,
+  EventEmitter,
+  inject,
+  PLATFORM_ID,
+  OnDestroy,
+  ElementRef,
+  ViewChild,
+  NgZone,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
-import { CommonModule } from '@angular/common';
+
 import { I18nService } from '../../../../core/i18n.service';
 import { OrderBarComponent } from '../order-bar/order-bar.component';
 import {
@@ -16,7 +28,7 @@ import {
   sortOrdersByStatus,
   countBikesForLimit,
   formatCalendarDate,
-  getOrderClientKey
+  getOrderClientKey,
 } from '../../../../shared/models/service-calendar.models';
 
 const GROUP_THRESHOLD = 3;
@@ -32,9 +44,10 @@ interface OrderDisplayItem {
 @Component({
   selector: 'app-calendar-week-view',
   standalone: true,
-  imports: [CommonModule, OrderBarComponent],
+  imports: [OrderBarComponent],
   templateUrl: './calendar-week-view.component.html',
-  styleUrls: ['./calendar-week-view.component.css']
+  changeDetection: ChangeDetectionStrategy.Eager,
+  styleUrls: ['./calendar-week-view.component.css'],
 })
 export class CalendarWeekViewComponent implements OnDestroy {
   private i18nService = inject(I18nService);
@@ -73,8 +86,10 @@ export class CalendarWeekViewComponent implements OnDestroy {
     this.observer = undefined;
     if (el && isPlatformBrowser(this.platformId)) {
       this.observer = new IntersectionObserver(
-        entries => { if (entries[0].isIntersecting) this.loadNextDays.emit(); },
-        { threshold: 0.1 }
+        (entries) => {
+          if (entries[0].isIntersecting) this.loadNextDays.emit();
+        },
+        { threshold: 0.1 },
       );
       this.observer.observe(el.nativeElement);
     }
@@ -86,10 +101,12 @@ export class CalendarWeekViewComponent implements OnDestroy {
     this.headerObserver = undefined;
     if (el && isPlatformBrowser(this.platformId)) {
       this.headerObserver = new IntersectionObserver(
-        entries => {
-          this.ngZone.run(() => { this.showStickyBar = !entries[0].isIntersecting; });
+        (entries) => {
+          this.ngZone.run(() => {
+            this.showStickyBar = !entries[0].isIntersecting;
+          });
         },
-        { threshold: 0 }
+        { threshold: 0 },
       );
       this.headerObserver.observe(el.nativeElement);
     }
@@ -107,7 +124,12 @@ export class CalendarWeekViewComponent implements OnDestroy {
     if (!el) return;
     const navHeight = 64;
     const fixedBarHeight = this.showStickyBar ? 52 : 0;
-    const top = el.getBoundingClientRect().top + window.scrollY - navHeight - fixedBarHeight - 8;
+    const top =
+      el.getBoundingClientRect().top +
+      window.scrollY -
+      navHeight -
+      fixedBarHeight -
+      8;
     window.scrollTo({ top, behavior: 'smooth' });
   }
 
@@ -123,13 +145,20 @@ export class CalendarWeekViewComponent implements OnDestroy {
   get days(): CalendarDayData[] {
     if (!this.data?.ordersByDay) return [];
     const dates = Object.keys(this.data.ordersByDay).sort();
-    return dates.map(date => {
+    return dates.map((date) => {
       const orders = sortOrdersByStatus(this.data.ordersByDay[date] || []);
-      return { date, orders, bikesCount: countBikesForLimit(orders), maxBikesPerDay: this.maxBikesPerDay };
+      return {
+        date,
+        orders,
+        bikesCount: countBikesForLimit(orders),
+        maxBikesPerDay: this.maxBikesPerDay,
+      };
     });
   }
 
-  readonly weekDayNames: string[] = [1, 2, 3, 4, 5, 6, 0].map(i => this.i18nService.translate(getDayNameKey(i, true)));
+  readonly weekDayNames: string[] = [1, 2, 3, 4, 5, 6, 0].map((i) =>
+    this.i18nService.translate(getDayNameKey(i, true)),
+  );
 
   get weeks(): CalendarDayData[][] {
     const all = this.days;
@@ -194,14 +223,16 @@ export class CalendarWeekViewComponent implements OnDestroy {
   }
 
   private static readonly UNGROUPABLE_STATUSES = new Set<string>([
-    'PENDING_CONFIRMATION', 'AWAITING_CLIENT_DATE_CONFIRMATION'
+    'PENDING_CONFIRMATION',
+    'AWAITING_CLIENT_DATE_CONFIRMATION',
   ]);
 
   private computeDisplayItems(dayData: CalendarDayData): OrderDisplayItem[] {
     const orders = dayData.orders;
     const clientCounts = new Map<string, number>();
     for (const order of orders) {
-      if (CalendarWeekViewComponent.UNGROUPABLE_STATUSES.has(order.status)) continue;
+      if (CalendarWeekViewComponent.UNGROUPABLE_STATUSES.has(order.status))
+        continue;
       const k = getOrderClientKey(order);
       clientCounts.set(k, (clientCounts.get(k) ?? 0) + 1);
     }
@@ -221,8 +252,8 @@ export class CalendarWeekViewComponent implements OnDestroy {
           result.push({
             type: 'group',
             clientName: order.clientName,
-            orders: orders.filter(o => getOrderClientKey(o) === ck),
-            key: `${dayData.date}-${ck}`
+            orders: orders.filter((o) => getOrderClientKey(o) === ck),
+            key: `${dayData.date}-${ck}`,
           });
         }
       } else {
@@ -251,16 +282,34 @@ export class CalendarWeekViewComponent implements OnDestroy {
   }
 
   groupBrandsSummary(orders: CalendarOrder[]): string {
-    return orders.map(o => o.bicycleBrand).filter(Boolean).join(', ');
+    return orders
+      .map((o) => o.bicycleBrand)
+      .filter(Boolean)
+      .join(', ');
   }
 
-  onOrderClick(order: CalendarOrder): void { this.orderClick.emit(order); }
-  onCancelOrder(order: CalendarOrder): void { this.cancelOrder.emit(order); }
-  onConfirmOrder(order: CalendarOrder): void { this.confirmOrder.emit(order); }
-  onAcceptBike(order: CalendarOrder): void { this.acceptBike.emit(order); }
-  onStartProgress(order: CalendarOrder): void { this.startProgress.emit(order); }
-  onMarkReadyForPickup(order: CalendarOrder): void { this.markReadyForPickup.emit(order); }
-  onMarkCompleted(order: CalendarOrder): void { this.markCompleted.emit(order); }
-  onBackToProgress(order: CalendarOrder): void { this.backToProgress.emit(order); }
-
+  onOrderClick(order: CalendarOrder): void {
+    this.orderClick.emit(order);
+  }
+  onCancelOrder(order: CalendarOrder): void {
+    this.cancelOrder.emit(order);
+  }
+  onConfirmOrder(order: CalendarOrder): void {
+    this.confirmOrder.emit(order);
+  }
+  onAcceptBike(order: CalendarOrder): void {
+    this.acceptBike.emit(order);
+  }
+  onStartProgress(order: CalendarOrder): void {
+    this.startProgress.emit(order);
+  }
+  onMarkReadyForPickup(order: CalendarOrder): void {
+    this.markReadyForPickup.emit(order);
+  }
+  onMarkCompleted(order: CalendarOrder): void {
+    this.markCompleted.emit(order);
+  }
+  onBackToProgress(order: CalendarOrder): void {
+    this.backToProgress.emit(order);
+  }
 }

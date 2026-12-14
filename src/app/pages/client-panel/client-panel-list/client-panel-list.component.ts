@@ -1,13 +1,27 @@
-import { Component, HostListener, OnInit, inject } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import {
+  Component,
+  HostListener,
+  OnInit,
+  inject,
+  ChangeDetectionStrategy,
+} from '@angular/core';
+
 import { RouterModule, Router } from '@angular/router';
 import { forkJoin, of } from 'rxjs';
 import { catchError, map } from 'rxjs/operators';
-import { ActiveServiceOrderCard, ActiveTransportResponse, BicycleService, GroupedImagesResponse } from '../bicycle.service';
+import {
+  ActiveServiceOrderCard,
+  ActiveTransportResponse,
+  BicycleService,
+  GroupedImagesResponse,
+} from '../bicycle.service';
 import { Bicycle } from '../../../shared/models/bicycle.model';
 import { NotificationService } from '../../../core/notification.service';
 import { BicycleSelectionService } from '../bicycle-selection.service';
-import { CalendarOrderStatus, getStatusColor } from '../../../shared/models/service-calendar.models';
+import {
+  CalendarOrderStatus,
+  getStatusColor,
+} from '../../../shared/models/service-calendar.models';
 import { getTransportStatusColor } from '../../../core/models/transport-order-status.util';
 import { StolenBikeAcknowledgmentModalComponent } from '../../../shared/stolen-bike-acknowledgment-modal/stolen-bike-acknowledgment-modal.component';
 import { BookServiceModalComponent } from '../modals/book-service-modal/book-service-modal.component';
@@ -20,9 +34,14 @@ export interface BikeStatusBadge {
 @Component({
   selector: 'app-client-panel-list',
   standalone: true,
-  imports: [CommonModule, RouterModule, StolenBikeAcknowledgmentModalComponent, BookServiceModalComponent],
+  imports: [
+    RouterModule,
+    StolenBikeAcknowledgmentModalComponent,
+    BookServiceModalComponent,
+  ],
   templateUrl: './client-panel-list.component.html',
-  styleUrls: ['./client-panel-list.component.css']
+  changeDetection: ChangeDetectionStrategy.Eager,
+  styleUrls: ['./client-panel-list.component.css'],
 })
 export class ClientPanelListComponent implements OnInit {
   private bicycleService = inject(BicycleService);
@@ -36,18 +55,21 @@ export class ClientPanelListComponent implements OnInit {
   timestamp = Date.now();
 
   get activeBicycles(): Bicycle[] {
-    return this.bicycles.filter(b => !b.stolen);
+    return this.bicycles.filter((b) => !b.stolen);
   }
 
   get stolenBicycles(): Bicycle[] {
-    return this.bicycles.filter(b => b.stolen);
+    return this.bicycles.filter((b) => b.stolen);
   }
 
   // New state for multi-select
   isMultiSelectMode = false;
   selectedBicycles: Set<number> = new Set();
 
-  private activeServiceOrdersByBikeId = new Map<number, ActiveServiceOrderCard>();
+  private activeServiceOrdersByBikeId = new Map<
+    number,
+    ActiveServiceOrderCard
+  >();
   private activeTransportsByBikeId = new Map<number, ActiveTransportResponse>();
   private receiptBikeIds = new Set<number>();
 
@@ -72,47 +94,72 @@ export class ClientPanelListComponent implements OnInit {
         this.loadStatusBadges(bicycles);
       },
       error: (err) => {
-        this.error = 'Nie udało się załadować rowerów. Spróbuj ponownie później.';
+        this.error =
+          'Nie udało się załadować rowerów. Spróbuj ponownie później.';
         if (err.status === 403) {
           this.error = 'Brak uprawnień do wyświetlenia rowerów.';
         }
         this.loading = false;
         this.notificationService.error(this.error);
-      }
+      },
     });
   }
 
   /** Odznaki statusu (zlecenie/transport) — dociągane osobno, nie blokują renderu listy. */
   private loadStatusBadges(bicycles: Bicycle[]): void {
-    const activeBicycles = bicycles.filter(b => !b.stolen);
+    const activeBicycles = bicycles.filter((b) => !b.stolen);
     if (activeBicycles.length === 0) return;
 
     forkJoin(
-      activeBicycles.map(b => this.bicycleService.getAllBicycleImages(b.id).pipe(
-        map((resp: GroupedImagesResponse) => ({ bikeId: b.id, hasReceipt: (resp.images?.RECEIPT?.length ?? 0) > 0 })),
-        catchError(() => of({ bikeId: b.id, hasReceipt: false }))
-      ))
-    ).subscribe(list => {
-      this.receiptBikeIds = new Set(list.filter(x => x.hasReceipt).map(x => x.bikeId));
+      activeBicycles.map((b) =>
+        this.bicycleService.getAllBicycleImages(b.id).pipe(
+          map((resp: GroupedImagesResponse) => ({
+            bikeId: b.id,
+            hasReceipt: (resp.images?.RECEIPT?.length ?? 0) > 0,
+          })),
+          catchError(() => of({ bikeId: b.id, hasReceipt: false })),
+        ),
+      ),
+    ).subscribe((list) => {
+      this.receiptBikeIds = new Set(
+        list.filter((x) => x.hasReceipt).map((x) => x.bikeId),
+      );
     });
 
     forkJoin({
-      orders: this.bicycleService.getActiveServiceOrders().pipe(catchError(() => of([] as ActiveServiceOrderCard[]))),
+      orders: this.bicycleService
+        .getActiveServiceOrders()
+        .pipe(catchError(() => of([] as ActiveServiceOrderCard[]))),
       transports: forkJoin(
-        activeBicycles.map(b => this.bicycleService.getActiveBicycleTransport(b.id).pipe(
-          map(resp => ({ bikeId: b.id, resp })),
-          catchError(() => of({ bikeId: b.id, resp: null as ActiveTransportResponse | null }))
-        ))
-      )
+        activeBicycles.map((b) =>
+          this.bicycleService.getActiveBicycleTransport(b.id).pipe(
+            map((resp) => ({ bikeId: b.id, resp })),
+            catchError(() =>
+              of({
+                bikeId: b.id,
+                resp: null as ActiveTransportResponse | null,
+              }),
+            ),
+          ),
+        ),
+      ),
     }).subscribe(({ orders, transports }) => {
       this.activeServiceOrdersByBikeId = new Map(
-        orders.filter((o): o is ActiveServiceOrderCard & { bicycleId: number } => o.bicycleId != null)
-          .map(o => [o.bicycleId, o])
+        orders
+          .filter(
+            (o): o is ActiveServiceOrderCard & { bicycleId: number } =>
+              o.bicycleId != null,
+          )
+          .map((o) => [o.bicycleId, o]),
       );
       this.activeTransportsByBikeId = new Map(
         transports
-          .filter(t => t.resp?.hasActiveTransport && t.resp.transport?.status !== 'DELIVERED')
-          .map(t => [t.bikeId, t.resp!])
+          .filter(
+            (t) =>
+              t.resp?.hasActiveTransport &&
+              t.resp.transport?.status !== 'DELIVERED',
+          )
+          .map((t) => [t.bikeId, t.resp!]),
       );
     });
   }
@@ -121,14 +168,17 @@ export class ClientPanelListComponent implements OnInit {
   getBikeStatusBadge(bicycleId: number): BikeStatusBadge | null {
     const order = this.activeServiceOrdersByBikeId.get(bicycleId);
     if (order) {
-      return { label: order.statusDisplayName, color: getStatusColor(order.status as CalendarOrderStatus) };
+      return {
+        label: order.statusDisplayName,
+        color: getStatusColor(order.status as CalendarOrderStatus),
+      };
     }
 
     const transport = this.activeTransportsByBikeId.get(bicycleId)?.transport;
     if (transport) {
       return {
         label: transport.statusDisplayName || transport.status || '',
-        color: getTransportStatusColor(transport.status)
+        color: getTransportStatusColor(transport.status),
       };
     }
 
@@ -156,7 +206,11 @@ export class ClientPanelListComponent implements OnInit {
   }
 
   /** Przejście do szczegółów z parametrem zapytania (edycja, dokumenty, historia). */
-  goToDetails(bicycleId: number, queryParams: Record<string, string>, event?: Event): void {
+  goToDetails(
+    bicycleId: number,
+    queryParams: Record<string, string>,
+    event?: Event,
+  ): void {
     event?.stopPropagation();
     this.openMenuBikeId = null;
     this.router.navigate(['/bicycles', bicycleId], { queryParams });
@@ -186,12 +240,14 @@ export class ClientPanelListComponent implements OnInit {
 
   deleteBicycle(bicycleId: number): void {
     if (!bicycleId) {
-      this.notificationService.error('Nie można usunąć roweru: nieprawidłowe ID');
+      this.notificationService.error(
+        'Nie można usunąć roweru: nieprawidłowe ID',
+      );
       return;
     }
 
     // Znajdź rower w tablicy, aby sprawdzić, czy jest kompletny
-    const bicycle = this.bicycles.find(b => b.id === bicycleId);
+    const bicycle = this.bicycles.find((b) => b.id === bicycleId);
 
     if (!bicycle) {
       this.notificationService.error('Nie znaleziono roweru do usunięcia');
@@ -200,7 +256,11 @@ export class ClientPanelListComponent implements OnInit {
 
     const isComplete = !!bicycle.frameNumber;
 
-    if (window.confirm('Czy na pewno chcesz usunąć ten rower? Tej operacji nie można cofnąć.')) {
+    if (
+      window.confirm(
+        'Czy na pewno chcesz usunąć ten rower? Tej operacji nie można cofnąć.',
+      )
+    ) {
       this.bicycleService.deleteBicycle(bicycleId, isComplete).subscribe({
         next: () => {
           this.notificationService.success('Rower został usunięty');
@@ -208,8 +268,10 @@ export class ClientPanelListComponent implements OnInit {
         },
         error: (error) => {
           console.error('Błąd podczas usuwania roweru:', error);
-          this.notificationService.error('Nie udało się usunąć roweru. Spróbuj ponownie później.');
-        }
+          this.notificationService.error(
+            'Nie udało się usunąć roweru. Spróbuj ponownie później.',
+          );
+        },
       });
     }
   }
@@ -228,7 +290,9 @@ export class ClientPanelListComponent implements OnInit {
 
     const missing = this.getMissingStolenReportFields(bicycle);
     if (missing.length > 0) {
-      this.notificationService.error(`Aby zgłosić rower jako skradziony, uzupełnij najpierw: ${missing.join(', ')}.`);
+      this.notificationService.error(
+        `Aby zgłosić rower jako skradziony, uzupełnij najpierw: ${missing.join(', ')}.`,
+      );
       return;
     }
 
@@ -254,19 +318,29 @@ export class ClientPanelListComponent implements OnInit {
     this.pendingStolenBicycle = null;
   }
 
-  private submitStolenStatus(bicycle: Bicycle, newValue: boolean, acknowledgedNoPolice: boolean): void {
-    this.bicycleService.updateStolenStatus(bicycle.id, newValue, acknowledgedNoPolice).subscribe({
-      next: (res) => {
-        bicycle.stolen = newValue;
-        const backendMsg = res?.message;
-        const defaultMsg = newValue ? 'Rower zgłoszony jako skradziony' : 'Zgłoszenie kradzieży cofnięte';
-        this.notificationService.success(backendMsg || defaultMsg);
-      },
-      error: (err) => {
-        const backendMsg = err?.error?.message;
-        this.notificationService.error(backendMsg || 'Nie udało się zaktualizować statusu roweru');
-      }
-    });
+  private submitStolenStatus(
+    bicycle: Bicycle,
+    newValue: boolean,
+    acknowledgedNoPolice: boolean,
+  ): void {
+    this.bicycleService
+      .updateStolenStatus(bicycle.id, newValue, acknowledgedNoPolice)
+      .subscribe({
+        next: (res) => {
+          bicycle.stolen = newValue;
+          const backendMsg = res?.message;
+          const defaultMsg = newValue
+            ? 'Rower zgłoszony jako skradziony'
+            : 'Zgłoszenie kradzieży cofnięte';
+          this.notificationService.success(backendMsg || defaultMsg);
+        },
+        error: (err) => {
+          const backendMsg = err?.error?.message;
+          this.notificationService.error(
+            backendMsg || 'Nie udało się zaktualizować statusu roweru',
+          );
+        },
+      });
   }
 
   // Toggle multi-select mode
@@ -296,5 +370,4 @@ export class ClientPanelListComponent implements OnInit {
   isBicycleSelected(bicycleId: number): boolean {
     return this.selectedBicycles.has(bicycleId);
   }
-
 }

@@ -1,5 +1,10 @@
-import { Component, OnInit, inject } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import {
+  Component,
+  OnInit,
+  inject,
+  ChangeDetectionStrategy,
+} from '@angular/core';
+
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { NotificationService } from '../../core/notification.service';
@@ -14,9 +19,10 @@ import { PartCatalogItemDto } from '../../shared/models/part-catalog.models';
 @Component({
   selector: 'app-admin-part-catalog',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [FormsModule],
   templateUrl: './admin-part-catalog.component.html',
-  styleUrls: ['./admin-part-catalog.component.css']
+  changeDetection: ChangeDetectionStrategy.Eager,
+  styleUrls: ['./admin-part-catalog.component.css'],
 })
 export class AdminPartCatalogComponent implements OnInit {
   private partCatalogService = inject(PartCatalogService);
@@ -43,7 +49,7 @@ export class AdminPartCatalogComponent implements OnInit {
   get filteredItems(): PartCatalogItemDto[] {
     const q = this.searchQuery.trim().toLowerCase();
     if (!q) return this.items;
-    return this.items.filter(item => item.name.toLowerCase().includes(q));
+    return this.items.filter((item) => item.name.toLowerCase().includes(q));
   }
 
   ngOnInit(): void {
@@ -58,9 +64,11 @@ export class AdminPartCatalogComponent implements OnInit {
         this.loading = false;
       },
       error: () => {
-        this.notificationService.error('Nie udało się załadować katalogu części.');
+        this.notificationService.error(
+          'Nie udało się załadować katalogu części.',
+        );
         this.loading = false;
-      }
+      },
     });
   }
 
@@ -78,7 +86,7 @@ export class AdminPartCatalogComponent implements OnInit {
       error: () => {
         this.isCreating = false;
         this.notificationService.error('Nie udało się dodać pozycji.');
-      }
+      },
     });
   }
 
@@ -109,7 +117,7 @@ export class AdminPartCatalogComponent implements OnInit {
       error: () => {
         this.isSavingEdit = false;
         this.notificationService.error('Nie udało się zapisać nazwy.');
-      }
+      },
     });
   }
 
@@ -121,14 +129,22 @@ export class AdminPartCatalogComponent implements OnInit {
       error: (err) => {
         if (err?.error?.requiresForce) {
           const count = err.error.serviceCount ?? 0;
-          if (confirm(`Ta część ma ustawioną cenę w ${count} serwisach. Usunąć mimo to razem z tymi cenami?`)) {
-            this.partCatalogService.deletePartCatalogItem(item.id, true).subscribe({
-              next: () => this.afterDelete(item),
-              error: () => {
-                this.deletingId = null;
-                this.notificationService.error('Nie udało się usunąć pozycji.');
-              }
-            });
+          if (
+            confirm(
+              `Ta część ma ustawioną cenę w ${count} serwisach. Usunąć mimo to razem z tymi cenami?`,
+            )
+          ) {
+            this.partCatalogService
+              .deletePartCatalogItem(item.id, true)
+              .subscribe({
+                next: () => this.afterDelete(item),
+                error: () => {
+                  this.deletingId = null;
+                  this.notificationService.error(
+                    'Nie udało się usunąć pozycji.',
+                  );
+                },
+              });
             return;
           }
         }
@@ -136,7 +152,7 @@ export class AdminPartCatalogComponent implements OnInit {
         if (!err?.error?.requiresForce) {
           this.notificationService.error('Nie udało się usunąć pozycji.');
         }
-      }
+      },
     });
   }
 
@@ -149,33 +165,47 @@ export class AdminPartCatalogComponent implements OnInit {
   }
 
   get mergeSourceName(): string | null {
-    return this.items.find(i => i.id === this.mergeSourceId)?.name ?? null;
+    return this.items.find((i) => i.id === this.mergeSourceId)?.name ?? null;
   }
 
   get mergeTargetName(): string | null {
-    return this.items.find(i => i.id === this.mergeTargetId)?.name ?? null;
+    return this.items.find((i) => i.id === this.mergeTargetId)?.name ?? null;
   }
 
   merge(): void {
-    if (!this.mergeSourceId || !this.mergeTargetId || this.mergeSourceId === this.mergeTargetId) return;
+    if (
+      !this.mergeSourceId ||
+      !this.mergeTargetId ||
+      this.mergeSourceId === this.mergeTargetId
+    )
+      return;
     const sourceName = this.mergeSourceName;
     const targetName = this.mergeTargetName;
-    if (!confirm(`Scalić "${sourceName}" w "${targetName}"? Ta operacja jest nieodwracalna — "${sourceName}" zniknie z katalogu.`)) return;
+    if (
+      !confirm(
+        `Scalić "${sourceName}" w "${targetName}"? Ta operacja jest nieodwracalna — "${sourceName}" zniknie z katalogu.`,
+      )
+    )
+      return;
 
     this.isMerging = true;
-    this.partCatalogService.mergePartCatalogItems(this.mergeSourceId, this.mergeTargetId).subscribe({
-      next: (res) => {
-        this.isMerging = false;
-        this.mergeSourceId = null;
-        this.mergeTargetId = null;
-        this.notificationService.success(`Scalono "${sourceName}" w "${targetName}" (przeniesiono ${res.pricesMoved} cen).`);
-        this.loadItems();
-      },
-      error: () => {
-        this.isMerging = false;
-        this.notificationService.error('Nie udało się scalić pozycji.');
-      }
-    });
+    this.partCatalogService
+      .mergePartCatalogItems(this.mergeSourceId, this.mergeTargetId)
+      .subscribe({
+        next: (res) => {
+          this.isMerging = false;
+          this.mergeSourceId = null;
+          this.mergeTargetId = null;
+          this.notificationService.success(
+            `Scalono "${sourceName}" w "${targetName}" (przeniesiono ${res.pricesMoved} cen).`,
+          );
+          this.loadItems();
+        },
+        error: () => {
+          this.isMerging = false;
+          this.notificationService.error('Nie udało się scalić pozycji.');
+        },
+      });
   }
 
   goBack(): void {

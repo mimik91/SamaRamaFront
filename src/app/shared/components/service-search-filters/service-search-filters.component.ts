@@ -2,7 +2,7 @@ import {
   Component, EventEmitter, Output, OnInit, OnDestroy, HostListener,
   ElementRef, ChangeDetectionStrategy, ChangeDetectorRef, inject
 } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { FormsModule } from '@angular/forms';
 import { Subject, takeUntil } from 'rxjs';
 import { MapService } from '../../../pages/services-map-page/services/map.service';
@@ -24,7 +24,7 @@ export interface CoverageSuggestion {
 @Component({
   selector: 'app-service-search-filters',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [FormsModule],
   templateUrl: './service-search-filters.component.html',
   styleUrls: ['./service-search-filters.component.css'],
   changeDetection: ChangeDetectionStrategy.OnPush

@@ -1,16 +1,22 @@
 // src/app/auth/password-reset-request/password-reset-request.component.ts
-import { Component, inject } from '@angular/core';
-import { CommonModule } from '@angular/common';
-import { ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
+import { Component, inject, ChangeDetectionStrategy } from '@angular/core';
+
+import {
+  ReactiveFormsModule,
+  FormBuilder,
+  FormGroup,
+  Validators,
+} from '@angular/forms';
 import { Router } from '@angular/router';
 import { PasswordResetService } from '../password-reset.service';
 
 @Component({
   selector: 'app-password-reset-request',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule],
+  imports: [ReactiveFormsModule],
   templateUrl: './password-reset-request.component.html',
-  styleUrls: ['./password-reset-request.component.css']
+  changeDetection: ChangeDetectionStrategy.Eager,
+  styleUrls: ['./password-reset-request.component.css'],
 })
 export class PasswordResetRequestComponent {
   private fb = inject(FormBuilder);
@@ -26,7 +32,7 @@ export class PasswordResetRequestComponent {
 
   constructor() {
     this.resetForm = this.fb.group({
-      email: ['', [Validators.required, Validators.email]]
+      email: ['', [Validators.required, Validators.email]],
     });
   }
 
@@ -44,12 +50,12 @@ export class PasswordResetRequestComponent {
         next: (response) => {
           this.isSubmitting = false;
           this.successMessage = response.message;
-          
+
           // Check if the account needs verification first
           if (response.requiresVerification) {
             this.requiresVerification = true;
           }
-          
+
           // Check if this is a guest user
           if (response.isGuestUser) {
             this.isGuestUser = true;
@@ -57,12 +63,14 @@ export class PasswordResetRequestComponent {
         },
         error: (error) => {
           this.isSubmitting = false;
-          this.errorMessage = error.error?.message || 'Wystąpił błąd podczas wysyłania żądania resetowania hasła.';
-        }
+          this.errorMessage =
+            error.error?.message ||
+            'Wystąpił błąd podczas wysyłania żądania resetowania hasła.';
+        },
       });
     } else {
       // Mark all fields as touched to show validation errors
-      Object.keys(this.resetForm.controls).forEach(key => {
+      Object.keys(this.resetForm.controls).forEach((key) => {
         const control = this.resetForm.get(key);
         control?.markAsTouched();
       });
@@ -71,13 +79,13 @@ export class PasswordResetRequestComponent {
 
   isFieldInvalid(fieldName: string): boolean {
     const field = this.resetForm.get(fieldName);
-    return field ? (field.invalid && field.touched) : false;
+    return field ? field.invalid && field.touched : false;
   }
 
   goToLogin(): void {
     this.router.navigate(['/login']);
   }
-  
+
   navigateToRegistration(): void {
     // Pre-fill the email in the registration form
     const email = this.resetForm.get('email')?.value;

@@ -5,10 +5,12 @@ import { Router } from '@angular/router';
 import { catchError, throwError } from 'rxjs';
 import { environment } from '../environments/environments';
 import { NotificationService } from './notification.service';
+import { AuthService } from '../auth/auth.service';
 
 export const errorInterceptor: HttpInterceptorFn = (req, next) => {
   const router = inject(Router);
   const notificationService = inject(NotificationService);
+  const authService = inject(AuthService);
   const isServer = isPlatformServer(inject(PLATFORM_ID));
 
   // Lista endpointów, które nie powinny wymuszać przekierowania do logowania przy 401
@@ -41,6 +43,9 @@ export const errorInterceptor: HttpInterceptorFn = (req, next) => {
           // Bez tego komunikatu wygasła sesja wyglądała jak niewyjaśniona awaria (np. moderator
           // widział "zlecenia się nie ładują", a w rzeczywistości ciche przekierowanie na /login).
           notificationService.warning('Twoja sesja wygasła — zaloguj się ponownie');
+          // Token odrzucony przez backend (wygasł albo został unieważniony po zmianie hasła/ról) - bez
+          // czyszczenia sesji UI nadal uważałby użytkownika za zalogowanego
+          authService.logout();
           router.navigate(['/login']);
         }
       } 

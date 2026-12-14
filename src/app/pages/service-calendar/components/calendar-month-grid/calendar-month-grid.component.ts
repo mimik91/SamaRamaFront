@@ -1,10 +1,16 @@
-import { Component, EventEmitter, Input, Output } from '@angular/core';
+import {
+  Component,
+  EventEmitter,
+  Input,
+  Output,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { CommonModule } from '@angular/common';
 import {
   CalendarOrder,
   countBikesForLimit,
   formatCalendarDate,
-  getMonthGridStart
+  getMonthGridStart,
 } from '../../../../shared/models/service-calendar.models';
 
 interface GridDay {
@@ -23,7 +29,8 @@ interface GridDay {
   standalone: true,
   imports: [CommonModule],
   templateUrl: './calendar-month-grid.component.html',
-  styleUrls: ['./calendar-month-grid.component.css']
+  changeDetection: ChangeDetectionStrategy.Eager,
+  styleUrls: ['./calendar-month-grid.component.css'],
 })
 export class CalendarMonthGridComponent {
   @Input() month: Date = new Date();
@@ -56,11 +63,19 @@ export class CalendarMonthGridComponent {
 
   private build(): void {
     const start = getMonthGridStart(this.month);
-    const lastOfMonth = new Date(this.month.getFullYear(), this.month.getMonth() + 1, 0);
+    const lastOfMonth = new Date(
+      this.month.getFullYear(),
+      this.month.getMonth() + 1,
+      0,
+    );
     const todayKey = formatCalendarDate(new Date());
     const weeks: GridDay[][] = [];
     const cursor = new Date(start);
-    while (cursor <= lastOfMonth || weeks.length === 0 || weeks[weeks.length - 1].length < 7) {
+    while (
+      cursor <= lastOfMonth ||
+      weeks.length === 0 ||
+      weeks[weeks.length - 1].length < 7
+    ) {
       if (!weeks.length || weeks[weeks.length - 1].length === 7) weeks.push([]);
       const key = formatCalendarDate(cursor);
       const orders = this.byDay[key] ?? [];
@@ -71,7 +86,11 @@ export class CalendarMonthGridComponent {
         inMonth: cursor.getMonth() === this.month.getMonth(),
         isToday: key === todayKey,
         count: countBikesForLimit(orders),
-        needsReply: orders.some(o => o.status === 'PENDING_CONFIRMATION' || o.status === 'AWAITING_CLIENT_DATE_CONFIRMATION')
+        needsReply: orders.some(
+          (o) =>
+            o.status === 'PENDING_CONFIRMATION' ||
+            o.status === 'AWAITING_CLIENT_DATE_CONFIRMATION',
+        ),
       });
       cursor.setDate(cursor.getDate() + 1);
     }

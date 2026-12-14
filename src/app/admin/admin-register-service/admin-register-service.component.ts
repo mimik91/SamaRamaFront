@@ -1,5 +1,13 @@
-import { Component, DestroyRef, ElementRef, OnDestroy, OnInit, inject } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import {
+  Component,
+  DestroyRef,
+  ElementRef,
+  OnDestroy,
+  OnInit,
+  inject,
+  ChangeDetectionStrategy,
+} from '@angular/core';
+
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import {
   AbstractControl,
@@ -9,11 +17,20 @@ import {
   FormGroup,
   ReactiveFormsModule,
   ValidationErrors,
-  Validators
+  Validators,
 } from '@angular/forms';
 import { Router } from '@angular/router';
 import { HttpErrorResponse } from '@angular/common/http';
-import { Observable, debounceTime, distinctUntilChanged, map, of, switchMap, timer, catchError } from 'rxjs';
+import {
+  Observable,
+  debounceTime,
+  distinctUntilChanged,
+  map,
+  of,
+  switchMap,
+  timer,
+  catchError,
+} from 'rxjs';
 import {
   AdminOpeningHoursPayload,
   AdminPackageItemPayload,
@@ -21,7 +38,7 @@ import {
   AdminPackagesPayload,
   AdminServiceRegistrationRequest,
   AdminServiceRegistrationResponse,
-  AdminServiceRegistrationService
+  AdminServiceRegistrationService,
 } from '../admin-service-registration.service';
 
 interface DayDef {
@@ -32,7 +49,8 @@ interface DayDef {
 type LogoStatus = 'none' | 'uploading' | 'uploaded' | 'error';
 
 const SUFFIX_PATTERN = /^[A-Za-z0-9]+(?:[.-]?[A-Za-z0-9]+)*$/;
-const COORDS_PATTERN = /^\s*(-?\d{1,3}(?:\.\d+)?)\s*[,;\s]\s*(-?\d{1,3}(?:\.\d+)?)\s*$/;
+const COORDS_PATTERN =
+  /^\s*(-?\d{1,3}(?:\.\d+)?)\s*[,;\s]\s*(-?\d{1,3}(?:\.\d+)?)\s*$/;
 const LOGO_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
 const LOGO_MAX_BYTES = 1024 * 1024;
 
@@ -50,14 +68,17 @@ function urlValidator(control: AbstractControl): ValidationErrors | null {
   return !value || isValidUrl(value) ? null : { invalidUrl: true };
 }
 
-function coordinatesValidator(control: AbstractControl): ValidationErrors | null {
+function coordinatesValidator(
+  control: AbstractControl,
+): ValidationErrors | null {
   const raw = (control.value ?? '').toString().trim();
   if (!raw) return null;
   const match = COORDS_PATTERN.exec(raw);
   if (!match) return { coordsFormat: true };
   const lat = parseFloat(match[1]);
   const lon = parseFloat(match[2]);
-  if (!(lat >= -90 && lat <= 90) || !(lon >= -180 && lon <= 180)) return { coordsRange: true };
+  if (!(lat >= -90 && lat <= 90) || !(lon >= -180 && lon <= 180))
+    return { coordsRange: true };
   return null;
 }
 
@@ -83,9 +104,10 @@ function dayHoursValidator(group: AbstractControl): ValidationErrors | null {
 @Component({
   selector: 'app-admin-register-service',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule],
+  imports: [ReactiveFormsModule],
   templateUrl: './admin-register-service.component.html',
-  styleUrls: ['./admin-register-service.component.css']
+  changeDetection: ChangeDetectionStrategy.Eager,
+  styleUrls: ['./admin-register-service.component.css'],
 })
 export class AdminRegisterServiceComponent implements OnInit, OnDestroy {
   private fb = inject(FormBuilder);
@@ -101,13 +123,13 @@ export class AdminRegisterServiceComponent implements OnInit, OnDestroy {
     { key: 'THURSDAY', label: 'Czwartek' },
     { key: 'FRIDAY', label: 'Piątek' },
     { key: 'SATURDAY', label: 'Sobota' },
-    { key: 'SUNDAY', label: 'Niedziela' }
+    { key: 'SUNDAY', label: 'Niedziela' },
   ];
 
   readonly packageLevels: Array<{ value: AdminPackageLevel; label: string }> = [
     { value: 'BASIC', label: 'Podstawowy' },
     { value: 'ADVANCED', label: 'Rozszerzony' },
-    { value: 'FULL', label: 'Pełny' }
+    { value: 'FULL', label: 'Pełny' },
   ];
 
   readonly form: FormGroup = this.buildForm();
@@ -130,35 +152,42 @@ export class AdminRegisterServiceComponent implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     this.api.getBikeTypes().subscribe({
-      next: types => (this.bikeTypes = [...types].sort((a, b) => a.localeCompare(b, 'pl'))),
-      error: () => (this.bikeTypes = [])
+      next: (types) =>
+        (this.bikeTypes = [...types].sort((a, b) => a.localeCompare(b, 'pl'))),
+      error: () => (this.bikeTypes = []),
     });
     this.api.getCities().subscribe({
-      next: cities => (this.cities = cities),
-      error: () => (this.cities = [])
+      next: (cities) => (this.cities = cities),
+      error: () => (this.cities = []),
     });
 
     // Suffix zawsze małymi literami
-    this.ctrl('suffix').valueChanges.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(value => {
-      if (typeof value === 'string' && value !== value.toLowerCase()) {
-        this.ctrl('suffix').setValue(value.toLowerCase(), { emitEvent: false });
-      }
-    });
+    this.ctrl('suffix')
+      .valueChanges.pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((value) => {
+        if (typeof value === 'string' && value !== value.toLowerCase()) {
+          this.ctrl('suffix').setValue(value.toLowerCase(), {
+            emitEvent: false,
+          });
+        }
+      });
 
     // Dzielnice zależą od miasta
-    this.ctrl('city').valueChanges
-      .pipe(
+    this.ctrl('city')
+      .valueChanges.pipe(
         debounceTime(400),
         distinctUntilChanged(),
-        switchMap(city => {
+        switchMap((city) => {
           const trimmed = (city ?? '').toString().trim();
           return trimmed.length >= 2
-            ? this.api.getDistricts(trimmed).pipe(catchError(() => of([] as string[])))
+            ? this.api
+                .getDistricts(trimmed)
+                .pipe(catchError(() => of([] as string[])))
             : of([] as string[]);
         }),
-        takeUntilDestroyed(this.destroyRef)
+        takeUntilDestroyed(this.destroyRef),
       )
-      .subscribe(districts => (this.districts = districts));
+      .subscribe((districts) => (this.districts = districts));
   }
 
   ngOnDestroy(): void {
@@ -170,31 +199,45 @@ export class AdminRegisterServiceComponent implements OnInit, OnDestroy {
   private buildForm(): FormGroup {
     const hours: Record<string, FormGroup> = {};
     const accepted: Record<string, FormControl<boolean>> = {};
-    this.days.forEach(day => {
+    this.days.forEach((day) => {
       hours[day.key] = this.fb.nonNullable.group(
         { enabled: false, openTime: '09:00', closeTime: '17:00' },
-        { validators: dayHoursValidator }
+        { validators: dayHoursValidator },
       );
       accepted[day.key] = this.fb.nonNullable.control(
-        ['MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY'].includes(day.key)
+        ['MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY'].includes(
+          day.key,
+        ),
       );
     });
 
     return this.fb.group({
-      name: ['', [Validators.required, Validators.maxLength(50)], [this.nameAsyncValidator()]],
+      name: [
+        '',
+        [Validators.required, Validators.maxLength(50)],
+        [this.nameAsyncValidator()],
+      ],
       suffix: [
         '',
-        [Validators.required, Validators.minLength(3), Validators.maxLength(50), Validators.pattern(SUFFIX_PATTERN)],
-        [this.suffixAsyncValidator()]
+        [
+          Validators.required,
+          Validators.minLength(3),
+          Validators.maxLength(50),
+          Validators.pattern(SUFFIX_PATTERN),
+        ],
+        [this.suffixAsyncValidator()],
       ],
       email: [
         '',
         [Validators.required, Validators.email, Validators.maxLength(50)],
-        [this.emailAsyncValidator()]
+        [this.emailAsyncValidator()],
       ],
       phoneNumber: ['', [Validators.pattern(/^[0-9]{9}$/)]],
       contactPerson: ['', [Validators.maxLength(100)]],
-      shortName: ['', [Validators.maxLength(12), Validators.pattern(/^[A-Za-z0-9 -]*$/)]],
+      shortName: [
+        '',
+        [Validators.maxLength(12), Validators.pattern(/^[A-Za-z0-9 -]*$/)],
+      ],
       displayEmail: [false],
       displayPhoneNumber: [true],
 
@@ -224,7 +267,7 @@ export class AdminRegisterServiceComponent implements OnInit, OnDestroy {
       packagesGeneralDescription: ['', [Validators.maxLength(1000)]],
       packagesComment: ['', [Validators.maxLength(1000)]],
       packagesDefaultBikeType: [''],
-      packages: this.fb.array([])
+      packages: this.fb.array([]),
     });
   }
 
@@ -236,8 +279,8 @@ export class AdminRegisterServiceComponent implements OnInit, OnDestroy {
       if (!value) return of(null);
       return timer(500).pipe(
         switchMap(() => this.api.isServiceNameTaken(value)),
-        map(taken => (taken ? { serviceNameTaken: true } : null)),
-        catchError(() => of(null))
+        map((taken) => (taken ? { serviceNameTaken: true } : null)),
+        catchError(() => of(null)),
       );
     };
   }
@@ -248,8 +291,8 @@ export class AdminRegisterServiceComponent implements OnInit, OnDestroy {
       if (!value) return of(null);
       return timer(500).pipe(
         switchMap(() => this.api.isSuffixTaken(value)),
-        map(taken => (taken ? { suffixTaken: true } : null)),
-        catchError(() => of(null))
+        map((taken) => (taken ? { suffixTaken: true } : null)),
+        catchError(() => of(null)),
       );
     };
   }
@@ -260,11 +303,13 @@ export class AdminRegisterServiceComponent implements OnInit, OnDestroy {
       if (!value) return of(null);
       return timer(500).pipe(
         switchMap(() => this.api.emailExists(value)),
-        map(response => {
+        map((response) => {
           if (!response.exists) return null;
-          return response.reason === 'SERVICE_PIN' ? { emailUsedByService: true } : { accountExists: true };
+          return response.reason === 'SERVICE_PIN'
+            ? { emailUsedByService: true }
+            : { accountExists: true };
         }),
-        catchError(() => of(null))
+        catchError(() => of(null)),
       );
     };
   }
@@ -305,7 +350,7 @@ export class AdminRegisterServiceComponent implements OnInit, OnDestroy {
   }
 
   get anyDayEnabled(): boolean {
-    return this.days.some(day => this.isDayEnabled(day.key));
+    return this.days.some((day) => this.isDayEnabled(day.key));
   }
 
   get hoursWarning(): boolean {
@@ -321,7 +366,9 @@ export class AdminRegisterServiceComponent implements OnInit, OnDestroy {
 
   get mapsUrl(): string | null {
     const coords = this.parsedCoordinates;
-    return coords ? `https://www.google.com/maps?q=${coords.lat},${coords.lon}` : null;
+    return coords
+      ? `https://www.google.com/maps?q=${coords.lat},${coords.lon}`
+      : null;
   }
 
   get profileUrl(): string {
@@ -346,8 +393,12 @@ export class AdminRegisterServiceComponent implements OnInit, OnDestroy {
   }
 
   copyHoursToOtherDays(sourceKey: string): void {
-    const source = this.hoursGroup(sourceKey).value as { enabled: boolean; openTime: string; closeTime: string };
-    this.days.forEach(day => {
+    const source = this.hoursGroup(sourceKey).value as {
+      enabled: boolean;
+      openTime: string;
+      closeTime: string;
+    };
+    this.days.forEach((day) => {
       if (day.key !== sourceKey) {
         this.hoursGroup(day.key).patchValue(source);
       }
@@ -361,10 +412,13 @@ export class AdminRegisterServiceComponent implements OnInit, OnDestroy {
         packageLevel: ['BASIC' as AdminPackageLevel],
         customName: ['', [Validators.maxLength(100)]],
         bikeTypes: [[] as string[], [bikeTypesRequired]],
-        price: [null as number | null, [Validators.required, Validators.min(0.01)]],
+        price: [
+          null as number | null,
+          [Validators.required, Validators.min(0.01)],
+        ],
         description: ['', [Validators.maxLength(2000)]],
-        active: [true]
-      })
+        active: [true],
+      }),
     );
   }
 
@@ -373,14 +427,21 @@ export class AdminRegisterServiceComponent implements OnInit, OnDestroy {
   }
 
   isBikeTypeSelected(index: number, type: string): boolean {
-    const selected = this.packageGroup(index).get('bikeTypes')?.value as string[];
+    const selected = this.packageGroup(index).get('bikeTypes')
+      ?.value as string[];
     return selected.includes(type);
   }
 
   toggleBikeType(index: number, type: string): void {
-    const control = this.packageGroup(index).get('bikeTypes') as AbstractControl;
+    const control = this.packageGroup(index).get(
+      'bikeTypes',
+    ) as AbstractControl;
     const selected = control.value as string[];
-    control.setValue(selected.includes(type) ? selected.filter(t => t !== type) : [...selected, type]);
+    control.setValue(
+      selected.includes(type)
+        ? selected.filter((t) => t !== type)
+        : [...selected, type],
+    );
     control.markAsTouched();
   }
 
@@ -433,7 +494,8 @@ export class AdminRegisterServiceComponent implements OnInit, OnDestroy {
     this.errorMessage = '';
 
     if (this.form.pending) {
-      this.errorMessage = 'Poczekaj na zakończenie sprawdzania nazwy, suffixu i e-maila.';
+      this.errorMessage =
+        'Poczekaj na zakończenie sprawdzania nazwy, suffixu i e-maila.';
       return;
     }
     if (this.form.invalid) {
@@ -445,7 +507,7 @@ export class AdminRegisterServiceComponent implements OnInit, OnDestroy {
 
     this.isSubmitting = true;
     this.api.registerService(this.buildPayload()).subscribe({
-      next: response => {
+      next: (response) => {
         this.isSubmitting = false;
         this.result = response;
         this.scrollToTop();
@@ -457,7 +519,7 @@ export class AdminRegisterServiceComponent implements OnInit, OnDestroy {
         this.isSubmitting = false;
         this.errorMessage = this.extractError(error);
         this.scrollToTop();
-      }
+      },
     });
   }
 
@@ -470,7 +532,8 @@ export class AdminRegisterServiceComponent implements OnInit, OnDestroy {
       this.logoStatus = 'uploaded';
     } catch (error) {
       this.logoStatus = 'error';
-      this.logoUploadError = error instanceof Error ? error.message : 'Nie udało się wysłać logo.';
+      this.logoUploadError =
+        error instanceof Error ? error.message : 'Nie udało się wysłać logo.';
     }
   }
 
@@ -480,7 +543,8 @@ export class AdminRegisterServiceComponent implements OnInit, OnDestroy {
       const value = (v[name] as string | null | undefined)?.toString().trim();
       return value ? value : null;
     };
-    const required = (name: string): string => (v[name] as string).toString().trim();
+    const required = (name: string): string =>
+      (v[name] as string).toString().trim();
     const coords = this.parsedCoordinates as { lat: number; lon: number };
 
     return {
@@ -507,17 +571,27 @@ export class AdminRegisterServiceComponent implements OnInit, OnDestroy {
       openingHoursActive: !!v['openingHoursActive'],
       reservationAvailable: !!v['reservationAvailable'],
       openingHours: this.buildOpeningHours(),
-      acceptedDays: this.days.filter(day => this.form.get(['acceptedDays', day.key])?.value).map(day => day.key),
-      packages: this.buildPackages()
+      acceptedDays: this.days
+        .filter((day) => this.form.get(['acceptedDays', day.key])?.value)
+        .map((day) => day.key),
+      packages: this.buildPackages(),
     };
   }
 
   private buildOpeningHours(): AdminOpeningHoursPayload | null {
-    const intervals: Record<string, { openTime: string; closeTime: string }> = {};
-    this.days.forEach(day => {
-      const group = this.hoursGroup(day.key).value as { enabled: boolean; openTime: string; closeTime: string };
+    const intervals: Record<string, { openTime: string; closeTime: string }> =
+      {};
+    this.days.forEach((day) => {
+      const group = this.hoursGroup(day.key).value as {
+        enabled: boolean;
+        openTime: string;
+        closeTime: string;
+      };
       if (group.enabled) {
-        intervals[day.key] = { openTime: group.openTime, closeTime: group.closeTime };
+        intervals[day.key] = {
+          openTime: group.openTime,
+          closeTime: group.closeTime,
+        };
       }
     });
     const info = (this.ctrl('hoursInfo').value ?? '').toString().trim();
@@ -527,41 +601,51 @@ export class AdminRegisterServiceComponent implements OnInit, OnDestroy {
   }
 
   private buildPackages(): AdminPackagesPayload | null {
-    const general = (this.ctrl('packagesGeneralDescription').value ?? '').toString().trim();
-    const comment = (this.ctrl('packagesComment').value ?? '').toString().trim();
-    const defaultType = (this.ctrl('packagesDefaultBikeType').value ?? '').toString().trim();
-    const items: AdminPackageItemPayload[] = this.packagesArray.controls.map(control => {
-      const p = (control as FormGroup).getRawValue() as {
-        packageLevel: AdminPackageLevel;
-        customName: string;
-        bikeTypes: string[];
-        price: number;
-        description: string;
-        active: boolean;
-      };
-      return {
-        packageLevel: p.packageLevel,
-        customName: p.customName.trim() || null,
-        bikeTypes: p.bikeTypes,
-        price: Number(p.price),
-        description: p.description.trim() || null,
-        active: p.active
-      };
-    });
+    const general = (this.ctrl('packagesGeneralDescription').value ?? '')
+      .toString()
+      .trim();
+    const comment = (this.ctrl('packagesComment').value ?? '')
+      .toString()
+      .trim();
+    const defaultType = (this.ctrl('packagesDefaultBikeType').value ?? '')
+      .toString()
+      .trim();
+    const items: AdminPackageItemPayload[] = this.packagesArray.controls.map(
+      (control) => {
+        const p = (control as FormGroup).getRawValue() as {
+          packageLevel: AdminPackageLevel;
+          customName: string;
+          bikeTypes: string[];
+          price: number;
+          description: string;
+          active: boolean;
+        };
+        return {
+          packageLevel: p.packageLevel,
+          customName: p.customName.trim() || null,
+          bikeTypes: p.bikeTypes,
+          price: Number(p.price),
+          description: p.description.trim() || null,
+          active: p.active,
+        };
+      },
+    );
     if (items.length === 0 && !general && !comment && !defaultType) return null;
     return {
       generalDescription: general || null,
       comment: comment || null,
       defaultBikeType: defaultType || null,
       active: !!this.ctrl('packagesActive').value,
-      items
+      items,
     };
   }
 
   private extractError(error: HttpErrorResponse): string {
-    const body = error.error as { message?: string; errors?: string[] } | string | null;
+    const body = error.error as
+      { message?: string; errors?: string[] } | string | null;
     if (body && typeof body === 'object') {
-      if (Array.isArray(body.errors) && body.errors.length) return body.errors.join('\n');
+      if (Array.isArray(body.errors) && body.errors.length)
+        return body.errors.join('\n');
       if (body.message) return body.message;
     }
     if (typeof body === 'string' && body) return body;
@@ -572,21 +656,31 @@ export class AdminRegisterServiceComponent implements OnInit, OnDestroy {
   // ===== ekran sukcesu =====
 
   copyProfileLink(): void {
-    if (!this.result || typeof navigator === 'undefined' || !navigator.clipboard) return;
-    void navigator.clipboard.writeText(`https://www.cyclopick.pl/${this.result.suffix}`).then(() => {
-      this.linkCopied = true;
-      setTimeout(() => (this.linkCopied = false), 2000);
-    });
+    if (
+      !this.result ||
+      typeof navigator === 'undefined' ||
+      !navigator.clipboard
+    )
+      return;
+    void navigator.clipboard
+      .writeText(`https://www.cyclopick.pl/${this.result.suffix}`)
+      .then(() => {
+        this.linkCopied = true;
+        setTimeout(() => (this.linkCopied = false), 2000);
+      });
   }
 
   get welcomeDate(): string {
     if (!this.result?.welcomeEmailSendAt) return '';
-    return new Date(this.result.welcomeEmailSendAt).toLocaleDateString('pl-PL', {
-      weekday: 'long',
-      day: 'numeric',
-      month: 'long',
-      year: 'numeric'
-    });
+    return new Date(this.result.welcomeEmailSendAt).toLocaleDateString(
+      'pl-PL',
+      {
+        weekday: 'long',
+        day: 'numeric',
+        month: 'long',
+        year: 'numeric',
+      },
+    );
   }
 
   registerAnother(): void {
@@ -599,11 +693,19 @@ export class AdminRegisterServiceComponent implements OnInit, OnDestroy {
       reservationAvailable: true,
       packagesActive: true,
       hours: Object.fromEntries(
-        this.days.map(day => [day.key, { enabled: false, openTime: '09:00', closeTime: '17:00' }])
+        this.days.map((day) => [
+          day.key,
+          { enabled: false, openTime: '09:00', closeTime: '17:00' },
+        ]),
       ),
       acceptedDays: Object.fromEntries(
-        this.days.map(day => [day.key, ['MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY'].includes(day.key)])
-      )
+        this.days.map((day) => [
+          day.key,
+          ['MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY'].includes(
+            day.key,
+          ),
+        ]),
+      ),
     });
     this.packagesArray.clear();
     this.result = null;
@@ -624,12 +726,16 @@ export class AdminRegisterServiceComponent implements OnInit, OnDestroy {
   }
 
   private scrollToTop(): void {
-    this.host.nativeElement.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    this.host.nativeElement.scrollIntoView({
+      behavior: 'smooth',
+      block: 'start',
+    });
   }
 
   private scrollToFirstError(): void {
     setTimeout(() => {
-      const el = this.host.nativeElement.querySelector<HTMLElement>('.ars-invalid');
+      const el =
+        this.host.nativeElement.querySelector<HTMLElement>('.ars-invalid');
       el?.scrollIntoView({ behavior: 'smooth', block: 'center' });
       el?.focus?.();
     });
@@ -641,4 +747,3 @@ export class AdminRegisterServiceComponent implements OnInit, OnDestroy {
     return group.invalid && (group.touched || group.dirty);
   }
 }
-

@@ -1,6 +1,16 @@
-import { Component, OnInit, inject } from '@angular/core';
-import { CommonModule } from '@angular/common';
-import { ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
+import {
+  Component,
+  OnInit,
+  inject,
+  ChangeDetectionStrategy,
+} from '@angular/core';
+
+import {
+  ReactiveFormsModule,
+  FormBuilder,
+  FormGroup,
+  Validators,
+} from '@angular/forms';
 import { Router } from '@angular/router';
 import { AdminService } from '../admin-service';
 import { NotificationService } from '../../core/notification.service';
@@ -9,9 +19,10 @@ import { CouponDto } from '../../shared/models/coupon.model';
 @Component({
   selector: 'app-admin-coupons',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule],
+  imports: [ReactiveFormsModule],
   templateUrl: './admin-coupons.component.html',
-  styleUrls: ['./admin-coupons.component.css']
+  changeDetection: ChangeDetectionStrategy.Eager,
+  styleUrls: ['./admin-coupons.component.css'],
 })
 export class AdminCouponsComponent implements OnInit {
   private fb = inject(FormBuilder);
@@ -37,7 +48,7 @@ export class AdminCouponsComponent implements OnInit {
     fixedAmountValue: [null as number | null],
     expirationDate: ['', Validators.required],
     usageLimit: [null as number | null],
-    active: [true]
+    active: [true],
   });
 
   ngOnInit(): void {
@@ -55,16 +66,16 @@ export class AdminCouponsComponent implements OnInit {
       error: () => {
         this.error = 'Nie udało się załadować listy kuponów.';
         this.loading = false;
-      }
+      },
     });
   }
 
   get activeCoupons(): CouponDto[] {
-    return this.coupons.filter(c => c.active);
+    return this.coupons.filter((c) => c.active);
   }
 
   get inactiveCoupons(): CouponDto[] {
-    return this.coupons.filter(c => !c.active);
+    return this.coupons.filter((c) => !c.active);
   }
 
   get isPercentage(): boolean {
@@ -85,7 +96,7 @@ export class AdminCouponsComponent implements OnInit {
       scope: 'OBA',
       discountType: 'PERCENTAGE',
       discountTarget: 'FIRST_UNIT',
-      active: true
+      active: true,
     });
   }
 
@@ -102,7 +113,7 @@ export class AdminCouponsComponent implements OnInit {
       fixedAmountValue: this.selectedCoupon.fixedAmountValue,
       expirationDate: this.selectedCoupon.expirationDate,
       usageLimit: this.selectedCoupon.usageLimit,
-      active: this.selectedCoupon.active
+      active: this.selectedCoupon.active,
     });
   }
 
@@ -125,13 +136,20 @@ export class AdminCouponsComponent implements OnInit {
       scope: value.scope,
       discountType: value.discountType,
       discountTarget: value.discountTarget,
-      percentageValue: value.discountType === 'PERCENTAGE' && value.percentageValue !== ''
-        ? Number(value.percentageValue) : null,
-      fixedAmountValue: value.discountType === 'FIXED_AMOUNT' && value.fixedAmountValue !== ''
-        ? Number(value.fixedAmountValue) : null,
+      percentageValue:
+        value.discountType === 'PERCENTAGE' && value.percentageValue !== ''
+          ? Number(value.percentageValue)
+          : null,
+      fixedAmountValue:
+        value.discountType === 'FIXED_AMOUNT' && value.fixedAmountValue !== ''
+          ? Number(value.fixedAmountValue)
+          : null,
       expirationDate: value.expirationDate,
-      usageLimit: value.usageLimit != null && value.usageLimit !== '' ? Number(value.usageLimit) : null,
-      active: value.active
+      usageLimit:
+        value.usageLimit != null && value.usageLimit !== ''
+          ? Number(value.usageLimit)
+          : null,
+      active: value.active,
     };
 
     if (this.isAddingNew) {
@@ -144,9 +162,11 @@ export class AdminCouponsComponent implements OnInit {
           this.loadCoupons();
         },
         error: (err) => {
-          this.notificationService.error(err.error?.message || 'Błąd podczas dodawania kuponu.');
+          this.notificationService.error(
+            err.error?.message || 'Błąd podczas dodawania kuponu.',
+          );
           this.saving = false;
-        }
+        },
       });
     } else if (this.isEditing && this.selectedCoupon) {
       this.adminService.updateCoupon(this.selectedCoupon.id, dto).subscribe({
@@ -158,15 +178,22 @@ export class AdminCouponsComponent implements OnInit {
           this.loadCoupons();
         },
         error: (err) => {
-          this.notificationService.error(err.error?.message || 'Błąd podczas aktualizacji kuponu.');
+          this.notificationService.error(
+            err.error?.message || 'Błąd podczas aktualizacji kuponu.',
+          );
           this.saving = false;
-        }
+        },
       });
     }
   }
 
   deleteCoupon(id: number): void {
-    if (!confirm('Czy na pewno chcesz usunąć ten kupon? Operacja jest nieodwracalna.')) return;
+    if (
+      !confirm(
+        'Czy na pewno chcesz usunąć ten kupon? Operacja jest nieodwracalna.',
+      )
+    )
+      return;
     this.adminService.deleteCoupon(id).subscribe({
       next: () => {
         this.notificationService.success('Kupon został usunięty.');
@@ -177,13 +204,15 @@ export class AdminCouponsComponent implements OnInit {
       },
       error: () => {
         this.notificationService.error('Nie udało się usunąć kuponu.');
-      }
+      },
     });
   }
 
   isFieldInvalid(field: string): boolean {
     const control = this.form.get(field);
-    return control ? control.invalid && (control.dirty || control.touched) : false;
+    return control
+      ? control.invalid && (control.dirty || control.touched)
+      : false;
   }
 
   goBack(): void {

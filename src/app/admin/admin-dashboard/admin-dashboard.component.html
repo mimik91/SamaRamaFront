@@ -8,31 +8,31 @@
       </div>
     </div>
   </div>
-  
+
   <section class="dashboard-stats">
     <div class="stats-grid">
       <div class="stat-card users">
         <div class="stat-title">Użytkownicy</div>
         <div class="stat-value">{{ totalUsers }}</div>
       </div>
-      
+
       <div class="stat-card bicycles">
         <div class="stat-title">Rowery</div>
         <div class="stat-value">{{ totalBicycles }}</div>
       </div>
-      
+
       <div class="stat-card services">
         <div class="stat-title">Serwisy</div>
         <div class="stat-value">{{ totalServices }}</div>
       </div>
-      
+
       <div class="stat-card orders clickable" (click)="navigateToModule('orders')">
         <div class="stat-title">Oczekujące zamówienia</div>
         <div class="stat-value">{{ pendingOrders }}</div>
       </div>
     </div>
   </section>
-  
+
   <section class="quick-actions">
     <h2>Szybkie akcje</h2>
     <div class="actions-grid">
@@ -45,7 +45,7 @@
         </div>
         <div class="action-title">Zarządzaj użytkownikami</div>
       </div>
-      
+
       <div class="action-card" (click)="navigateToModule('services')">
         <div class="action-icon">
           <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -55,7 +55,7 @@
         </div>
         <div class="action-title">Zarządzaj serwisami</div>
       </div>
-      
+
       <div class="action-card" (click)="navigateToEnumerationsManager()">
         <div class="action-icon">
           <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -69,7 +69,7 @@
         </div>
         <div class="action-title">Edytuj Enumy</div>
       </div>
-      
+
       <div class="action-card" (click)="navigateToModule('services-verification')">
         <div class="action-icon">
           <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -78,11 +78,13 @@
           </svg>
         </div>
         <div class="action-title">Serwisy do weryfikacji</div>
-        <div class="action-badge" *ngIf="pendingServicesVerification > 0">
-          {{ pendingServicesVerification }}
-        </div>
+        @if (pendingServicesVerification > 0) {
+          <div class="action-badge">
+            {{ pendingServicesVerification }}
+          </div>
+        }
       </div>
-      
+
       <div class="action-card" (click)="navigateToServiceSlots()">
         <div class="action-icon">
           <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">

@@ -1,13 +1,18 @@
-import { Component, OnInit, inject } from '@angular/core';
+import {
+  Component,
+  OnInit,
+  inject,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { AdminOrdersService } from './admin-orders.service';
 import { NotificationService } from '../../core/notification.service';
-import { 
-  TransportOrder, 
-  OrderFilter, 
-  PagedResponse 
+import {
+  TransportOrder,
+  OrderFilter,
+  PagedResponse,
 } from '../../core/models/transport-order.models';
 
 @Component({
@@ -15,7 +20,8 @@ import {
   standalone: true,
   imports: [CommonModule, FormsModule],
   templateUrl: './admin-orders.component.html',
-  styleUrls: ['./admin-orders.component.css']
+  changeDetection: ChangeDetectionStrategy.Eager,
+  styleUrls: ['./admin-orders.component.css'],
 })
 export class AdminOrdersComponent implements OnInit {
   private adminOrdersService = inject(AdminOrdersService);
@@ -24,34 +30,34 @@ export class AdminOrdersComponent implements OnInit {
 
   // Data
   orders: TransportOrder[] = [];
-  
+
   // Pagination
   currentPage = 0;
   pageSize = 20;
   totalElements = 0;
   totalPages = 0;
-  
+
   // State
   loading = true;
   error: string | null = null;
-  
+
   // Filters
   filters: OrderFilter = {};
   searchTerm = '';
   statusFilter = '';
   pickupDateFrom = '';
   pickupDateTo = '';
-  
+
   // Sorting
   sortBy = 'orderDate';
   sortOrder: 'ASC' | 'DESC' = 'DESC';
-  
+
   // Status Modal
   showStatusModal = false;
   selectedOrder: TransportOrder | null = null;
   newStatus = '';
-  
-  constructor() { }
+
+  constructor() {}
 
   ngOnInit(): void {
     this.loadOrders();
@@ -62,7 +68,7 @@ export class AdminOrdersComponent implements OnInit {
   loadOrders(): void {
     this.loading = true;
     this.error = null;
-    
+
     // Build filters
     const filter: OrderFilter = {
       ...this.filters,
@@ -71,23 +77,26 @@ export class AdminOrdersComponent implements OnInit {
       pickupDateFrom: this.pickupDateFrom || undefined,
       pickupDateTo: this.pickupDateTo || undefined,
       sortBy: this.sortBy,
-      sortOrder: this.sortOrder
+      sortOrder: this.sortOrder,
     };
 
-    this.adminOrdersService.getAllTransportOrders(filter, this.currentPage, this.pageSize).subscribe({
-      next: (response: PagedResponse<TransportOrder>) => {
-        this.orders = response.content;
-        this.totalElements = response.totalElements;
-        this.totalPages = response.totalPages;
-        this.loading = false;
-      },
-      error: (err: any) => {
-        console.error('Error loading orders:', err);
-        this.error = 'Nie udało się załadować zamówień. Spróbuj ponownie później.';
-        this.loading = false;
-        this.notificationService.error(this.error);
-      }
-    });
+    this.adminOrdersService
+      .getAllTransportOrders(filter, this.currentPage, this.pageSize)
+      .subscribe({
+        next: (response: PagedResponse<TransportOrder>) => {
+          this.orders = response.content;
+          this.totalElements = response.totalElements;
+          this.totalPages = response.totalPages;
+          this.loading = false;
+        },
+        error: (err: any) => {
+          console.error('Error loading orders:', err);
+          this.error =
+            'Nie udało się załadować zamówień. Spróbuj ponownie później.';
+          this.loading = false;
+          this.notificationService.error(this.error);
+        },
+      });
   }
 
   // === FILTERING ===
@@ -124,7 +133,7 @@ export class AdminOrdersComponent implements OnInit {
       this.sortBy = column;
       this.sortOrder = 'ASC';
     }
-    
+
     this.currentPage = 0;
     this.loadOrders();
   }
@@ -167,30 +176,42 @@ export class AdminOrdersComponent implements OnInit {
   confirmStatusUpdate(): void {
     if (!this.selectedOrder || !this.newStatus) return;
 
-    this.adminOrdersService.updateTransportOrderStatus(this.selectedOrder.id, this.newStatus).subscribe({
-      next: () => {
-        this.notificationService.success(`Status zamówienia ${this.selectedOrder!.id} został zaktualizowany`);
-        this.closeStatusModal();
-        this.loadOrders();
-      },
-      error: (err) => {
-        console.error('Error updating order status:', err);
-        this.notificationService.error('Nie udało się zaktualizować statusu zamówienia');
-      }
-    });
+    this.adminOrdersService
+      .updateTransportOrderStatus(this.selectedOrder.id, this.newStatus)
+      .subscribe({
+        next: () => {
+          this.notificationService.success(
+            `Status zamówienia ${this.selectedOrder!.id} został zaktualizowany`,
+          );
+          this.closeStatusModal();
+          this.loadOrders();
+        },
+        error: (err) => {
+          console.error('Error updating order status:', err);
+          this.notificationService.error(
+            'Nie udało się zaktualizować statusu zamówienia',
+          );
+        },
+      });
   }
 
   deleteOrder(order: TransportOrder): void {
-    if (confirm(`Czy na pewno chcesz usunąć zamówienie ${order.id}? Ta operacja jest nieodwracalna.`)) {
+    if (
+      confirm(
+        `Czy na pewno chcesz usunąć zamówienie ${order.id}? Ta operacja jest nieodwracalna.`,
+      )
+    ) {
       this.adminOrdersService.deleteTransportOrder(order.id).subscribe({
         next: () => {
-          this.notificationService.success(`Zamówienie ${order.id} zostało usunięte`);
+          this.notificationService.success(
+            `Zamówienie ${order.id} zostało usunięte`,
+          );
           this.loadOrders();
         },
         error: (err) => {
           console.error('Error deleting order:', err);
           this.notificationService.error('Nie udało się usunąć zamówienia');
-        }
+        },
       });
     }
   }
@@ -208,22 +229,22 @@ export class AdminOrdersComponent implements OnInit {
   formatDate(dateString: string): string {
     if (!dateString) return '';
     const date = new Date(dateString);
-    return date.toLocaleDateString('pl-PL', { 
-      day: '2-digit', 
-      month: '2-digit', 
-      year: 'numeric' 
+    return date.toLocaleDateString('pl-PL', {
+      day: '2-digit',
+      month: '2-digit',
+      year: 'numeric',
     });
   }
 
   formatDateTime(dateString: string): string {
     if (!dateString) return '';
     const date = new Date(dateString);
-    return date.toLocaleDateString('pl-PL', { 
-      day: '2-digit', 
-      month: '2-digit', 
+    return date.toLocaleDateString('pl-PL', {
+      day: '2-digit',
+      month: '2-digit',
       year: 'numeric',
       hour: '2-digit',
-      minute: '2-digit'
+      minute: '2-digit',
     });
   }
 
@@ -250,14 +271,16 @@ export class AdminOrdersComponent implements OnInit {
 
   // === AVAILABLE STATUSES ===
 
-  getAvailableStatuses(): Array<{value: string, label: string}> {
+  getAvailableStatuses(): Array<{ value: string; label: string }> {
     return this.adminOrdersService.getTransportOrderStatuses();
   }
 
   // === EXPORT ===
 
   exportOrders(): void {
-    this.notificationService.info('Funkcja eksportu zostanie dodana w przyszłej wersji');
+    this.notificationService.info(
+      'Funkcja eksportu zostanie dodana w przyszłej wersji',
+    );
   }
 
   // === PAGINATION HELPERS ===
@@ -266,18 +289,21 @@ export class AdminOrdersComponent implements OnInit {
     const pages: number[] = [];
     const maxVisiblePages = 5;
     const halfVisible = Math.floor(maxVisiblePages / 2);
-    
+
     let startPage = Math.max(0, this.currentPage - halfVisible);
-    let endPage = Math.min(this.totalPages - 1, startPage + maxVisiblePages - 1);
-    
+    let endPage = Math.min(
+      this.totalPages - 1,
+      startPage + maxVisiblePages - 1,
+    );
+
     if (endPage - startPage < maxVisiblePages - 1) {
       startPage = Math.max(0, endPage - maxVisiblePages + 1);
     }
-    
+
     for (let i = startPage; i <= endPage; i++) {
       pages.push(i);
     }
-    
+
     return pages;
   }
 }

@@ -14,8 +14,10 @@
           placeholder="np. anna@poczta.pl"
           [class.is-invalid]="isFieldInvalid(loginForm, 'email')"
           [attr.aria-invalid]="isFieldInvalid(loginForm, 'email')"
-        />
-        <span class="login-error" *ngIf="isFieldInvalid(loginForm, 'email')">Podaj poprawny adres e-mail</span>
+          />
+        @if (isFieldInvalid(loginForm, 'email')) {
+          <span class="login-error">Podaj poprawny adres e-mail</span>
+        }
       </div>
 
       <div class="login-field">
@@ -30,12 +32,14 @@
             formControlName="password"
             autocomplete="current-password"
             [attr.aria-invalid]="isFieldInvalid(loginForm, 'password')"
-          />
+            />
           <button type="button" class="login-password-toggle" (click)="showPassword = !showPassword" [attr.aria-pressed]="showPassword">
             {{ showPassword ? 'Ukryj' : 'Pokaż' }}
           </button>
         </div>
-        <span class="login-error" *ngIf="isFieldInvalid(loginForm, 'password')">Hasło musi mieć co najmniej 6 znaków</span>
+        @if (isFieldInvalid(loginForm, 'password')) {
+          <span class="login-error">Podaj hasło</span>
+        }
       </div>
 
       <button type="submit" class="login-submit" [disabled]="loginForm.invalid || isSubmitting">
@@ -45,39 +49,47 @@
 
     <!-- Komunikaty błędów i powodzeń -->
     <div class="login-messages" aria-live="polite">
-      <div *ngIf="errorMessage" class="login-alert login-alert--error" role="alert">{{ errorMessage }}</div>
-      <div *ngIf="successMessage" class="login-alert login-alert--success" role="status">{{ successMessage }}</div>
+      @if (errorMessage) {
+        <div class="login-alert login-alert--error" role="alert">{{ errorMessage }}</div>
+      }
+      @if (successMessage) {
+        <div class="login-alert login-alert--success" role="status">{{ successMessage }}</div>
+      }
     </div>
 
     <!-- Konto niezweryfikowane — ponowne wysłanie linku -->
-    <div *ngIf="showResendVerification" class="login-resend">
-      <h2>Wyślij link weryfikacyjny ponownie</h2>
-      <p>Wprowadź swój adres e-mail, aby otrzymać nowy link weryfikacyjny.</p>
+    @if (showResendVerification) {
+      <div class="login-resend">
+        <h2>Wyślij link weryfikacyjny ponownie</h2>
+        <p>Wprowadź swój adres e-mail, aby otrzymać nowy link weryfikacyjny.</p>
+        <form [formGroup]="resendVerificationForm" (ngSubmit)="resendVerification()" novalidate>
+          <div class="login-field">
+            <label for="verificationEmail">E-mail</label>
+            <input
+              type="email"
+              id="verificationEmail"
+              formControlName="email"
+              [class.is-invalid]="isFieldInvalid(resendVerificationForm, 'email')"
+              />
+            @if (isFieldInvalid(resendVerificationForm, 'email')) {
+              <span class="login-error">Podaj poprawny adres e-mail</span>
+            }
+          </div>
+          <div class="login-resend-actions">
+            <button type="button" class="login-secondary" (click)="toggleResendForm()">Anuluj</button>
+            <button type="submit" class="login-submit login-submit--inline" [disabled]="resendVerificationForm.invalid || isResendingVerification">
+              {{ isResendingVerification ? 'Wysyłanie...' : 'Wyślij link' }}
+            </button>
+          </div>
+        </form>
+      </div>
+    }
 
-      <form [formGroup]="resendVerificationForm" (ngSubmit)="resendVerification()" novalidate>
-        <div class="login-field">
-          <label for="verificationEmail">E-mail</label>
-          <input
-            type="email"
-            id="verificationEmail"
-            formControlName="email"
-            [class.is-invalid]="isFieldInvalid(resendVerificationForm, 'email')"
-          />
-          <span class="login-error" *ngIf="isFieldInvalid(resendVerificationForm, 'email')">Podaj poprawny adres e-mail</span>
-        </div>
-
-        <div class="login-resend-actions">
-          <button type="button" class="login-secondary" (click)="toggleResendForm()">Anuluj</button>
-          <button type="submit" class="login-submit login-submit--inline" [disabled]="resendVerificationForm.invalid || isResendingVerification">
-            {{ isResendingVerification ? 'Wysyłanie...' : 'Wyślij link' }}
-          </button>
-        </div>
-      </form>
-    </div>
-
-    <div *ngIf="verificationResendSuccess" class="login-alert login-alert--success" role="status">
-      Link weryfikacyjny został wysłany na podany adres e-mail.
-    </div>
+    @if (verificationResendSuccess) {
+      <div class="login-alert login-alert--success" role="status">
+        Link weryfikacyjny został wysłany na podany adres e-mail.
+      </div>
+    }
 
     <p class="login-alt">Nie masz konta? <a routerLink="/register">Załóż darmowe konto</a></p>
     <p class="login-alt login-alt--service">Prowadzisz serwis rowerowy? <a routerLink="/register-service">Zarejestruj serwis →</a></p>

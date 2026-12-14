@@ -1,12 +1,18 @@
-import { Component, EventEmitter, Input, Output } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import {
+  Component,
+  EventEmitter,
+  Input,
+  Output,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 
 @Component({
   selector: 'app-reservation-stepper',
   standalone: true,
-  imports: [CommonModule],
+  imports: [],
   templateUrl: './reservation-stepper.component.html',
-  styleUrls: ['./reservation-stepper.component.css']
+  changeDetection: ChangeDetectionStrategy.Eager,
+  styleUrls: ['./reservation-stepper.component.css'],
 })
 export class ReservationStepperComponent {
   @Input() currentStep = 1;

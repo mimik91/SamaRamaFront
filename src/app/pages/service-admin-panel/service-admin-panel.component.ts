@@ -1,5 +1,10 @@
-import { Component, OnInit, inject } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import {
+  Component,
+  OnInit,
+  inject,
+  ChangeDetectionStrategy,
+} from '@angular/core';
+
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { I18nService } from '../../core/i18n.service';
 import { BikeServiceVerificationService } from '../../auth/bike-service-verification.service';
@@ -12,7 +17,7 @@ import { ServiceAdminReservationsComponent } from './service-admin-reservations/
 import {
   BikeServiceNameIdDto,
   BikeServiceRegisteredDto,
-  } from '../../shared/models/bike-service-common.models';
+} from '../../shared/models/bike-service-common.models';
 import {
   AdminPanelTab,
   AdminPanelLoadingState,
@@ -20,24 +25,24 @@ import {
   ADMIN_PANEL_TABS,
   getDefaultTab,
   isValidTab,
-  formatErrorMessage
+  formatErrorMessage,
 } from '../../shared/models/service-admin.models';
 
 @Component({
   selector: 'app-service-admin-panel',
   standalone: true,
   imports: [
-    CommonModule,
     RouterLink,
     ServiceAdminBasicInfoComponent,
     ServiceAdminCoveragesComponent,
     ServiceAdminPricelistWrapperComponent,
     ServiceAdminOpeningHoursComponent,
     ServiceAdminImagesComponent,
-    ServiceAdminReservationsComponent
+    ServiceAdminReservationsComponent,
   ],
   templateUrl: './service-admin-panel.component.html',
-  styleUrls: ['./service-admin-panel.component.css']
+  changeDetection: ChangeDetectionStrategy.Eager,
+  styleUrls: ['./service-admin-panel.component.css'],
 })
 export class ServiceAdminPanelComponent implements OnInit {
   private route = inject(ActivatedRoute);
@@ -52,13 +57,13 @@ export class ServiceAdminPanelComponent implements OnInit {
   myServices: BikeServiceNameIdDto[] = [];
   selectedServiceId: number | null = null;
   serviceDetails: BikeServiceRegisteredDto | null = null;
-  
+
   // Loading state
   loadingState: AdminPanelLoadingState = { ...DEFAULT_LOADING_STATE };
-  
+
   // Active tab
   activeTab: AdminPanelTab = getDefaultTab();
-  
+
   // Tabs configuration (accessible in template)
   tabs = ADMIN_PANEL_TABS;
 
@@ -115,17 +120,19 @@ export class ServiceAdminPanelComponent implements OnInit {
       next: (services: BikeServiceNameIdDto[]) => {
         this.myServices = services;
         this.loadingState.isLoadingServices = false;
-        
+
         if (services.length > 0) {
           this.selectedServiceId = services[0].id;
           this.loadServiceDetails();
         }
       },
       error: (err: any) => {
-        this.loadingState.servicesError = formatErrorMessage(err) || this.t('service_admin.errors.load_services_failed');
+        this.loadingState.servicesError =
+          formatErrorMessage(err) ||
+          this.t('service_admin.errors.load_services_failed');
         this.loadingState.isLoadingServices = false;
         console.error('Error loading services:', err);
-      }
+      },
     });
   }
 
@@ -147,17 +154,21 @@ export class ServiceAdminPanelComponent implements OnInit {
     this.loadingState.isLoadingDetails = true;
     this.loadingState.detailsError = '';
 
-    this.verificationService.getMyServiceDetails(this.selectedServiceId).subscribe({
-      next: (response: BikeServiceRegisteredDto) => {
-        this.serviceDetails = response;
-        this.loadingState.isLoadingDetails = false;
-      },
-      error: (err: any) => {
-        this.loadingState.detailsError = formatErrorMessage(err) || this.t('service_admin.errors.load_details_failed');
-        this.loadingState.isLoadingDetails = false;
-        console.error('Error loading service details:', err);
-      }
-    });
+    this.verificationService
+      .getMyServiceDetails(this.selectedServiceId)
+      .subscribe({
+        next: (response: BikeServiceRegisteredDto) => {
+          this.serviceDetails = response;
+          this.loadingState.isLoadingDetails = false;
+        },
+        error: (err: any) => {
+          this.loadingState.detailsError =
+            formatErrorMessage(err) ||
+            this.t('service_admin.errors.load_details_failed');
+          this.loadingState.isLoadingDetails = false;
+          console.error('Error loading service details:', err);
+        },
+      });
   }
 
   /**
@@ -173,8 +184,12 @@ export class ServiceAdminPanelComponent implements OnInit {
   /** Krótkie etykiety zakładek pod ikonami na telefonie */
   shortLabel(tab: AdminPanelTab): string {
     const labels: Record<string, string> = {
-      basic: 'Dane', services: 'Usługi', pricelist: 'Cennik',
-      hours: 'Godziny', images: 'Zdjęcia', reservations: 'Rezerwacje'
+      basic: 'Dane',
+      services: 'Usługi',
+      pricelist: 'Cennik',
+      hours: 'Godziny',
+      images: 'Zdjęcia',
+      reservations: 'Rezerwacje',
     };
     return labels[tab] ?? '';
   }

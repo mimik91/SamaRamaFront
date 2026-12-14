@@ -1,6 +1,16 @@
-import { Component, OnInit, inject } from '@angular/core';
-import { CommonModule } from '@angular/common';
-import { ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
+import {
+  Component,
+  OnInit,
+  inject,
+  ChangeDetectionStrategy,
+} from '@angular/core';
+
+import {
+  ReactiveFormsModule,
+  FormBuilder,
+  FormGroup,
+  Validators,
+} from '@angular/forms';
 import { Router } from '@angular/router';
 import { AdminService } from '../admin-service';
 import { NotificationService } from '../../core/notification.service';
@@ -9,9 +19,10 @@ import { OfficeAddressDto } from '../../shared/models/office-address.model';
 @Component({
   selector: 'app-admin-office-addresses',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule],
+  imports: [ReactiveFormsModule],
   templateUrl: './admin-office-addresses.component.html',
-  styleUrls: ['./admin-office-addresses.component.css']
+  changeDetection: ChangeDetectionStrategy.Eager,
+  styleUrls: ['./admin-office-addresses.component.css'],
 })
 export class AdminOfficeAddressesComponent implements OnInit {
   private fb = inject(FormBuilder);
@@ -37,7 +48,7 @@ export class AdminOfficeAddressesComponent implements OnInit {
     postalCode: [''],
     latitude: [null as number | null],
     longitude: [null as number | null],
-    active: [true]
+    active: [true],
   });
 
   ngOnInit(): void {
@@ -55,16 +66,16 @@ export class AdminOfficeAddressesComponent implements OnInit {
       error: () => {
         this.error = 'Nie udało się załadować listy kompleksów biurowych.';
         this.loading = false;
-      }
+      },
     });
   }
 
   get activeAddresses(): OfficeAddressDto[] {
-    return this.addresses.filter(a => a.active);
+    return this.addresses.filter((a) => a.active);
   }
 
   get inactiveAddresses(): OfficeAddressDto[] {
-    return this.addresses.filter(a => !a.active);
+    return this.addresses.filter((a) => !a.active);
   }
 
   selectAddress(address: OfficeAddressDto): void {
@@ -93,7 +104,7 @@ export class AdminOfficeAddressesComponent implements OnInit {
       postalCode: this.selectedAddress.postalCode ?? '',
       latitude: this.selectedAddress.latitude,
       longitude: this.selectedAddress.longitude,
-      active: this.selectedAddress.active
+      active: this.selectedAddress.active,
     });
   }
 
@@ -119,9 +130,15 @@ export class AdminOfficeAddressesComponent implements OnInit {
       apartment: value.apartment || null,
       city: value.city,
       postalCode: value.postalCode || null,
-      latitude: value.latitude != null && value.latitude !== '' ? Number(value.latitude) : null,
-      longitude: value.longitude != null && value.longitude !== '' ? Number(value.longitude) : null,
-      active: value.active
+      latitude:
+        value.latitude != null && value.latitude !== ''
+          ? Number(value.latitude)
+          : null,
+      longitude:
+        value.longitude != null && value.longitude !== ''
+          ? Number(value.longitude)
+          : null,
+      active: value.active,
     };
 
     if (this.isAddingNew) {
@@ -133,29 +150,43 @@ export class AdminOfficeAddressesComponent implements OnInit {
           this.loadAddresses();
         },
         error: (err) => {
-          this.notificationService.error(err.error?.message || 'Błąd podczas dodawania kompleksu biurowego.');
+          this.notificationService.error(
+            err.error?.message || 'Błąd podczas dodawania kompleksu biurowego.',
+          );
           this.saving = false;
-        }
+        },
       });
     } else if (this.isEditing && this.selectedAddress) {
-      this.adminService.updateOfficeAddress(this.selectedAddress.id, dto).subscribe({
-        next: (updated) => {
-          this.notificationService.success('Kompleks biurowy został zaktualizowany.');
-          this.saving = false;
-          this.isEditing = false;
-          this.selectedAddress = updated;
-          this.loadAddresses();
-        },
-        error: (err) => {
-          this.notificationService.error(err.error?.message || 'Błąd podczas aktualizacji kompleksu biurowego.');
-          this.saving = false;
-        }
-      });
+      this.adminService
+        .updateOfficeAddress(this.selectedAddress.id, dto)
+        .subscribe({
+          next: (updated) => {
+            this.notificationService.success(
+              'Kompleks biurowy został zaktualizowany.',
+            );
+            this.saving = false;
+            this.isEditing = false;
+            this.selectedAddress = updated;
+            this.loadAddresses();
+          },
+          error: (err) => {
+            this.notificationService.error(
+              err.error?.message ||
+                'Błąd podczas aktualizacji kompleksu biurowego.',
+            );
+            this.saving = false;
+          },
+        });
     }
   }
 
   deleteAddress(id: number): void {
-    if (!confirm('Czy na pewno chcesz usunąć ten kompleks biurowy? Operacja jest nieodwracalna.')) return;
+    if (
+      !confirm(
+        'Czy na pewno chcesz usunąć ten kompleks biurowy? Operacja jest nieodwracalna.',
+      )
+    )
+      return;
     this.adminService.deleteOfficeAddress(id).subscribe({
       next: () => {
         this.notificationService.success('Kompleks biurowy został usunięty.');
@@ -165,14 +196,18 @@ export class AdminOfficeAddressesComponent implements OnInit {
         this.loadAddresses();
       },
       error: () => {
-        this.notificationService.error('Nie udało się usunąć kompleksu biurowego.');
-      }
+        this.notificationService.error(
+          'Nie udało się usunąć kompleksu biurowego.',
+        );
+      },
     });
   }
 
   isFieldInvalid(field: string): boolean {
     const control = this.form.get(field);
-    return control ? control.invalid && (control.dirty || control.touched) : false;
+    return control
+      ? control.invalid && (control.dirty || control.touched)
+      : false;
   }
 
   goBack(): void {

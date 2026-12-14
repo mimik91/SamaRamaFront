@@ -8,18 +8,21 @@
       placeholder="Wpisz kod kuponu..."
       aria-label="Kod kuponu"
       (keydown.enter)="$event.preventDefault(); apply.emit()"
-    />
-    <button type="button" class="coupon-apply-btn" (click)="apply.emit()" [disabled]="applying || !control.value">
-      <div *ngIf="applying" class="btn-spinner btn-spinner--sm"></div>
-      {{ applying ? '...' : 'Zastosuj' }}
-    </button>
+      />
+      <button type="button" class="coupon-apply-btn" (click)="apply.emit()" [disabled]="applying || !control.value">
+        @if (applying) {
+          <div class="btn-spinner btn-spinner--sm"></div>
+        }
+        {{ applying ? '...' : 'Zastosuj' }}
+      </button>
+    </div>
+    @if (message) {
+      <div
+        class="coupon-message"
+        [class.coupon-message--error]="invalid"
+        [class.coupon-message--success]="!invalid"
+        >
+        {{ message }}
+      </div>
+    }
   </div>
-  <div
-    *ngIf="message"
-    class="coupon-message"
-    [class.coupon-message--error]="invalid"
-    [class.coupon-message--success]="!invalid"
-  >
-    {{ message }}
-  </div>
-</div>

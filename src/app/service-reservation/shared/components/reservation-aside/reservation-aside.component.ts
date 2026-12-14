@@ -1,14 +1,24 @@
-import { Component, EventEmitter, Input, Output } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import {
+  Component,
+  EventEmitter,
+  Input,
+  Output,
+  ChangeDetectionStrategy,
+} from '@angular/core';
+
 import { AsideRowView } from '../../reservation-form.models';
 
 /** Panel boczny „Twoja rezerwacja": podgląd wybranych opcji + przycisk przejścia do podsumowania. */
 @Component({
   selector: 'app-reservation-aside',
   standalone: true,
-  imports: [CommonModule],
+  imports: [],
   templateUrl: './reservation-aside.component.html',
-  styleUrls: ['../../reservation-form.shared.css', './reservation-aside.component.css']
+  changeDetection: ChangeDetectionStrategy.Eager,
+  styleUrls: [
+    '../../reservation-form.shared.css',
+    './reservation-aside.component.css',
+  ],
 })
 export class ReservationAsideComponent {
   @Input() title = 'Twoja rezerwacja';

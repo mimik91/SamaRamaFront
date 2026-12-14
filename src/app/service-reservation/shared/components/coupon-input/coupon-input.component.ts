@@ -1,14 +1,24 @@
-import { Component, EventEmitter, Input, Output } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import {
+  Component,
+  EventEmitter,
+  Input,
+  Output,
+  ChangeDetectionStrategy,
+} from '@angular/core';
+
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 
 /** Pole kuponu rabatowego — sam interfejs; cenę przelicza powłoka po evencie `apply`. */
 @Component({
   selector: 'app-coupon-input',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule],
+  imports: [ReactiveFormsModule],
   templateUrl: './coupon-input.component.html',
-  styleUrls: ['../../reservation-form.shared.css', './coupon-input.component.css']
+  changeDetection: ChangeDetectionStrategy.Eager,
+  styleUrls: [
+    '../../reservation-form.shared.css',
+    './coupon-input.component.css',
+  ],
 })
 export class CouponInputComponent {
   @Input({ required: true }) control!: FormControl<string | null>;

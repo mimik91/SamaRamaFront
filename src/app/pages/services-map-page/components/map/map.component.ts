@@ -15,7 +15,7 @@ import {
   ChangeDetectionStrategy
 } from '@angular/core';
 import { LogoCacheService } from '../../services/logo-cache.service';
-import { CommonModule, isPlatformBrowser } from '@angular/common';
+import { isPlatformBrowser } from '@angular/common';
 import { MapPin, ServiceDetails, MapViewState, MapBounds } from '../../../../shared/models/map.models';
 import { MapService } from '../../services/map.service';
 import { Router } from '@angular/router';
@@ -42,7 +42,7 @@ interface LeafletMarkerWithListeners {
 @Component({
   selector: 'app-map',
   standalone: true,
-  imports: [CommonModule],
+  imports: [],
   templateUrl: './map.component.html',
   styleUrls: ['./map.component.css'],
   changeDetection: ChangeDetectionStrategy.OnPush

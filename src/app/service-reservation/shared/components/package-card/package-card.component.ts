@@ -1,13 +1,19 @@
-import { Component, EventEmitter, Input, Output } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import {
+  Component,
+  EventEmitter,
+  Input,
+  Output,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 
 /** Karta pakietu serwisowego: pozycja cennika (tylko podgląd) albo wybieralna opcja. */
 @Component({
   selector: 'app-package-card',
   standalone: true,
-  imports: [CommonModule],
+  imports: [],
   templateUrl: './package-card.component.html',
-  styleUrls: ['./package-card.component.css']
+  changeDetection: ChangeDetectionStrategy.Eager,
+  styleUrls: ['./package-card.component.css'],
 })
 export class PackageCardComponent {
   @Input({ required: true }) title = '';

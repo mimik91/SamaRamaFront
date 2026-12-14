@@ -1,4 +1,11 @@
-import { Component, OnDestroy, OnInit, PLATFORM_ID, inject } from '@angular/core';
+import {
+  Component,
+  OnDestroy,
+  OnInit,
+  PLATFORM_ID,
+  inject,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { CommonModule, isPlatformBrowser } from '@angular/common';
 import { ActivatedRoute, Router } from '@angular/router';
 import { forkJoin } from 'rxjs';
@@ -23,10 +30,13 @@ import {
   EMPTY_ORDER_SEARCH_FILTER,
   matchesOrderFilter,
   hasActiveFilter,
-  matchesTechnicianFilter
+  matchesTechnicianFilter,
 } from '../../shared/models/service-calendar.models';
 import { CalendarHeaderComponent } from '../service-calendar/components/calendar-header/calendar-header.component';
-import { OrdersMobileToolbarComponent, OrdersView } from '../service-calendar/components/orders-mobile-toolbar/orders-mobile-toolbar.component';
+import {
+  OrdersMobileToolbarComponent,
+  OrdersView,
+} from '../service-calendar/components/orders-mobile-toolbar/orders-mobile-toolbar.component';
 import { OrderSearchComponent } from '../../shared/components/order-search/order-search.component';
 
 interface KanbanSection {
@@ -65,11 +75,24 @@ const COLUMN_DEFS: KanbanColumnDef[] = [
     label: 'Rezerwacje',
     mobileLabel: 'Rezerwacje',
     colorVar: '--color-accent-orange',
-    statuses: ['PENDING_CONFIRMATION', 'AWAITING_CLIENT_DATE_CONFIRMATION', 'CONFIRMED', 'WAITING_FOR_BIKE'],
+    statuses: [
+      'PENDING_CONFIRMATION',
+      'AWAITING_CLIENT_DATE_CONFIRMATION',
+      'CONFIRMED',
+      'WAITING_FOR_BIKE',
+    ],
     sections: [
-      { label: 'Do odpowiedzi', colorVar: '--color-accent-orange', statuses: ['PENDING_CONFIRMATION', 'AWAITING_CLIENT_DATE_CONFIRMATION'] },
-      { label: 'Potwierdzone · czekają na rower', colorVar: '--status-waiting-bike', statuses: ['CONFIRMED', 'WAITING_FOR_BIKE'] }
-    ]
+      {
+        label: 'Do odpowiedzi',
+        colorVar: '--color-accent-orange',
+        statuses: ['PENDING_CONFIRMATION', 'AWAITING_CLIENT_DATE_CONFIRMATION'],
+      },
+      {
+        label: 'Potwierdzone · czekają na rower',
+        colorVar: '--status-waiting-bike',
+        statuses: ['CONFIRMED', 'WAITING_FOR_BIKE'],
+      },
+    ],
   },
   {
     id: 'queue',
@@ -77,7 +100,7 @@ const COLUMN_DEFS: KanbanColumnDef[] = [
     mobileLabel: 'W kolejce',
     colorVar: '--color-teal-400',
     statuses: ['IN_QUEUE', 'WAITING_FOR_PARTS', 'AWAITING_CLIENT_DECISION'],
-    dropStatus: 'IN_QUEUE'
+    dropStatus: 'IN_QUEUE',
   },
   {
     id: 'in_progress',
@@ -85,7 +108,7 @@ const COLUMN_DEFS: KanbanColumnDef[] = [
     mobileLabel: 'W trakcie',
     colorVar: '--color-success',
     statuses: ['IN_PROGRESS'],
-    dropStatus: 'IN_PROGRESS'
+    dropStatus: 'IN_PROGRESS',
   },
   {
     id: 'ready',
@@ -93,12 +116,16 @@ const COLUMN_DEFS: KanbanColumnDef[] = [
     mobileLabel: 'Do odbioru',
     colorVar: '--color-primary',
     statuses: ['READY_FOR_PICKUP'],
-    dropStatus: 'READY_FOR_PICKUP'
-  }
+    dropStatus: 'READY_FOR_PICKUP',
+  },
 ];
 
-const RESERVATION_STATUSES: CalendarOrderStatus[] =
-  ['PENDING_CONFIRMATION', 'AWAITING_CLIENT_DATE_CONFIRMATION', 'CONFIRMED', 'WAITING_FOR_BIKE'];
+const RESERVATION_STATUSES: CalendarOrderStatus[] = [
+  'PENDING_CONFIRMATION',
+  'AWAITING_CLIENT_DATE_CONFIRMATION',
+  'CONFIRMED',
+  'WAITING_FOR_BIKE',
+];
 
 @Component({
   selector: 'app-service-kanban',
@@ -112,10 +139,11 @@ const RESERVATION_STATUSES: CalendarOrderStatus[] =
     CreateOrderModalComponent,
     OrderSearchComponent,
     CalendarHeaderComponent,
-    OrdersMobileToolbarComponent
+    OrdersMobileToolbarComponent,
   ],
   templateUrl: './service-kanban.component.html',
-  styleUrls: ['./service-kanban.component.css']
+  changeDetection: ChangeDetectionStrategy.Eager,
+  styleUrls: ['./service-kanban.component.css'],
 })
 export class ServiceKanbanComponent implements OnInit, OnDestroy {
   private platformId = inject(PLATFORM_ID);
@@ -127,14 +155,20 @@ export class ServiceKanbanComponent implements OnInit, OnDestroy {
 
   /** Telefon: wspólny pasek mobilny zamiast górnego paska i nagłówka */
   isMobile = false;
-  private readonly resizeHandler = (): void => { this.isMobile = window.innerWidth < 768; };
+  private readonly resizeHandler = (): void => {
+    this.isMobile = window.innerWidth < 768;
+  };
 
   currentSuffix = '';
   myServices: BikeServiceNameIdDto[] = [];
   selectedServiceId: number | null = null;
 
   loading = false;
-  columns: KanbanColumn[] = COLUMN_DEFS.map(d => ({ ...d, orders: [], needsAttention: false }));
+  columns: KanbanColumn[] = COLUMN_DEFS.map((d) => ({
+    ...d,
+    orders: [],
+    needsAttention: false,
+  }));
   allOrders: CalendarOrder[] = [];
   technicians: Technician[] = [];
   hasAnyTechnician = false;
@@ -174,7 +208,10 @@ export class ServiceKanbanComponent implements OnInit, OnDestroy {
           this.onServiceChange(services[0].id);
         }
       },
-      error: () => this.notificationService.error('Nie udało się załadować listy serwisów.')
+      error: () =>
+        this.notificationService.error(
+          'Nie udało się załadować listy serwisów.',
+        ),
     });
   }
 
@@ -188,17 +225,17 @@ export class ServiceKanbanComponent implements OnInit, OnDestroy {
   private loadTechnicians(serviceId: number): void {
     this.calendarService.getTechnicians(serviceId).subscribe({
       next: (t) => {
-        this.technicians = t.filter(x => x.isActive);
+        this.technicians = t.filter((x) => x.isActive);
         this.hasAnyTechnician = t.length > 0;
       },
-      error: () => {}
+      error: () => {},
     });
   }
 
   private loadLimit(serviceId: number): void {
     this.calendarService.getConfig(serviceId).subscribe({
-      next: (config) => this.maxBikesPerDay = config.maxBikesPerDay,
-      error: () => {}
+      next: (config) => (this.maxBikesPerDay = config.maxBikesPerDay),
+      error: () => {},
     });
   }
 
@@ -214,7 +251,10 @@ export class ServiceKanbanComponent implements OnInit, OnDestroy {
 
     forkJoin([
       this.calendarService.getWeekView(sid, formatCalendarDate(prevStart)),
-      this.calendarService.getWeekView(sid, formatCalendarDate(this.currentWeekStart)),
+      this.calendarService.getWeekView(
+        sid,
+        formatCalendarDate(this.currentWeekStart),
+      ),
       this.calendarService.getWeekView(sid, formatCalendarDate(nextStart)),
     ]).subscribe({
       next: ([prev, curr, next]) => {
@@ -224,7 +264,7 @@ export class ServiceKanbanComponent implements OnInit, OnDestroy {
       error: () => {
         this.notificationService.error('Nie udało się załadować zleceń.');
         this.loading = false;
-      }
+      },
     });
   }
 
@@ -242,8 +282,10 @@ export class ServiceKanbanComponent implements OnInit, OnDestroy {
               raw.bicycleType = raw.bicycleType || raw.bicycle.type;
               raw.bicycleBrand = raw.bicycleBrand || raw.bicycle.brand;
               raw.bicycleModel = raw.bicycleModel || raw.bicycle.model;
-              raw.bicycleFrameNumber = raw.bicycleFrameNumber || raw.bicycle.frameNumber;
-              raw.bicycleFrameMaterial = raw.bicycleFrameMaterial || raw.bicycle.frameMaterial;
+              raw.bicycleFrameNumber =
+                raw.bicycleFrameNumber || raw.bicycle.frameNumber;
+              raw.bicycleFrameMaterial =
+                raw.bicycleFrameMaterial || raw.bicycle.frameMaterial;
               raw.bicycleId = raw.bicycleId || raw.bicycle.id;
             }
             result.push(raw as CalendarOrder);
@@ -255,38 +297,56 @@ export class ServiceKanbanComponent implements OnInit, OnDestroy {
   }
 
   private fillColumns(orders: CalendarOrder[]): void {
-    const cols: KanbanColumn[] = COLUMN_DEFS.map(d => ({ ...d, orders: [], needsAttention: false }));
+    const cols: KanbanColumn[] = COLUMN_DEFS.map((d) => ({
+      ...d,
+      orders: [],
+      needsAttention: false,
+    }));
     for (const order of orders) {
-      const col = cols.find(c => c.statuses.includes(order.status));
+      const col = cols.find((c) => c.statuses.includes(order.status));
       if (col) col.orders.push(order);
     }
     for (const col of cols) {
-      col.orders.sort((a, b) => (a.plannedDate ?? '').localeCompare(b.plannedDate ?? '') || a.id - b.id);
-      col.needsAttention = col.orders.some(o =>
-        o.status === 'PENDING_CONFIRMATION' || (o.unreadMessageCount ?? 0) > 0);
+      col.orders.sort(
+        (a, b) =>
+          (a.plannedDate ?? '').localeCompare(b.plannedDate ?? '') ||
+          a.id - b.id,
+      );
+      col.needsAttention = col.orders.some(
+        (o) =>
+          o.status === 'PENDING_CONFIRMATION' ||
+          (o.unreadMessageCount ?? 0) > 0,
+      );
     }
     this.columns = cols;
-    this.allOrders = cols.flatMap(c => c.orders);
+    this.allOrders = cols.flatMap((c) => c.orders);
   }
 
   get filteredColumns(): KanbanColumn[] {
-    if (!hasActiveFilter(this.searchFilter) && this.selectedTechnicianId === null) return this.columns;
+    if (
+      !hasActiveFilter(this.searchFilter) &&
+      this.selectedTechnicianId === null
+    )
+      return this.columns;
     const f = this.searchFilter;
     const techId = this.selectedTechnicianId;
-    return this.columns.map(col => ({
+    return this.columns.map((col) => ({
       ...col,
-      orders: col.orders.filter(o => matchesOrderFilter(o, f) && matchesTechnicianFilter(o, techId))
+      orders: col.orders.filter(
+        (o) => matchesOrderFilter(o, f) && matchesTechnicianFilter(o, techId),
+      ),
     }));
   }
 
   sectionOrders(col: KanbanColumn, section: KanbanSection): CalendarOrder[] {
-    return col.orders.filter(o => section.statuses.includes(o.status));
+    return col.orders.filter((o) => section.statuses.includes(o.status));
   }
 
   selectedTechnicianId: number | null = null;
 
   ngOnDestroy(): void {
-    if (isPlatformBrowser(this.platformId)) window.removeEventListener('resize', this.resizeHandler);
+    if (isPlatformBrowser(this.platformId))
+      window.removeEventListener('resize', this.resizeHandler);
   }
 
   onTechnicianFilterChange(id: number | null): void {
@@ -342,7 +402,8 @@ export class ServiceKanbanComponent implements OnInit, OnDestroy {
   }
 
   onCardDrop(event: CdkDragDrop<string>, targetColumn: KanbanColumn): void {
-    if (event.previousContainer === event.container || !targetColumn.dropStatus) return;
+    if (event.previousContainer === event.container || !targetColumn.dropStatus)
+      return;
     const order: CalendarOrder = event.item.data;
     if (targetColumn.statuses.includes(order.status)) return;
     this.changeStatus(order, targetColumn.dropStatus);
@@ -362,7 +423,10 @@ export class ServiceKanbanComponent implements OnInit, OnDestroy {
     }
   }
 
-  private changeStatus(order: CalendarOrder, status: CalendarOrderStatus): void {
+  private changeStatus(
+    order: CalendarOrder,
+    status: CalendarOrderStatus,
+  ): void {
     if (!this.selectedServiceId) return;
     if (status === 'READY_FOR_PICKUP') {
       this.markReadyOrder = order;
@@ -370,10 +434,15 @@ export class ServiceKanbanComponent implements OnInit, OnDestroy {
       this.showMarkReadyModal = true;
       return;
     }
-    this.calendarService.updateOrderStatus(this.selectedServiceId, order.id, status).subscribe({
-      next: () => this.loadKanbanData(),
-      error: (err: any) => this.notificationService.error(err?.error?.message ?? 'Nie udało się zmienić statusu.')
-    });
+    this.calendarService
+      .updateOrderStatus(this.selectedServiceId, order.id, status)
+      .subscribe({
+        next: () => this.loadKanbanData(),
+        error: (err: any) =>
+          this.notificationService.error(
+            err?.error?.message ?? 'Nie udało się zmienić statusu.',
+          ),
+      });
   }
 
   onMarkReadyClose(): void {
@@ -389,9 +458,16 @@ export class ServiceKanbanComponent implements OnInit, OnDestroy {
 
   private findEligibleSiblings(order: CalendarOrder): CalendarOrder[] {
     const key = getOrderClientKey(order);
-    const eligible: CalendarOrderStatus[] = ['IN_PROGRESS', 'WAITING_FOR_PARTS', 'AWAITING_CLIENT_DECISION'];
-    return this.allOrders.filter(o =>
-      o.id !== order.id && getOrderClientKey(o) === key && eligible.includes(o.status)
+    const eligible: CalendarOrderStatus[] = [
+      'IN_PROGRESS',
+      'WAITING_FOR_PARTS',
+      'AWAITING_CLIENT_DECISION',
+    ];
+    return this.allOrders.filter(
+      (o) =>
+        o.id !== order.id &&
+        getOrderClientKey(o) === key &&
+        eligible.includes(o.status),
     );
   }
 
@@ -443,13 +519,17 @@ export class ServiceKanbanComponent implements OnInit, OnDestroy {
   }
 
   get waitingForBikeOrders(): CalendarOrder[] {
-    return this.allOrders.filter(o => o.status === 'WAITING_FOR_BIKE' || o.status === 'CONFIRMED');
+    return this.allOrders.filter(
+      (o) => o.status === 'WAITING_FOR_BIKE' || o.status === 'CONFIRMED',
+    );
   }
 
   // ===== Nawigacja =====
 
   goToCalendar(): void {
-    this.router.navigateByUrl(`/${encodeURIComponent(this.currentSuffix)}/panel-administratora`);
+    this.router.navigateByUrl(
+      `/${encodeURIComponent(this.currentSuffix)}/panel-administratora`,
+    );
   }
 
   onMobileViewChange(view: OrdersView): void {
@@ -461,11 +541,17 @@ export class ServiceKanbanComponent implements OnInit, OnDestroy {
   }
 
   goToCalendarView(view: 'list' | 'calendar'): void {
-    this.router.navigate([`/${encodeURIComponent(this.currentSuffix)}/panel-administratora`], { queryParams: { view } });
+    this.router.navigate(
+      [`/${encodeURIComponent(this.currentSuffix)}/panel-administratora`],
+      { queryParams: { view } },
+    );
   }
 
   goToCalendarSettings(): void {
-    this.router.navigate([`/${this.currentSuffix}/panel-administratora/profil`], { queryParams: { tab: 'reservations' } });
+    this.router.navigate(
+      [`/${this.currentSuffix}/panel-administratora/profil`],
+      { queryParams: { tab: 'reservations' } },
+    );
   }
 
   // ===== Helpery szablonu =====
@@ -486,13 +572,15 @@ export class ServiceKanbanComponent implements OnInit, OnDestroy {
 
   /** Rezerwacje: dzień wizyty; zlecenia w serwisie: data przyjęcia */
   cardDate(order: CalendarOrder): string {
-    if (RESERVATION_STATUSES.includes(order.status)) return this.formatDate(order.plannedDate);
+    if (RESERVATION_STATUSES.includes(order.status))
+      return this.formatDate(order.plannedDate);
     return this.formatShort(order.serviceStartDate ?? order.plannedDate);
   }
 
   holdReason(order: CalendarOrder): string {
     if (order.status === 'WAITING_FOR_PARTS') return 'czeka na części';
-    if (order.status === 'AWAITING_CLIENT_DECISION') return 'czeka na decyzję klienta';
+    if (order.status === 'AWAITING_CLIENT_DECISION')
+      return 'czeka na decyzję klienta';
     return '';
   }
 

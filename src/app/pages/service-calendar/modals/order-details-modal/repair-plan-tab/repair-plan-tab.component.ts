@@ -1,4 +1,12 @@
-import { Component, Input, OnInit, OnDestroy, inject, PLATFORM_ID } from '@angular/core';
+import {
+  Component,
+  Input,
+  OnInit,
+  OnDestroy,
+  inject,
+  PLATFORM_ID,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { CommonModule, isPlatformBrowser, DecimalPipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { forkJoin } from 'rxjs';
@@ -8,17 +16,25 @@ import { PartCatalogService } from '../../../../service-admin-panel/service-admi
 import { ServiceCalendarService } from '../../../services/service-calendar.service';
 import { NotificationService } from '../../../../../core/notification.service';
 import { CalendarOrder } from '../../../../../shared/models/service-calendar.models';
-import { ServicePackageDto, filterPackagesByBikeType } from '../../../../../shared/models/service-packages.models';
+import {
+  ServicePackageDto,
+  filterPackagesByBikeType,
+} from '../../../../../shared/models/service-packages.models';
 import { PricelistItemWithPrice } from '../../../../../shared/models/service-pricelist.models';
 import { MyPartPriceDto } from '../../../../../shared/models/part-catalog.models';
-import { RepairPlanLineItem, RepairPlanResponse, SaveRepairPlanRequest } from '../../../../../shared/models/repair-plan.models';
+import {
+  RepairPlanLineItem,
+  RepairPlanResponse,
+  SaveRepairPlanRequest,
+} from '../../../../../shared/models/repair-plan.models';
 
 @Component({
   selector: 'app-repair-plan-tab',
   standalone: true,
   imports: [CommonModule, FormsModule, DecimalPipe],
   templateUrl: './repair-plan-tab.component.html',
-  styleUrls: ['./repair-plan-tab.component.css']
+  changeDetection: ChangeDetectionStrategy.Eager,
+  styleUrls: ['./repair-plan-tab.component.css'],
 })
 export class RepairPlanTabComponent implements OnInit, OnDestroy {
   private pricelistService = inject(PricelistService);
@@ -92,26 +108,44 @@ export class RepairPlanTabComponent implements OnInit, OnDestroy {
   readonly planStatusLabels: Record<string, string> = {
     SENT_TO_CLIENT: 'Wysłany — czeka na klienta',
     ACCEPTED: 'Zaakceptowany przez klienta',
-    REJECTED: 'Odrzucony przez klienta'
+    REJECTED: 'Odrzucony przez klienta',
   };
 
   get packageCost(): number {
     // w planie ekspresowym cena pakietu jest tajna dla serwisu i nie wchodzi do jego sum
-    return (this.expressPlan || this.planPackageExcluded) ? 0 : (this.packagePriceOverride ?? this.selectedPackage?.price ?? 0);
+    return this.expressPlan || this.planPackageExcluded
+      ? 0
+      : (this.packagePriceOverride ?? this.selectedPackage?.price ?? 0);
   }
   /** Zakres prac z pakietu ekspresowego — kolejne linie opisu pakietu */
   get expressScopeLines(): string[] {
     return (this.expressPackageDescription ?? '')
       .split('\n')
-      .map(line => line.replace(/^[-–•]\s*/, '').trim())
-      .filter(line => line.length > 0);
+      .map((line) => line.replace(/^[-–•]\s*/, '').trim())
+      .filter((line) => line.length > 0);
   }
-  get itemsCost(): number { return this.allLineItems.filter(i => !i.excluded).reduce((s, i) => s + i.price, 0); }
-  get allLineItems(): RepairPlanLineItem[] { return [...this.partItems, ...this.serviceItems]; }
-  get lineItemsCount(): number { return this.partItems.length + this.serviceItems.length; }
-  get calculatedTotal(): number { return this.packageCost + this.itemsCost; }
-  get finalTotal(): number { return this.customTotalEnabled ? (this.customTotalValue ?? 0) : this.calculatedTotal; }
-  get bikeTypeLabel(): string { return this.order.bicycleType || 'Nieokreślony'; }
+  get itemsCost(): number {
+    return this.allLineItems
+      .filter((i) => !i.excluded)
+      .reduce((s, i) => s + i.price, 0);
+  }
+  get allLineItems(): RepairPlanLineItem[] {
+    return [...this.partItems, ...this.serviceItems];
+  }
+  get lineItemsCount(): number {
+    return this.partItems.length + this.serviceItems.length;
+  }
+  get calculatedTotal(): number {
+    return this.packageCost + this.itemsCost;
+  }
+  get finalTotal(): number {
+    return this.customTotalEnabled
+      ? (this.customTotalValue ?? 0)
+      : this.calculatedTotal;
+  }
+  get bikeTypeLabel(): string {
+    return this.order.bicycleType || 'Nieokreślony';
+  }
 
   ngOnInit(): void {
     this.loadData();
@@ -126,19 +160,31 @@ export class RepairPlanTabComponent implements OnInit, OnDestroy {
       availableItems: this.pricelistService.getAllAvailableItems(),
       servicePricelist: this.pricelistService.getMyPricelist(this.serviceId),
       partPrices: this.partCatalogService.getMyPartPrices(this.serviceId),
-      existingPlan: this.calendarService.getRepairPlan(this.serviceId, this.order.id)
+      existingPlan: this.calendarService.getRepairPlan(
+        this.serviceId,
+        this.order.id,
+      ),
     }).subscribe({
-      next: ({ config, availableItems, servicePricelist, partPrices, existingPlan }) => {
-        const activePackages = config.packages.filter(p => p.active);
+      next: ({
+        config,
+        availableItems,
+        servicePricelist,
+        partPrices,
+        existingPlan,
+      }) => {
+        const activePackages = config.packages.filter((p) => p.active);
         const bikeType = this.order.bicycleType ?? null;
-        const filtered = bikeType ? filterPackagesByBikeType(activePackages, bikeType) : activePackages;
-        this.packagesForBikeType = filtered.length > 0 ? filtered : activePackages;
+        const filtered = bikeType
+          ? filterPackagesByBikeType(activePackages, bikeType)
+          : activePackages;
+        this.packagesForBikeType =
+          filtered.length > 0 ? filtered : activePackages;
 
         const categoriesWithPrices = this.pricelistService.mergeItemsWithPrices(
           availableItems,
-          servicePricelist
+          servicePricelist,
         );
-        this.allPricelistItems = categoriesWithPrices.flatMap(c => c.items);
+        this.allPricelistItems = categoriesWithPrices.flatMap((c) => c.items);
         this.allPartCatalogItems = partPrices;
 
         if (existingPlan) {
@@ -151,7 +197,7 @@ export class RepairPlanTabComponent implements OnInit, OnDestroy {
       error: () => {
         this.isLoading = false;
         this.loadError = true;
-      }
+      },
     });
   }
 
@@ -164,19 +210,20 @@ export class RepairPlanTabComponent implements OnInit, OnDestroy {
       this.expressPackageName = plan.packageName;
       this.expressPackageDescription = plan.packageDescription;
     } else if (plan.packageId !== null) {
-      this.selectedPackage = this.packagesForBikeType.find(p => p.id === plan.packageId) ?? null;
+      this.selectedPackage =
+        this.packagesForBikeType.find((p) => p.id === plan.packageId) ?? null;
       this.packagePriceOverride = plan.packagePriceSnapshot;
     }
-    const mapped: RepairPlanLineItem[] = plan.items.map(item => ({
+    const mapped: RepairPlanLineItem[] = plan.items.map((item) => ({
       pricelistItemId: item.pricelistItemId,
       partCatalogItemId: item.partCatalogItemId,
       name: item.name,
       price: item.price,
       type: item.type,
-      excluded: item.excluded
+      excluded: item.excluded,
     }));
-    this.partItems = mapped.filter(i => i.type === 'PART');
-    this.serviceItems = mapped.filter(i => i.type === 'SERVICE');
+    this.partItems = mapped.filter((i) => i.type === 'PART');
+    this.serviceItems = mapped.filter((i) => i.type === 'SERVICE');
     if (plan.customTotal !== null) {
       this.customTotalEnabled = true;
       this.customTotalValue = plan.customTotal;
@@ -209,7 +256,7 @@ export class RepairPlanTabComponent implements OnInit, OnDestroy {
       return;
     }
     this.autocompleteResults = this.allPricelistItems
-      .filter(item => item.name.toLowerCase().includes(q))
+      .filter((item) => item.name.toLowerCase().includes(q))
       .slice(0, 8);
     this.showAutocomplete = this.autocompleteResults.length > 0;
   }
@@ -220,7 +267,7 @@ export class RepairPlanTabComponent implements OnInit, OnDestroy {
       partCatalogItemId: null,
       name: item.name,
       price: item.price ?? 0,
-      type: 'SERVICE'
+      type: 'SERVICE',
     });
     this.newItemName = '';
     this.selectedAutocompleteItem = null;
@@ -242,14 +289,17 @@ export class RepairPlanTabComponent implements OnInit, OnDestroy {
       if (!this.showAutocomplete) return;
       this.focusedAutocompleteIndex = Math.min(
         this.focusedAutocompleteIndex + 1,
-        this.autocompleteResults.length - 1
+        this.autocompleteResults.length - 1,
       );
       return;
     }
     if (event.key === 'ArrowUp') {
       event.preventDefault();
       if (!this.showAutocomplete) return;
-      this.focusedAutocompleteIndex = Math.max(this.focusedAutocompleteIndex - 1, -1);
+      this.focusedAutocompleteIndex = Math.max(
+        this.focusedAutocompleteIndex - 1,
+        -1,
+      );
       return;
     }
     if (event.key === 'Escape') {
@@ -260,7 +310,9 @@ export class RepairPlanTabComponent implements OnInit, OnDestroy {
     if (event.key === 'Enter') {
       if (this.showAutocomplete && this.focusedAutocompleteIndex >= 0) {
         event.preventDefault();
-        this.selectAutocompleteItem(this.autocompleteResults[this.focusedAutocompleteIndex]);
+        this.selectAutocompleteItem(
+          this.autocompleteResults[this.focusedAutocompleteIndex],
+        );
         return;
       }
       const name = this.newItemName.trim();
@@ -270,7 +322,7 @@ export class RepairPlanTabComponent implements OnInit, OnDestroy {
         partCatalogItemId: null,
         name,
         price: 0,
-        type: 'SERVICE'
+        type: 'SERVICE',
       });
       this.newItemName = '';
       this.selectedAutocompleteItem = null;
@@ -288,7 +340,7 @@ export class RepairPlanTabComponent implements OnInit, OnDestroy {
       partCatalogItemId: null,
       name,
       price: 0,
-      type: 'SERVICE'
+      type: 'SERVICE',
     });
     this.newItemName = '';
     this.selectedAutocompleteItem = null;
@@ -309,7 +361,7 @@ export class RepairPlanTabComponent implements OnInit, OnDestroy {
       return;
     }
     this.partAutocompleteResults = this.allPartCatalogItems
-      .filter(item => item.name.toLowerCase().includes(q))
+      .filter((item) => item.name.toLowerCase().includes(q))
       .slice(0, 8);
     this.showPartAutocomplete = this.partAutocompleteResults.length > 0;
   }
@@ -322,7 +374,7 @@ export class RepairPlanTabComponent implements OnInit, OnDestroy {
       // Podpowiadamy ostatnią znaną cenę tego serwisu dla tej części, jeśli ją mamy — serwis może
       // ją i tak zmienić w wierszu, co ponownie nadpisze cenę w katalogu (auto-sync).
       price: item.price ?? 0,
-      type: 'PART'
+      type: 'PART',
     });
     this.newPartName = '';
     this.selectedPartAutocompleteItem = null;
@@ -344,14 +396,17 @@ export class RepairPlanTabComponent implements OnInit, OnDestroy {
       if (!this.showPartAutocomplete) return;
       this.focusedPartAutocompleteIndex = Math.min(
         this.focusedPartAutocompleteIndex + 1,
-        this.partAutocompleteResults.length - 1
+        this.partAutocompleteResults.length - 1,
       );
       return;
     }
     if (event.key === 'ArrowUp') {
       event.preventDefault();
       if (!this.showPartAutocomplete) return;
-      this.focusedPartAutocompleteIndex = Math.max(this.focusedPartAutocompleteIndex - 1, -1);
+      this.focusedPartAutocompleteIndex = Math.max(
+        this.focusedPartAutocompleteIndex - 1,
+        -1,
+      );
       return;
     }
     if (event.key === 'Escape') {
@@ -362,7 +417,9 @@ export class RepairPlanTabComponent implements OnInit, OnDestroy {
     if (event.key === 'Enter') {
       event.preventDefault();
       if (this.showPartAutocomplete && this.focusedPartAutocompleteIndex >= 0) {
-        this.selectPartAutocompleteItem(this.partAutocompleteResults[this.focusedPartAutocompleteIndex]);
+        this.selectPartAutocompleteItem(
+          this.partAutocompleteResults[this.focusedPartAutocompleteIndex],
+        );
         return;
       }
       this.addPartItem();
@@ -374,12 +431,13 @@ export class RepairPlanTabComponent implements OnInit, OnDestroy {
     if (!name) return;
     this.partItems.push({
       pricelistItemId: null,
-      partCatalogItemId: this.selectedPartAutocompleteItem?.partCatalogItemId ?? null,
+      partCatalogItemId:
+        this.selectedPartAutocompleteItem?.partCatalogItemId ?? null,
       name,
       // Cena uzupełniana później, bezpośrednio w wierszu listy (updatePartItemPrice) —
       // przy dodawaniu części zwykle jeszcze jej nie znamy.
       price: 0,
-      type: 'PART'
+      type: 'PART',
     });
     this.newPartName = '';
     this.selectedPartAutocompleteItem = null;
@@ -425,10 +483,13 @@ export class RepairPlanTabComponent implements OnInit, OnDestroy {
     // Świadoma zmiana planu po tym momencie idzie przez jawny przycisk "Wyślij do klienta".
     // Zakładka jest renderowana od razu razem z modalem (widok desktopowy), więc zapisujemy tylko
     // wtedy, gdy serwis faktycznie coś zmienił — inaczej każde otwarcie zlecenia tworzyłoby pusty szkic.
-    const isEditableDraft = this.planStatus === null || this.planStatus === 'DRAFT';
-    const changed = JSON.stringify(this.buildRequest()) !== this.baselineRequest;
+    const isEditableDraft =
+      this.planStatus === null || this.planStatus === 'DRAFT';
+    const changed =
+      JSON.stringify(this.buildRequest()) !== this.baselineRequest;
     if (!this.isLoading && !this.loadError && isEditableDraft && changed) {
-      this.calendarService.saveRepairPlan(this.serviceId, this.order.id, this.buildRequest())
+      this.calendarService
+        .saveRepairPlan(this.serviceId, this.order.id, this.buildRequest())
         .subscribe();
     }
   }
@@ -436,16 +497,21 @@ export class RepairPlanTabComponent implements OnInit, OnDestroy {
   private buildRequest(): SaveRepairPlanRequest {
     return {
       packageId: this.expressPlan ? null : (this.selectedPackage?.id ?? null),
-      packagePriceSnapshot: (!this.expressPlan && this.selectedPackage) ? (this.packagePriceOverride ?? this.selectedPackage.price) : null,
-      items: this.allLineItems.map(item => ({
+      packagePriceSnapshot:
+        !this.expressPlan && this.selectedPackage
+          ? (this.packagePriceOverride ?? this.selectedPackage.price)
+          : null,
+      items: this.allLineItems.map((item) => ({
         name: item.name,
         price: item.price,
         type: item.type,
         partCatalogItemId: item.partCatalogItemId,
-        pricelistItemId: item.pricelistItemId
+        pricelistItemId: item.pricelistItemId,
       })),
-      customTotal: this.customTotalEnabled ? (this.customTotalValue ?? null) : null,
-      notes: this.notes || null
+      customTotal: this.customTotalEnabled
+        ? (this.customTotalValue ?? null)
+        : null,
+      notes: this.notes || null,
     };
   }
 
@@ -469,10 +535,13 @@ export class RepairPlanTabComponent implements OnInit, OnDestroy {
   private buildPrintHtml(): string {
     const packageRows = this.expressPlan
       ? this.buildExpressScopeRows()
-      : (this.selectedPackage ? this.buildPackageRows(this.selectedPackage, this.packageCost) : '');
+      : this.selectedPackage
+        ? this.buildPackageRows(this.selectedPackage, this.packageCost)
+        : '';
 
-    const itemRows = this.buildItemGroupRows('Usługi', this.serviceItems)
-      + this.buildItemGroupRows('Części', this.partItems);
+    const itemRows =
+      this.buildItemGroupRows('Usługi', this.serviceItems) +
+      this.buildItemGroupRows('Części', this.partItems);
 
     const totalCell = this.customTotalEnabled
       ? `<del>${this.calculatedTotal.toFixed(2)} zł</del>&ensp;<strong>${(this.customTotalValue ?? 0).toFixed(2)} zł</strong>`
@@ -488,12 +557,17 @@ export class RepairPlanTabComponent implements OnInit, OnDestroy {
     const bikeInfo = [
       this.esc(this.order.bicycleBrand),
       this.esc(this.order.bicycleModel),
-      this.order.bicycleType ? `(${this.esc(this.order.bicycleType)})` : ''
-    ].filter(Boolean).join(' ');
+      this.order.bicycleType ? `(${this.esc(this.order.bicycleType)})` : '',
+    ]
+      .filter(Boolean)
+      .join(' ');
 
     const printedAt = new Date().toLocaleString('pl-PL', {
-      day: '2-digit', month: '2-digit', year: 'numeric',
-      hour: '2-digit', minute: '2-digit'
+      day: '2-digit',
+      month: '2-digit',
+      year: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit',
     });
 
     return `<!DOCTYPE html>
@@ -558,12 +632,16 @@ export class RepairPlanTabComponent implements OnInit, OnDestroy {
   <table>
     ${packageRows}
     ${itemRows}
-    ${(this.selectedPackage || this.expressPlan || this.lineItemsCount > 0) ? `
+    ${
+      this.selectedPackage || this.expressPlan || this.lineItemsCount > 0
+        ? `
     <tr class="total-row">
       <td></td>
       <td>${this.expressPlan ? 'Dodatkowe prace (poza pakietem)' : 'Łączny koszt'}</td>
       <td class="price">${totalCell}</td>
-    </tr>` : '<tr><td colspan="3" style="color:#999;padding:10px 8px">Brak pozycji</td></tr>'}
+    </tr>`
+        : '<tr><td colspan="3" style="color:#999;padding:10px 8px">Brak pozycji</td></tr>'
+    }
   </table>
 
   ${notesHtml}
@@ -578,7 +656,10 @@ export class RepairPlanTabComponent implements OnInit, OnDestroy {
 </html>`;
   }
 
-  private buildItemGroupRows(groupLabel: string, items: RepairPlanLineItem[]): string {
+  private buildItemGroupRows(
+    groupLabel: string,
+    items: RepairPlanLineItem[],
+  ): string {
     if (items.length === 0) return '';
     const headerRow = `
       <tr class="item-group-header">
@@ -586,12 +667,16 @@ export class RepairPlanTabComponent implements OnInit, OnDestroy {
         <td>${this.esc(groupLabel)}</td>
         <td class="price-empty"></td>
       </tr>`;
-    const rows = items.map(item => `
+    const rows = items
+      .map(
+        (item) => `
       <tr>
         <td class="cb-cell"><span class="cb"></span></td>
         <td>${this.esc(item.name)}</td>
         <td class="price">${item.price.toFixed(2)} zł</td>
-      </tr>`).join('');
+      </tr>`,
+      )
+      .join('');
     return headerRow + rows;
   }
 
@@ -603,20 +688,27 @@ export class RepairPlanTabComponent implements OnInit, OnDestroy {
         <td>${this.esc(this.expressPackageName ?? 'Pakiet ekspresowy')}<span class="badge">pakiet opłacony</span></td>
         <td class="price-empty"></td>
       </tr>`;
-    const subRows = this.expressScopeLines.map(line => `
+    const subRows = this.expressScopeLines
+      .map(
+        (line) => `
       <tr class="pkg-item">
         <td class="cb-cell"><span class="cb"></span></td>
         <td>${this.esc(line)}</td>
         <td class="price-empty"></td>
-      </tr>`).join('');
+      </tr>`,
+      )
+      .join('');
     return headerRow + subRows;
   }
 
-  private buildPackageRows(pkg: ServicePackageDto, effectivePrice: number): string {
+  private buildPackageRows(
+    pkg: ServicePackageDto,
+    effectivePrice: number,
+  ): string {
     const descItems = (pkg.description ?? '')
       .split('\n')
-      .map(line => line.replace(/^[-–•]\s*/, '').trim())
-      .filter(line => line.length > 0);
+      .map((line) => line.replace(/^[-–•]\s*/, '').trim())
+      .filter((line) => line.length > 0);
 
     const headerRow = `
       <tr class="pkg-header">
@@ -625,73 +717,89 @@ export class RepairPlanTabComponent implements OnInit, OnDestroy {
         <td class="price">${effectivePrice.toFixed(2)} zł</td>
       </tr>`;
 
-    const subRows = descItems.map(line => `
+    const subRows = descItems
+      .map(
+        (line) => `
       <tr class="pkg-item">
         <td class="cb-cell"><span class="cb"></span></td>
         <td>${this.esc(line)}</td>
         <td class="price-empty"></td>
-      </tr>`).join('');
+      </tr>`,
+      )
+      .join('');
 
     return headerRow + subRows;
   }
 
   /** Odświeża status i dane o dopłacie (po wysłaniu planu ekspresowego) bez ruszania edytowanych pozycji. */
   private reloadPlanState(): void {
-    this.calendarService.getRepairPlan(this.serviceId, this.order.id).subscribe({
-      next: (plan) => {
-        if (!plan) return;
-        this.planStatus = plan.status;
-        this.planRequiresConfirmation = plan.requiresConfirmation;
-        this.planAcceptedTotal = plan.acceptedTotal ?? 0;
-        this.planAmountPaid = plan.amountPaid ?? 0;
-        this.planAmountDue = plan.amountDue ?? 0;
-        this.savedAt = new Date(plan.updatedAt);
-        this.baselineRequest = JSON.stringify(this.buildRequest());
-      },
-      error: () => { /* status odświeży się przy ponownym otwarciu zlecenia */ }
-    });
+    this.calendarService
+      .getRepairPlan(this.serviceId, this.order.id)
+      .subscribe({
+        next: (plan) => {
+          if (!plan) return;
+          this.planStatus = plan.status;
+          this.planRequiresConfirmation = plan.requiresConfirmation;
+          this.planAcceptedTotal = plan.acceptedTotal ?? 0;
+          this.planAmountPaid = plan.amountPaid ?? 0;
+          this.planAmountDue = plan.amountDue ?? 0;
+          this.savedAt = new Date(plan.updatedAt);
+          this.baselineRequest = JSON.stringify(this.buildRequest());
+        },
+        error: () => {
+          /* status odświeży się przy ponownym otwarciu zlecenia */
+        },
+      });
   }
 
   sendToClient(): void {
     if (this.isSaving || this.isSending) return;
     this.isSaving = true;
-    this.calendarService.saveRepairPlan(this.serviceId, this.order.id, this.buildRequest()).subscribe({
-      next: () => {
-        this.isSaving = false;
-        if (this.expressPlan) {
-          // plan ekspresowy z dodatkami zawsze wymaga potwierdzenia i opłacenia przez klienta (backend wymusza), bez dodatków jest informacyjny
-          this.onConfirmSend(this.finalTotal > 0);
-        } else {
-          this.showSendPopup = true;
-        }
-      },
-      error: () => {
-        this.isSaving = false;
-        this.notificationService.error('Nie udało się zapisać planu naprawy. Spróbuj ponownie.');
-      }
-    });
+    this.calendarService
+      .saveRepairPlan(this.serviceId, this.order.id, this.buildRequest())
+      .subscribe({
+        next: () => {
+          this.isSaving = false;
+          if (this.expressPlan) {
+            // plan ekspresowy z dodatkami zawsze wymaga potwierdzenia i opłacenia przez klienta (backend wymusza), bez dodatków jest informacyjny
+            this.onConfirmSend(this.finalTotal > 0);
+          } else {
+            this.showSendPopup = true;
+          }
+        },
+        error: () => {
+          this.isSaving = false;
+          this.notificationService.error(
+            'Nie udało się zapisać planu naprawy. Spróbuj ponownie.',
+          );
+        },
+      });
   }
 
   onConfirmSend(requiresConfirmation: boolean): void {
     this.showSendPopup = false;
     this.isSending = true;
-    this.calendarService.sendRepairPlan(this.serviceId, this.order.id, { requiresConfirmation }).subscribe({
-      next: () => {
-        this.isSending = false;
-        this.notificationService.success(
-          requiresConfirmation
-            ? 'Plan naprawy wysłany. Oczekiwanie na potwierdzenie klienta.'
-            : 'Plan naprawy wysłany do klienta.'
-        );
-        if (this.expressPlan) {
-          this.reloadPlanState();
-        }
-      },
-      error: (err) => {
-        this.isSending = false;
-        const msg: string | undefined = err?.error?.message;
-        this.notificationService.error(msg ?? 'Nie udało się wysłać planu naprawy.');
-      }
-    });
+    this.calendarService
+      .sendRepairPlan(this.serviceId, this.order.id, { requiresConfirmation })
+      .subscribe({
+        next: () => {
+          this.isSending = false;
+          this.notificationService.success(
+            requiresConfirmation
+              ? 'Plan naprawy wysłany. Oczekiwanie na potwierdzenie klienta.'
+              : 'Plan naprawy wysłany do klienta.',
+          );
+          if (this.expressPlan) {
+            this.reloadPlanState();
+          }
+        },
+        error: (err) => {
+          this.isSending = false;
+          const msg: string | undefined = err?.error?.message;
+          this.notificationService.error(
+            msg ?? 'Nie udało się wysłać planu naprawy.',
+          );
+        },
+      });
   }
 }

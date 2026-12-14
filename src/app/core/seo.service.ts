@@ -1,5 +1,5 @@
-import { Injectable, Inject, Renderer2, RendererFactory2 } from '@angular/core';
-import { DOCUMENT } from '@angular/common';
+import { Injectable, Inject, Renderer2, RendererFactory2, DOCUMENT } from '@angular/core';
+
 import { Title, Meta } from '@angular/platform-browser';
 import { environment } from '../environments/environments';
 

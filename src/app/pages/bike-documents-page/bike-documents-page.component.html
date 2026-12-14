@@ -90,18 +90,28 @@
     <div class="bdp-container">
       <h2 id="co-zapiszesz" class="bdp-h2 bdp-h2--center">Co zapiszesz w profilu roweru?</h2>
       <div class="bdp-grid bdp-grid--4">
-        <article class="bdp-card" *ngFor="let f of features">
-          <span class="bdp-icon" aria-hidden="true">
-            <ng-container [ngSwitch]="f.icon">
-              <svg *ngSwitchCase="'camera'" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"></path><circle cx="12" cy="13" r="3.5"></circle></svg>
-              <svg *ngSwitchCase="'receipt'" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"></path><path d="M9 8h6M9 12h6"></path></svg>
-              <svg *ngSwitchCase="'shield'" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 5-3.5 8.5-7 10-3.5-1.5-7-5-7-10V6l7-3z"></path><path d="M9 12l2 2 4-4"></path></svg>
-              <svg *ngSwitchCase="'hash'" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 9h14M5 15h14M10 4L8 20M16 4l-2 16"></path></svg>
-            </ng-container>
-          </span>
-          <h3>{{ f.title }}</h3>
-          <p>{{ f.text }}</p>
-        </article>
+        @for (f of features; track f) {
+          <article class="bdp-card">
+            <span class="bdp-icon" aria-hidden="true">
+              @switch (f.icon) {
+                @case ('camera') {
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"></path><circle cx="12" cy="13" r="3.5"></circle></svg>
+                }
+                @case ('receipt') {
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"></path><path d="M9 8h6M9 12h6"></path></svg>
+                }
+                @case ('shield') {
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 5-3.5 8.5-7 10-3.5-1.5-7-5-7-10V6l7-3z"></path><path d="M9 12l2 2 4-4"></path></svg>
+                }
+                @case ('hash') {
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 9h14M5 15h14M10 4L8 20M16 4l-2 16"></path></svg>
+                }
+              }
+            </span>
+            <h3>{{ f.title }}</h3>
+            <p>{{ f.text }}</p>
+          </article>
+        }
       </div>
     </div>
   </section>
@@ -111,20 +121,30 @@
     <div class="bdp-container">
       <h2 id="kiedy" class="bdp-h2 bdp-h2--center">Kiedy się przydaje</h2>
       <div class="bdp-grid bdp-grid--2">
-        <article class="bdp-card bdp-card--row" *ngFor="let u of useCases">
-          <span class="bdp-icon bdp-icon--round" aria-hidden="true">
-            <ng-container [ngSwitch]="u.icon">
-              <svg *ngSwitchCase="'tag'" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"></path><circle cx="7.5" cy="7.5" r="1.5"></circle></svg>
-              <svg *ngSwitchCase="'receipt'" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"></path><path d="M9 8h6M9 12h6"></path></svg>
-              <svg *ngSwitchCase="'shield'" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 5-3.5 8.5-7 10-3.5-1.5-7-5-7-10V6l7-3z"></path></svg>
-              <svg *ngSwitchCase="'wrench'" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"></path></svg>
-            </ng-container>
-          </span>
-          <div>
-            <h3>{{ u.title }}</h3>
-            <p>{{ u.text }}</p>
-          </div>
-        </article>
+        @for (u of useCases; track u) {
+          <article class="bdp-card bdp-card--row">
+            <span class="bdp-icon bdp-icon--round" aria-hidden="true">
+              @switch (u.icon) {
+                @case ('tag') {
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"></path><circle cx="7.5" cy="7.5" r="1.5"></circle></svg>
+                }
+                @case ('receipt') {
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"></path><path d="M9 8h6M9 12h6"></path></svg>
+                }
+                @case ('shield') {
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 5-3.5 8.5-7 10-3.5-1.5-7-5-7-10V6l7-3z"></path></svg>
+                }
+                @case ('wrench') {
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"></path></svg>
+                }
+              }
+            </span>
+            <div>
+              <h3>{{ u.title }}</h3>
+              <p>{{ u.text }}</p>
+            </div>
+          </article>
+        }
       </div>
     </div>
   </section>
@@ -134,10 +154,12 @@
     <div class="bdp-container">
       <h2 id="jak-zaczac-h" class="bdp-h2 bdp-h2--center">Jak zacząć</h2>
       <ol class="bdp-grid bdp-grid--3 bdp-steps">
-        <li class="bdp-card bdp-step" *ngFor="let s of steps; let i = index">
-          <span class="bdp-step-number" aria-hidden="true">{{ i + 1 }}</span>
-          <p>{{ s }}</p>
-        </li>
+        @for (s of steps; track s; let i = $index) {
+          <li class="bdp-card bdp-step">
+            <span class="bdp-step-number" aria-hidden="true">{{ i + 1 }}</span>
+            <p>{{ s }}</p>
+          </li>
+        }
       </ol>
       <div class="bdp-steps-cta">
         <span>Całość zajmuje kilka minut.</span>
@@ -164,7 +186,9 @@
         <div class="bdp-visibility-card bdp-visibility-card--you">
           <strong>Ty widzisz</strong>
           <ul>
-            <li *ngFor="let item of youSee"><span aria-hidden="true">✓</span>{{ item }}</li>
+            @for (item of youSee; track item) {
+              <li><span aria-hidden="true">✓</span>{{ item }}</li>
+            }
           </ul>
         </div>
         <div class="bdp-visibility-card">
@@ -184,13 +208,17 @@
     <div class="bdp-container bdp-container--narrow">
       <h2 id="faq-heading" class="bdp-h2 bdp-h2--center">Najczęstsze pytania</h2>
       <div class="bdp-faq">
-        <div class="bdp-faq-item" *ngFor="let item of faqData; let i = index">
-          <button type="button" class="bdp-faq-question" (click)="toggleFaq(i)" [attr.aria-expanded]="openFaqIndex === i">
-            <span>{{ item.question }}</span>
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path [attr.d]="openFaqIndex === i ? 'M6 15l6-6 6 6' : 'M6 9l6 6 6-6'"></path></svg>
-          </button>
-          <p class="bdp-faq-answer" *ngIf="openFaqIndex === i">{{ item.answer }}</p>
-        </div>
+        @for (item of faqData; track item; let i = $index) {
+          <div class="bdp-faq-item">
+            <button type="button" class="bdp-faq-question" (click)="toggleFaq(i)" [attr.aria-expanded]="openFaqIndex === i">
+              <span>{{ item.question }}</span>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path [attr.d]="openFaqIndex === i ? 'M6 15l6-6 6 6' : 'M6 9l6 6 6-6'"></path></svg>
+            </button>
+            @if (openFaqIndex === i) {
+              <p class="bdp-faq-answer">{{ item.answer }}</p>
+            }
+          </div>
+        }
       </div>
     </div>
   </section>

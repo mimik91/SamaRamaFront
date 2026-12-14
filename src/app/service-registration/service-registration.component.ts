@@ -1,6 +1,21 @@
-import { Component, OnInit, inject, OnDestroy, PLATFORM_ID } from '@angular/core';
-import { CommonModule, isPlatformBrowser } from '@angular/common';
-import { ReactiveFormsModule, FormBuilder, FormGroup, Validators, AsyncValidatorFn, AbstractControl, ValidationErrors } from '@angular/forms';
+import {
+  Component,
+  OnInit,
+  inject,
+  OnDestroy,
+  PLATFORM_ID,
+  ChangeDetectionStrategy,
+} from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
+import {
+  ReactiveFormsModule,
+  FormBuilder,
+  FormGroup,
+  Validators,
+  AsyncValidatorFn,
+  AbstractControl,
+  ValidationErrors,
+} from '@angular/forms';
 import { FormsModule } from '@angular/forms';
 import { Router, ActivatedRoute } from '@angular/router';
 import { HttpClient } from '@angular/common/http';
@@ -28,9 +43,10 @@ interface BikeRepairCoverageMapDto {
 @Component({
   selector: 'app-service-registration',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, FormsModule],
+  imports: [ReactiveFormsModule, FormsModule],
   templateUrl: './service-registration.component.html',
-  styleUrls: ['./service-registration.component.css']
+  changeDetection: ChangeDetectionStrategy.Eager,
+  styleUrls: ['./service-registration.component.css'],
 })
 export class ServiceRegistrationComponent implements OnInit, OnDestroy {
   private fb = inject(FormBuilder);
@@ -45,7 +61,7 @@ export class ServiceRegistrationComponent implements OnInit, OnDestroy {
   coverageForm!: FormGroup;
   passwordForm!: FormGroup;
   acceptTermsForm!: FormGroup;
-  
+
   // Stan komponentu
   currentStep = 1;
   totalSteps = 3;
@@ -55,6 +71,8 @@ export class ServiceRegistrationComponent implements OnInit, OnDestroy {
   isExistingService = false;
   serviceId: number | null = null;
   registeredServiceId: number | null = null;
+  /** Token z odpowiedzi /bike-services/register — wymagany przez backend przy zakładaniu konta i przypisaniu usług. */
+  private registrationToken: string | null = null;
 
   // Stan sprawdzania suffixu
   isCheckingSuffix = false;
@@ -85,38 +103,69 @@ export class ServiceRegistrationComponent implements OnInit, OnDestroy {
   private initializeForms(): void {
     this.basicInfoForm = this.fb.group({
       contactPerson: ['', [Validators.maxLength(100)]],
-      phoneNumber: ['', [Validators.required, Validators.pattern('^[0-9]{9}$')]],
-      email: ['', [Validators.required, Validators.email, Validators.maxLength(100)]],
-      serviceName: ['', [Validators.required, Validators.maxLength(50)], [this.serviceNameAsyncValidator.bind(this)]],
-      suffix: ['', [Validators.maxLength(100)], [this.suffixAsyncValidator.bind(this)]],
+      phoneNumber: [
+        '',
+        [Validators.required, Validators.pattern('^[0-9]{9}$')],
+      ],
+      email: [
+        '',
+        [Validators.required, Validators.email, Validators.maxLength(100)],
+      ],
+      serviceName: [
+        '',
+        [Validators.required, Validators.maxLength(50)],
+        [this.serviceNameAsyncValidator.bind(this)],
+      ],
+      suffix: [
+        '',
+        [Validators.maxLength(100)],
+        [this.suffixAsyncValidator.bind(this)],
+      ],
       website: ['', [Validators.maxLength(255)]],
       description: ['', [Validators.maxLength(1500)]],
       street: ['', [Validators.maxLength(255)]],
       building: ['', [Validators.maxLength(20)]],
       flat: ['', [Validators.maxLength(20)]],
       postalCode: ['', [Validators.maxLength(10)]],
-      city: ['', [Validators.maxLength(100)]]
+      city: ['', [Validators.maxLength(100)]],
     });
 
-    this.basicInfoForm.get('suffix')?.valueChanges.subscribe(value => {
+    this.basicInfoForm.get('suffix')?.valueChanges.subscribe((value) => {
       if (value && typeof value === 'string') {
         const lowercase = value.toLowerCase();
         if (value !== lowercase) {
-          this.basicInfoForm.get('suffix')?.setValue(lowercase, { emitEvent: false });
+          this.basicInfoForm
+            .get('suffix')
+            ?.setValue(lowercase, { emitEvent: false });
         }
       }
     });
 
-    this.coverageForm = this.fb.group({
-    });
+    this.coverageForm = this.fb.group({});
 
-    this.passwordForm = this.fb.group({
-      userEmail: ['', [Validators.required, Validators.email, Validators.maxLength(100)]],
-      password: ['', [Validators.required, Validators.minLength(6), Validators.maxLength(120)]],
-      confirmPassword: ['', [Validators.required]],
-    }, { validators: this.passwordMatchValidator });
+    this.passwordForm = this.fb.group(
+      {
+        userEmail: [
+          '',
+          [Validators.required, Validators.email, Validators.maxLength(100)],
+        ],
+        password: [
+          '',
+          [
+            Validators.required,
+            Validators.minLength(8),
+            Validators.maxLength(72),
+          ],
+        ],
+        confirmPassword: ['', [Validators.required]],
+      },
+      { validators: this.passwordMatchValidator },
+    );
     this.acceptTermsForm = this.fb.group({
-      acceptPrivacyPolicy: [false, [Validators.required, Validators.requiredTrue]] // KONTROLKA Z HTML
+      acceptPrivacyPolicy: [
+        false,
+        [Validators.required, Validators.requiredTrue],
+      ], // KONTROLKA Z HTML
     });
 
     // Nasłuchuj zmian statusu pola suffix i serviceName
@@ -125,49 +174,63 @@ export class ServiceRegistrationComponent implements OnInit, OnDestroy {
   }
 
   private setupSuffixStatusListener(): void {
-    this.suffixStatusSubscription = this.basicInfoForm.get('suffix')?.statusChanges.subscribe(status => {
-      const suffixControl = this.basicInfoForm.get('suffix');
-      
-      if (status === 'PENDING') {
-        this.isCheckingSuffix = true;
-        this.suffixCheckResult = null;
-      } else {
-        this.isCheckingSuffix = false;
-        
-        if (suffixControl?.valid && suffixControl.value && suffixControl.value.trim()) {
-          this.suffixCheckResult = 'available';
-        } else if (suffixControl?.hasError('suffixTaken')) {
-          this.suffixCheckResult = 'taken';
-        } else {
+    this.suffixStatusSubscription = this.basicInfoForm
+      .get('suffix')
+      ?.statusChanges.subscribe((status) => {
+        const suffixControl = this.basicInfoForm.get('suffix');
+
+        if (status === 'PENDING') {
+          this.isCheckingSuffix = true;
           this.suffixCheckResult = null;
+        } else {
+          this.isCheckingSuffix = false;
+
+          if (
+            suffixControl?.valid &&
+            suffixControl.value &&
+            suffixControl.value.trim()
+          ) {
+            this.suffixCheckResult = 'available';
+          } else if (suffixControl?.hasError('suffixTaken')) {
+            this.suffixCheckResult = 'taken';
+          } else {
+            this.suffixCheckResult = null;
+          }
         }
-      }
-    });
+      });
   }
 
   private setupServiceNameStatusListener(): void {
-    this.serviceNameStatusSubscription = this.basicInfoForm.get('serviceName')?.statusChanges.subscribe(status => {
-      const serviceNameControl = this.basicInfoForm.get('serviceName');
-      
-      if (status === 'PENDING') {
-        this.isCheckingServiceName = true;
-        this.serviceNameCheckResult = null;
-      } else {
-        this.isCheckingServiceName = false;
-        
-        if (serviceNameControl?.valid && serviceNameControl.value && serviceNameControl.value.trim()) {
-          this.serviceNameCheckResult = 'available';
-        } else if (serviceNameControl?.hasError('serviceNameTaken')) {
-          this.serviceNameCheckResult = 'taken';
-        } else {
+    this.serviceNameStatusSubscription = this.basicInfoForm
+      .get('serviceName')
+      ?.statusChanges.subscribe((status) => {
+        const serviceNameControl = this.basicInfoForm.get('serviceName');
+
+        if (status === 'PENDING') {
+          this.isCheckingServiceName = true;
           this.serviceNameCheckResult = null;
+        } else {
+          this.isCheckingServiceName = false;
+
+          if (
+            serviceNameControl?.valid &&
+            serviceNameControl.value &&
+            serviceNameControl.value.trim()
+          ) {
+            this.serviceNameCheckResult = 'available';
+          } else if (serviceNameControl?.hasError('serviceNameTaken')) {
+            this.serviceNameCheckResult = 'taken';
+          } else {
+            this.serviceNameCheckResult = null;
+          }
         }
-      }
-    });
+      });
   }
 
   // Asynchroniczny walidator nazwy serwisu
-  private serviceNameAsyncValidator(control: AbstractControl): Observable<ValidationErrors | null> {
+  private serviceNameAsyncValidator(
+    control: AbstractControl,
+  ): Observable<ValidationErrors | null> {
     // Jeśli pole jest puste, nie sprawdzamy
     if (!control.value || control.value.trim() === '') {
       return of(null);
@@ -175,28 +238,36 @@ export class ServiceRegistrationComponent implements OnInit, OnDestroy {
 
     const trimmedValue = control.value.trim();
 
-    return timer(500).pipe( // Debounce 500ms
+    return timer(500).pipe(
+      // Debounce 500ms
       switchMap(() => this.checkServiceNameAvailability(trimmedValue)),
-      map(isTaken => {
+      map((isTaken) => {
         return isTaken ? { serviceNameTaken: true } : null;
       }),
       catchError(() => {
         // W przypadku błędu API, nie blokujemy formularza
         console.error('Error checking service name availability');
         return of(null);
-      })
+      }),
     );
   }
 
   // Metoda sprawdzająca dostępność nazwy serwisu
-  private checkServiceNameAvailability(serviceName: string): Observable<boolean> {
-    return this.http.get<boolean>(`${environment.apiUrl}/bike-services/check-service-name`, {
-      params: { serviceName: serviceName }
-    });
+  private checkServiceNameAvailability(
+    serviceName: string,
+  ): Observable<boolean> {
+    return this.http.get<boolean>(
+      `${environment.apiUrl}/bike-services/check-service-name`,
+      {
+        params: { serviceName: serviceName },
+      },
+    );
   }
 
   // Asynchroniczny walidator suffixu
-  private suffixAsyncValidator(control: AbstractControl): Observable<ValidationErrors | null> {
+  private suffixAsyncValidator(
+    control: AbstractControl,
+  ): Observable<ValidationErrors | null> {
     // Jeśli pole jest puste, nie sprawdzamy
     if (!control.value || control.value.trim() === '') {
       return of(null);
@@ -204,51 +275,59 @@ export class ServiceRegistrationComponent implements OnInit, OnDestroy {
 
     const trimmedValue = control.value.trim();
 
-    return timer(500).pipe( // Debounce 500ms
+    return timer(500).pipe(
+      // Debounce 500ms
       switchMap(() => this.checkSuffixAvailability(trimmedValue)),
-      map(isTaken => {
+      map((isTaken) => {
         return isTaken ? { suffixTaken: true } : null;
       }),
       catchError(() => {
         // W przypadku błędu API, nie blokujemy formularza
         console.error('Error checking suffix availability');
         return of(null);
-      })
+      }),
     );
   }
 
   // Metoda sprawdzająca dostępność suffixu
   private checkSuffixAvailability(suffix: string): Observable<boolean> {
-    return this.http.get<boolean>(`${environment.apiUrl}/bike-services/check-suffix`, {
-      params: { suffix: suffix }
-    });
+    return this.http.get<boolean>(
+      `${environment.apiUrl}/bike-services/check-suffix`,
+      {
+        params: { suffix: suffix },
+      },
+    );
   }
 
   private passwordMatchValidator(group: FormGroup) {
     const password = group.get('password');
     const confirmPassword = group.get('confirmPassword');
-    
-    if (password && confirmPassword && password.value !== confirmPassword.value) {
+
+    if (
+      password &&
+      confirmPassword &&
+      password.value !== confirmPassword.value
+    ) {
       confirmPassword.setErrors({ mismatch: true });
       return { mismatch: true };
     }
-    
+
     if (confirmPassword?.hasError('mismatch')) {
       confirmPassword.setErrors(null);
     }
-    
+
     return null;
   }
 
   ngOnInit(): void {
     this.loadCities();
-    this.route.queryParams.subscribe(params => {
+    this.route.queryParams.subscribe((params) => {
       console.log('Received query params:', params);
-      
+
       if (params['serviceId']) {
         this.isExistingService = true;
         this.serviceId = +params['serviceId'];
-        
+
         const formData = {
           serviceName: params['serviceName'] || '',
           phoneNumber: params['phoneNumber'] || '',
@@ -256,12 +335,12 @@ export class ServiceRegistrationComponent implements OnInit, OnDestroy {
           street: params['street'] || '',
           building: params['building'] || '',
           flat: params['flat'] || '',
-          city: params['city'] || ''
+          city: params['city'] || '',
         };
-        
+
         console.log('About to patch form with:', formData);
         this.basicInfoForm.patchValue(formData);
-        
+
         console.log('Form values after patch:', this.basicInfoForm.value);
       }
     });
@@ -277,16 +356,22 @@ export class ServiceRegistrationComponent implements OnInit, OnDestroy {
   }
 
   private loadCities(): void {
-    this.http.get<string[]>(`${environment.apiUrl}/bike-services/cities`).subscribe({
-      next: (cities) => { this.availableCities = cities; },
-      error: () => { this.availableCities = []; }
-    });
+    this.http
+      .get<string[]>(`${environment.apiUrl}/bike-services/cities`)
+      .subscribe({
+        next: (cities) => {
+          this.availableCities = cities;
+        },
+        error: () => {
+          this.availableCities = [];
+        },
+      });
   }
 
   onCityInput(): void {
     const val = (this.basicInfoForm.get('city')?.value || '').toLowerCase();
     this.filteredCities = val
-      ? this.availableCities.filter(c => c.toLowerCase().includes(val))
+      ? this.availableCities.filter((c) => c.toLowerCase().includes(val))
       : this.availableCities;
     this.showCityDropdown = this.filteredCities.length > 0;
   }
@@ -304,12 +389,17 @@ export class ServiceRegistrationComponent implements OnInit, OnDestroy {
   }
 
   closeCityDropdown(): void {
-    setTimeout(() => { this.showCityDropdown = false; }, 150);
+    setTimeout(() => {
+      this.showCityDropdown = false;
+    }, 150);
   }
 
   private loadAvailableCoverages(): void {
     this.isLoadingCoverages = true;
-    this.http.get<BikeRepairCoverageMapDto>(`${environment.apiUrl}/bike-services/repair-coverage/all`)
+    this.http
+      .get<BikeRepairCoverageMapDto>(
+        `${environment.apiUrl}/bike-services/repair-coverage/all`,
+      )
       .subscribe({
         next: (data) => {
           this.availableCoverages = data;
@@ -318,31 +408,35 @@ export class ServiceRegistrationComponent implements OnInit, OnDestroy {
         },
         error: (error) => {
           console.error('Error loading coverages:', error);
-          this.notificationService.error('Błąd podczas ładowania dostępnych usług.');
+          this.notificationService.error(
+            'Błąd podczas ładowania dostępnych usług.',
+          );
           this.isLoadingCoverages = false;
           // W przypadku błędu, cofnij do kroku 1
           this.currentStep = 1;
-        }
+        },
       });
   }
 
   private setupCoverageForm(data: BikeRepairCoverageMapDto): void {
     // Przekonwertuj mapę na tablicę kategorii - klucze to stringi reprezentujące DTO
-    this.categories = Object.keys(data.coveragesByCategory).map((categoryKey) => {
-      // Parse string w formacie "BikeRepairCoverageCategoryDto(id=1, name=Typ roweru, displayOrder=1)"
-      const idMatch = categoryKey.match(/id=(\d+)/);
-      const nameMatch = categoryKey.match(/name=([^,)]+)/);
-      const displayOrderMatch = categoryKey.match(/displayOrder=(\d+)/);
-      
-      return {
-        id: idMatch ? parseInt(idMatch[1]) : 0,
-        name: nameMatch ? nameMatch[1] : '',
-        displayOrder: displayOrderMatch ? parseInt(displayOrderMatch[1]) : 0
-      };
-    }).sort((a, b) => (a.displayOrder || 0) - (b.displayOrder || 0));
+    this.categories = Object.keys(data.coveragesByCategory)
+      .map((categoryKey) => {
+        // Parse string w formacie "BikeRepairCoverageCategoryDto(id=1, name=Typ roweru, displayOrder=1)"
+        const idMatch = categoryKey.match(/id=(\d+)/);
+        const nameMatch = categoryKey.match(/name=([^,)]+)/);
+        const displayOrderMatch = categoryKey.match(/displayOrder=(\d+)/);
+
+        return {
+          id: idMatch ? parseInt(idMatch[1]) : 0,
+          name: nameMatch ? nameMatch[1] : '',
+          displayOrder: displayOrderMatch ? parseInt(displayOrderMatch[1]) : 0,
+        };
+      })
+      .sort((a, b) => (a.displayOrder || 0) - (b.displayOrder || 0));
 
     // Zainicjalizuj selectedCoverages dla każdej kategorii
-    this.categories.forEach(category => {
+    this.categories.forEach((category) => {
       this.selectedCoverages[category.id] = [];
       this.customCoverages[category.id] = [''];
     });
@@ -351,12 +445,12 @@ export class ServiceRegistrationComponent implements OnInit, OnDestroy {
   // Metody pomocnicze dla formularzy
   isFieldInvalid(form: FormGroup, fieldName: string): boolean {
     const field = form.get(fieldName);
-    return field ? (field.invalid && (field.dirty || field.touched)) : false;
+    return field ? field.invalid && (field.dirty || field.touched) : false;
   }
 
   getCharacterCount(form: FormGroup, fieldName: string): number {
     const field = form.get(fieldName);
-    return field ? (field.value?.length || 0) : 0;
+    return field ? field.value?.length || 0 : 0;
   }
 
   private scrollToTop(): void {
@@ -377,17 +471,19 @@ export class ServiceRegistrationComponent implements OnInit, OnDestroy {
     } else if (this.currentStep === 2) {
       // Przejście do kroku 3 - skopiuj email z kroku 1 do pola userEmail
       this.passwordForm.patchValue({
-        userEmail: this.basicInfoForm.value.email
+        userEmail: this.basicInfoForm.value.email,
       });
       this.currentStep = 3;
       this.scrollToTop();
     } else if (this.currentStep === 1) {
       // Oznacz wszystkie pola jako dotknięte, aby pokazać błędy walidacji
-      Object.keys(this.basicInfoForm.controls).forEach(key => {
+      Object.keys(this.basicInfoForm.controls).forEach((key) => {
         const control = this.basicInfoForm.get(key);
         control?.markAsTouched();
       });
-      this.notificationService.warning('Wypełnij wszystkie wymagane pola formularza.');
+      this.notificationService.warning(
+        'Wypełnij wszystkie wymagane pola formularza.',
+      );
     }
   }
 
@@ -401,9 +497,11 @@ export class ServiceRegistrationComponent implements OnInit, OnDestroy {
   // Metody zarządzania coverage
   getCoveragesForCategory(categoryId: number): BikeRepairCoverage[] {
     if (!this.availableCoverages) return [];
-    
+
     // Znajdź klucz kategorii na podstawie ID
-    for (const [categoryKey, coverages] of Object.entries(this.availableCoverages.coveragesByCategory)) {
+    for (const [categoryKey, coverages] of Object.entries(
+      this.availableCoverages.coveragesByCategory,
+    )) {
       const idMatch = categoryKey.match(/id=(\d+)/);
       if (idMatch && parseInt(idMatch[1]) === categoryId) {
         return coverages;
@@ -445,18 +543,24 @@ export class ServiceRegistrationComponent implements OnInit, OnDestroy {
   updateCustomCoverage(categoryId: number, index: number, value: string): void {
     if (this.customCoverages[categoryId]) {
       this.customCoverages[categoryId][index] = value;
-    
 
       // Jeśli to ostatnie pole i nie jest puste, dodaj nowe
-      if (index === this.customCoverages[categoryId].length - 1 && value.trim()) {
+      if (
+        index === this.customCoverages[categoryId].length - 1 &&
+        value.trim()
+      ) {
         this.addCustomCoverage(categoryId);
       }
     }
   }
 
-  updateCustomCategoryItem(categoryIndex: number, itemIndex: number, value: string): void {
+  updateCustomCategoryItem(
+    categoryIndex: number,
+    itemIndex: number,
+    value: string,
+  ): void {
     this.customCategories[categoryIndex].coverages[itemIndex] = value;
-    
+
     // Jeśli to ostatnie pole i nie jest puste, dodaj nowe
     const coverages = this.customCategories[categoryIndex].coverages;
     if (itemIndex === coverages.length - 1 && value.trim()) {
@@ -491,17 +595,19 @@ export class ServiceRegistrationComponent implements OnInit, OnDestroy {
   // Finalizacja rejestracji
   async finalizeRegistration(): Promise<void> {
     if (this.passwordForm.invalid || this.acceptTermsForm.invalid) {
-      Object.keys(this.passwordForm.controls).forEach(key => {
+      Object.keys(this.passwordForm.controls).forEach((key) => {
         const control = this.passwordForm.get(key);
         control?.markAsTouched();
       });
 
-      Object.keys(this.acceptTermsForm.controls).forEach(key => {
+      Object.keys(this.acceptTermsForm.controls).forEach((key) => {
         const control = this.acceptTermsForm.get(key);
         control?.markAsTouched();
       });
 
-      this.notificationService.warning('Wypełnij poprawnie dane hasła i zaakceptuj regulamin.');
+      this.notificationService.warning(
+        'Wypełnij poprawnie dane hasła i zaakceptuj regulamin.',
+      );
       return;
     }
 
@@ -512,12 +618,13 @@ export class ServiceRegistrationComponent implements OnInit, OnDestroy {
       console.log('Rejestrowanie serwisu...');
       const serviceData = this.buildServiceData();
       const serviceResponse = await this.registerBikeService(serviceData);
-      
+
       if (!serviceResponse || !serviceResponse.id) {
         throw new Error('Nie otrzymano ID zarejestrowanego serwisu');
       }
-      
+
       this.registeredServiceId = serviceResponse.id;
+      this.registrationToken = serviceResponse.registrationToken ?? null;
       console.log('Serwis zarejestrowany z ID:', this.registeredServiceId);
 
       // 2. Zarejestruj użytkownika serwisu
@@ -531,54 +638,67 @@ export class ServiceRegistrationComponent implements OnInit, OnDestroy {
         await this.assignCoverages();
         console.log('Coverage przypisane');
       } catch (coverageError) {
-        console.warn('Nie udało się przypisać coverage, ale rejestracja przebiegła pomyślnie:', coverageError);
+        console.warn(
+          'Nie udało się przypisać coverage, ale rejestracja przebiegła pomyślnie:',
+          coverageError,
+        );
         // Nie rzucaj błędu - coverage można przypisać później w panelu użytkownika
       }
 
       this.isSubmitting = false;
       this.isSuccess = true;
-      this.notificationService.success('Serwis został pomyślnie zarejestrowany!');
-
+      this.notificationService.success(
+        'Serwis został pomyślnie zarejestrowany!',
+      );
     } catch (error: any) {
       this.isSubmitting = false;
       console.error('Error during registration:', error);
-      
+
       // Obsługa błędu HTTP 409 (CONFLICT) - nazwa lub suffix zajęty
       if (error?.status === 409) {
         // Sprawdź różne miejsca gdzie może być komunikat
-        let errorMessage = 'Nazwa serwisu lub suffix jest już zajęty. Wróć i zmień dane.';
-        
+        let errorMessage =
+          'Nazwa serwisu lub suffix jest już zajęty. Wróć i zmień dane.';
+
         // Sprawdź errorText (dodany w registerBikeService)
         if (error?.errorText && typeof error.errorText === 'string') {
           errorMessage = error.errorText;
         }
         // Sprawdź statusText
-        else if (error?.statusText && error.statusText !== 'Unknown Error' && error.statusText !== 'Conflict') {
+        else if (
+          error?.statusText &&
+          error.statusText !== 'Unknown Error' &&
+          error.statusText !== 'Conflict'
+        ) {
           errorMessage = error.statusText;
         }
         // Fallback na domyślny komunikat
-        
+
         console.log('Displaying 409 error message:', errorMessage);
         this.notificationService.error(errorMessage);
-        
+
         // NIE przekierowuj - użytkownik zostaje na kroku 3 i może się cofnąć
         return;
       }
-      
+
       // Inne błędy
       if (error?.error?.message) {
-        this.notificationService.error(`Błąd rejestracji: ${error.error.message}`);
+        this.notificationService.error(
+          `Błąd rejestracji: ${error.error.message}`,
+        );
       } else if (error?.message) {
         this.notificationService.error(`Błąd rejestracji: ${error.message}`);
       } else {
-        this.notificationService.error('Wystąpił błąd podczas rejestracji. Spróbuj ponownie później.');
+        this.notificationService.error(
+          'Wystąpił błąd podczas rejestracji. Spróbuj ponownie później.',
+        );
       }
     }
   }
 
   private buildServiceData(): any {
     const basicData = this.basicInfoForm.value;
-    
+
     return {
       // Pola z BikeService
       name: basicData.serviceName,
@@ -591,12 +711,12 @@ export class ServiceRegistrationComponent implements OnInit, OnDestroy {
       phoneNumber: basicData.phoneNumber,
       transportCost: 0,
       transportAvailable: false,
-      
+
       // Pola z BikeServiceRegistered
       suffix: basicData.suffix,
       contactPerson: basicData.contactPerson,
       website: basicData.website,
-      description: basicData.description
+      description: basicData.description,
     };
   }
 
@@ -604,21 +724,28 @@ export class ServiceRegistrationComponent implements OnInit, OnDestroy {
     try {
       // Dla sukcesu oczekujemy JSON, dla błędów będziemy obsługiwać text
       const response = await firstValueFrom(
-        this.http.post(`${environment.apiUrl}/bike-services/register`, serviceData)
+        this.http.post(
+          `${environment.apiUrl}/bike-services/register`,
+          serviceData,
+        ),
       );
       console.log('Service registered successfully:', response);
       return response;
     } catch (error: any) {
       console.error('Error registering bike service:', error);
-      
+
       // Jeśli to błąd 409, spróbuj pobrać tekst z odpowiedzi jeszcze raz
       if (error?.status === 409) {
         try {
           // Spróbuj pobrać response jako text
           const textResponse = await firstValueFrom(
-            this.http.post(`${environment.apiUrl}/bike-services/register`, serviceData, {
-              responseType: 'text'
-            })
+            this.http.post(
+              `${environment.apiUrl}/bike-services/register`,
+              serviceData,
+              {
+                responseType: 'text',
+              },
+            ),
           );
           // To nie powinno się wykonać, bo to był błąd, ale dla pewności
           console.log('Text response:', textResponse);
@@ -627,18 +754,18 @@ export class ServiceRegistrationComponent implements OnInit, OnDestroy {
           console.log('Text error details:', {
             status: textError?.status,
             error: textError?.error,
-            errorType: typeof textError?.error
+            errorType: typeof textError?.error,
           });
-          
+
           // Rzuć nowy błąd z tekstem
           const enhancedError = {
             ...error,
-            errorText: textError?.error || error.statusText
+            errorText: textError?.error || error.statusText,
           };
           throw enhancedError;
         }
       }
-      
+
       throw error;
     }
   }
@@ -647,12 +774,13 @@ export class ServiceRegistrationComponent implements OnInit, OnDestroy {
     const userData = {
       email: this.passwordForm.value.userEmail, // Używamy emaila z kroku 3
       password: this.passwordForm.value.password,
-      bikeServiceId: this.registeredServiceId
+      bikeServiceId: this.registeredServiceId,
+      registrationToken: this.registrationToken,
     };
 
     try {
       const response = await firstValueFrom(
-        this.http.post(`${environment.apiUrl}/auth/signup/service`, userData)
+        this.http.post(`${environment.apiUrl}/auth/signup/service`, userData),
       );
       console.log('User registered successfully:', response);
       return response;
@@ -664,42 +792,46 @@ export class ServiceRegistrationComponent implements OnInit, OnDestroy {
 
   private async assignCoverages(): Promise<any> {
     const coverageData = this.buildCoverageData();
-    
+
     // Sprawdź czy są jakieś dane do przypisania
-    const hasData = coverageData.existingCoverageIds.length > 0 || 
-                    coverageData.customCoverages.length > 0 || 
-                    coverageData.newCategories.length > 0;
-    
+    const hasData =
+      coverageData.existingCoverageIds.length > 0 ||
+      coverageData.customCoverages.length > 0 ||
+      coverageData.newCategories.length > 0;
+
     if (!hasData) {
       console.log('Brak coverage do przypisania, pomijam...');
-      return Promise.resolve({ success: true, message: 'No coverage to assign' });
+      return Promise.resolve({
+        success: true,
+        message: 'No coverage to assign',
+      });
     }
 
     try {
       console.log('Wysyłanie coverage data:', coverageData);
-      
+
       const response = await firstValueFrom(
         this.http.put(
-          `${environment.apiUrl}/bike-services/repair-coverage/assign/${this.registeredServiceId}`, 
+          `${environment.apiUrl}/bike-services/repair-coverage/assign/${this.registeredServiceId}`,
           coverageData,
           {
             headers: {
-              'Content-Type': 'application/json'
-            }
-          }
-        )
+              'Content-Type': 'application/json',
+              'X-Registration-Token': this.registrationToken ?? '',
+            },
+          },
+        ),
       );
-      
+
       console.log('Coverage assigned successfully:', response);
       return response;
-      
     } catch (error: any) {
       console.error('Error assigning coverages:', error);
       console.error('Error details:', {
         status: error?.status,
         statusText: error?.statusText,
         error: error?.error,
-        message: error?.message
+        message: error?.message,
       });
       throw error;
     }
@@ -709,21 +841,22 @@ export class ServiceRegistrationComponent implements OnInit, OnDestroy {
     const data = {
       existingCoverageIds: [] as number[],
       newCategories: [] as any[],
-      customCoverages: [] as any[]
+      customCoverages: [] as any[],
     };
 
     // 1. Zbierz wybrane istniejące coverage'y
-    this.categories.forEach(category => {
+    this.categories.forEach((category) => {
       const selectedIds = this.selectedCoverages[category.id] || [];
       data.existingCoverageIds.push(...selectedIds);
 
       // 2. Dodaj niestandardowe coverage'y do istniejących kategorii
-      const customCoveragesForCategory = this.customCoverages[category.id] || [];
-      customCoveragesForCategory.forEach(coverageName => {
+      const customCoveragesForCategory =
+        this.customCoverages[category.id] || [];
+      customCoveragesForCategory.forEach((coverageName) => {
         if (coverageName.trim()) {
           data.customCoverages.push({
             categoryName: category.name, // używamy nazwy kategorii zamiast ID
-            coverageName: coverageName.trim()
+            coverageName: coverageName.trim(),
           });
         }
       });
@@ -731,25 +864,25 @@ export class ServiceRegistrationComponent implements OnInit, OnDestroy {
 
     // 3. Dodaj nowe kategorie (tylko nazwy, bez coverage'ów)
     const uniqueCategoryNames = new Set<string>();
-    
-    this.customCategories.forEach(customCategory => {
+
+    this.customCategories.forEach((customCategory) => {
       if (customCategory.name.trim()) {
         const categoryName = customCategory.name.trim();
-        
+
         // Dodaj kategorię tylko raz (eliminuj duplikaty w żądaniu)
         if (!uniqueCategoryNames.has(categoryName)) {
           data.newCategories.push({
-            name: categoryName
+            name: categoryName,
           });
           uniqueCategoryNames.add(categoryName);
         }
 
         // 4. Dodaj coverage'y dla nowych kategorii jako customCoverages
-        customCategory.coverages.forEach(coverageName => {
+        customCategory.coverages.forEach((coverageName) => {
           if (coverageName.trim()) {
             data.customCoverages.push({
               categoryName: categoryName,
-              coverageName: coverageName.trim()
+              coverageName: coverageName.trim(),
             });
           }
         });

@@ -1,4 +1,12 @@
-import { Component, Input, Output, EventEmitter, computed, signal } from '@angular/core';
+import {
+  Component,
+  Input,
+  Output,
+  EventEmitter,
+  computed,
+  signal,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { CommonModule } from '@angular/common';
 import {
   CalendarDayData,
@@ -7,10 +15,11 @@ import {
   OrderStage,
   Technician,
   daysSince,
-  getOrderStage
+  getOrderStage,
 } from '../../../../shared/models/service-calendar.models';
 
-type SortKey = 'stage' | 'bike' | 'client' | 'technician' | 'since' | 'price' | 'date';
+type SortKey =
+  'stage' | 'bike' | 'client' | 'technician' | 'since' | 'price' | 'date';
 
 export interface TechnicianChange {
   order: CalendarOrder;
@@ -22,7 +31,8 @@ export interface TechnicianChange {
   standalone: true,
   imports: [CommonModule],
   templateUrl: './calendar-day-view.component.html',
-  styleUrls: ['./calendar-day-view.component.css']
+  changeDetection: ChangeDetectionStrategy.Eager,
+  styleUrls: ['./calendar-day-view.component.css'],
 })
 export class CalendarDayViewComponent {
   private orders = signal<CalendarOrder[]>([]);
@@ -61,7 +71,9 @@ export class CalendarDayViewComponent {
   readonly sortAsc = signal(true);
 
   /** Zlecenia aktywne (z etapem) — zakończone/anulowane nie są listowane */
-  private readonly activeOrders = computed(() => this.orders().filter(o => getOrderStage(o.status) !== null));
+  private readonly activeOrders = computed(() =>
+    this.orders().filter((o) => getOrderStage(o.status) !== null),
+  );
 
   readonly stageCounts = computed(() => {
     const counts = new Map<OrderStage, number>();
@@ -76,17 +88,22 @@ export class CalendarDayViewComponent {
 
   readonly visibleOrders = computed(() => {
     const stage = this.activeStage();
-    const list = this.activeOrders().filter(o => !stage || getOrderStage(o.status) === stage);
+    const list = this.activeOrders().filter(
+      (o) => !stage || getOrderStage(o.status) === stage,
+    );
     const key = this.sortKey();
     const dir = this.sortAsc() ? 1 : -1;
-    return [...list].sort((a, b) => dir * this.compare(a, b, key) || a.id - b.id);
+    return [...list].sort(
+      (a, b) => dir * this.compare(a, b, key) || a.id - b.id,
+    );
   });
 
   readonly stageGroups = computed(() => {
     const orders = this.visibleOrders();
-    return ORDER_STAGES
-      .map(stage => ({ stage, orders: orders.filter(o => getOrderStage(o.status) === stage.id) }))
-      .filter(g => g.orders.length > 0);
+    return ORDER_STAGES.map((stage) => ({
+      stage,
+      orders: orders.filter((o) => getOrderStage(o.status) === stage.id),
+    })).filter((g) => g.orders.length > 0);
   });
 
   setStage(stage: OrderStage | null): void {
@@ -95,7 +112,7 @@ export class CalendarDayViewComponent {
 
   sortBy(key: SortKey): void {
     if (this.sortKey() === key) {
-      this.sortAsc.update(v => !v);
+      this.sortAsc.update((v) => !v);
     } else {
       this.sortKey.set(key);
       this.sortAsc.set(true);
@@ -109,19 +126,34 @@ export class CalendarDayViewComponent {
 
   private compare(a: CalendarOrder, b: CalendarOrder, key: SortKey): number {
     switch (key) {
-      case 'date': return (a.plannedDate ?? '').localeCompare(b.plannedDate ?? '') || this.stageIndex(a) - this.stageIndex(b);
-      case 'stage': return this.stageIndex(a) - this.stageIndex(b);
-      case 'bike': return this.bikeName(a).localeCompare(this.bikeName(b), 'pl');
-      case 'client': return (a.clientName ?? '').localeCompare(b.clientName ?? '', 'pl');
-      case 'technician': return (a.assignedTechnicianNickname ?? 'zzz').localeCompare(b.assignedTechnicianNickname ?? 'zzz', 'pl');
-      case 'since': return (a.serviceStartDate ?? '').localeCompare(b.serviceStartDate ?? '');
-      case 'price': return (a.estimatedPrice ?? -1) - (b.estimatedPrice ?? -1);
+      case 'date':
+        return (
+          (a.plannedDate ?? '').localeCompare(b.plannedDate ?? '') ||
+          this.stageIndex(a) - this.stageIndex(b)
+        );
+      case 'stage':
+        return this.stageIndex(a) - this.stageIndex(b);
+      case 'bike':
+        return this.bikeName(a).localeCompare(this.bikeName(b), 'pl');
+      case 'client':
+        return (a.clientName ?? '').localeCompare(b.clientName ?? '', 'pl');
+      case 'technician':
+        return (a.assignedTechnicianNickname ?? 'zzz').localeCompare(
+          b.assignedTechnicianNickname ?? 'zzz',
+          'pl',
+        );
+      case 'since':
+        return (a.serviceStartDate ?? '').localeCompare(
+          b.serviceStartDate ?? '',
+        );
+      case 'price':
+        return (a.estimatedPrice ?? -1) - (b.estimatedPrice ?? -1);
     }
   }
 
   private stageIndex(order: CalendarOrder): number {
     const stage = getOrderStage(order.status);
-    return ORDER_STAGES.findIndex(s => s.id === stage);
+    return ORDER_STAGES.findIndex((s) => s.id === stage);
   }
 
   private bikeName(order: CalendarOrder): string {
@@ -136,7 +168,8 @@ export class CalendarDayViewComponent {
 
   onHoldReason(order: CalendarOrder): string {
     if (order.status === 'WAITING_FOR_PARTS') return 'czeka na części';
-    if (order.status === 'AWAITING_CLIENT_DECISION') return 'czeka na decyzję klienta';
+    if (order.status === 'AWAITING_CLIENT_DECISION')
+      return 'czeka na decyzję klienta';
     return '';
   }
 
@@ -153,7 +186,11 @@ export class CalendarDayViewComponent {
     const days = this.inServiceDays(order);
     if (days === null) return '—';
     if (days === 0) return 'dziś';
-    return order.serviceStartDate!.substring(8, 10) + '.' + order.serviceStartDate!.substring(5, 7);
+    return (
+      order.serviceStartDate!.substring(8, 10) +
+      '.' +
+      order.serviceStartDate!.substring(5, 7)
+    );
   }
 
   daysLabel(order: CalendarOrder): string {
@@ -168,23 +205,49 @@ export class CalendarDayViewComponent {
   }
 
   /** Tekst i klasa głównego przycisku akcji — zgodne z OrderBarComponent */
-  action(order: CalendarOrder): { label: string; cls: string; run: () => void } | null {
+  action(
+    order: CalendarOrder,
+  ): { label: string; cls: string; run: () => void } | null {
     switch (order.status) {
       case 'PENDING_CONFIRMATION':
       case 'AWAITING_CLIENT_DATE_CONFIRMATION':
-        return { label: 'Odpowiedz', cls: 'respond', run: () => this.orderClick.emit(order) };
+        return {
+          label: 'Odpowiedz',
+          cls: 'respond',
+          run: () => this.orderClick.emit(order),
+        };
       case 'CONFIRMED':
       case 'WAITING_FOR_BIKE':
-        return { label: 'Przyjmij', cls: 'accept', run: () => this.acceptBike.emit(order) };
+        return {
+          label: 'Przyjmij',
+          cls: 'accept',
+          run: () => this.acceptBike.emit(order),
+        };
       case 'IN_QUEUE':
-        return { label: 'Zacznij', cls: 'start', run: () => this.startProgress.emit(order) };
+        return {
+          label: 'Zacznij',
+          cls: 'start',
+          run: () => this.startProgress.emit(order),
+        };
       case 'IN_PROGRESS':
-        return { label: 'Gotowy', cls: 'ready', run: () => this.markReadyForPickup.emit(order) };
+        return {
+          label: 'Gotowy',
+          cls: 'ready',
+          run: () => this.markReadyForPickup.emit(order),
+        };
       case 'READY_FOR_PICKUP':
-        return { label: '✓ Odebrany', cls: 'done', run: () => this.markCompleted.emit(order) };
+        return {
+          label: '✓ Odebrany',
+          cls: 'done',
+          run: () => this.markCompleted.emit(order),
+        };
       case 'WAITING_FOR_PARTS':
       case 'AWAITING_CLIENT_DECISION':
-        return { label: 'Wznów', cls: 'resume', run: () => this.backToProgress.emit(order) };
+        return {
+          label: 'Wznów',
+          cls: 'resume',
+          run: () => this.backToProgress.emit(order),
+        };
       default:
         return null;
     }
@@ -198,7 +261,10 @@ export class CalendarDayViewComponent {
   onTechnicianSelect(event: Event, order: CalendarOrder): void {
     event.stopPropagation();
     const value = (event.target as HTMLSelectElement).value;
-    this.technicianChange.emit({ order, technicianId: value ? Number(value) : null });
+    this.technicianChange.emit({
+      order,
+      technicianId: value ? Number(value) : null,
+    });
   }
 
   stop(event: Event): void {

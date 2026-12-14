@@ -1,11 +1,19 @@
-import { Component, OnInit, inject } from '@angular/core';
+import {
+  Component,
+  OnInit,
+  inject,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { GuestOrderAccessService } from '../shared/services/guest-order-access.service';
 import { RepairPlanPaymentService } from '../shared/services/repair-plan-payment.service';
 import { NotificationService } from '../core/notification.service';
-import { GuestOrderAccess, GuestRepairPlan } from '../shared/models/guest-order-access.model';
+import {
+  GuestOrderAccess,
+  GuestRepairPlan,
+} from '../shared/models/guest-order-access.model';
 
 type GuestOrderAccessPageState = 'loading' | 'content' | 'invalid';
 
@@ -14,7 +22,8 @@ type GuestOrderAccessPageState = 'loading' | 'content' | 'invalid';
   standalone: true,
   imports: [CommonModule, FormsModule],
   templateUrl: './guest-order-access.component.html',
-  styleUrls: ['./guest-order-access.component.css']
+  changeDetection: ChangeDetectionStrategy.Eager,
+  styleUrls: ['./guest-order-access.component.css'],
 })
 export class GuestOrderAccessComponent implements OnInit {
   private route = inject(ActivatedRoute);
@@ -37,12 +46,14 @@ export class GuestOrderAccessComponent implements OnInit {
 
   get repairPlan(): GuestRepairPlan | null {
     const plan = this.access?.repairPlan;
-    return plan && 'id' in plan ? plan as GuestRepairPlan : null;
+    return plan && 'id' in plan ? (plan as GuestRepairPlan) : null;
   }
 
   get repairPlanAwaitingDecision(): boolean {
     const plan = this.repairPlan;
-    return !!plan && plan.status === 'SENT_TO_CLIENT' && plan.requiresConfirmation;
+    return (
+      !!plan && plan.status === 'SENT_TO_CLIENT' && plan.requiresConfirmation
+    );
   }
 
   get isEditingItems(): boolean {
@@ -51,7 +62,12 @@ export class GuestOrderAccessComponent implements OnInit {
 
   get repairPlanHasDiscount(): boolean {
     const plan = this.repairPlan;
-    return !this.isEditingItems && !!plan && plan.customTotal != null && plan.customTotal < plan.calculatedTotal;
+    return (
+      !this.isEditingItems &&
+      !!plan &&
+      plan.customTotal != null &&
+      plan.customTotal < plan.calculatedTotal
+    );
   }
 
   get previewTotal(): number {
@@ -60,9 +76,11 @@ export class GuestOrderAccessComponent implements OnInit {
     if (!this.isEditingItems) {
       return plan.customTotal ?? plan.calculatedTotal;
     }
-    const packagePrice = this.packageExcluded ? 0 : (plan.packagePriceSnapshot ?? 0);
+    const packagePrice = this.packageExcluded
+      ? 0
+      : (plan.packagePriceSnapshot ?? 0);
     const itemsSum = plan.items
-      .filter(item => !this.excludedItemIds.has(item.id))
+      .filter((item) => !this.excludedItemIds.has(item.id))
       .reduce((sum, item) => sum + item.price, 0);
     return packagePrice + itemsSum;
   }
@@ -70,8 +88,8 @@ export class GuestOrderAccessComponent implements OnInit {
   parsePackageItems(description: string | null): string[] {
     return (description ?? '')
       .split('\n')
-      .map(line => line.replace(/^[-–•]\s*/, '').trim())
-      .filter(line => line.length > 0);
+      .map((line) => line.replace(/^[-–•]\s*/, '').trim())
+      .filter((line) => line.length > 0);
   }
 
   isItemExcluded(itemId: number): boolean {
@@ -103,17 +121,23 @@ export class GuestOrderAccessComponent implements OnInit {
     if (!plan) return 0;
     if (this.isEditingItems) {
       const sum = plan.items
-        .filter(item => !this.excludedItemIds.has(item.id))
+        .filter((item) => !this.excludedItemIds.has(item.id))
         .reduce((acc, item) => acc + item.price, 0);
       return Math.round(sum * 100) / 100;
     }
-    const total = (plan.customTotal ?? plan.calculatedTotal) - (plan.packagePriceSnapshot ?? 0);
+    const total =
+      (plan.customTotal ?? plan.calculatedTotal) -
+      (plan.packagePriceSnapshot ?? 0);
     return Math.max(0, Math.round(total * 100) / 100);
   }
 
   /** Klient ma do wyboru „zapłać teraz / później" tylko, gdy po potwierdzeniu są dodatki do opłacenia. */
   get needsPayment(): boolean {
-    return this.isExpressPlan && this.repairPlanAwaitingDecision && this.extrasPreview > 0;
+    return (
+      this.isExpressPlan &&
+      this.repairPlanAwaitingDecision &&
+      this.extrasPreview > 0
+    );
   }
 
   ngOnInit(): void {
@@ -130,13 +154,20 @@ export class GuestOrderAccessComponent implements OnInit {
         this.markAsRead();
         if (this.route.snapshot.queryParamMap.get('doplata') === 'ok') {
           // dane powyżej są świeże (backend księguje wpłatę przed powrotem z płatności); parametr zdejmujemy, by odświeżenie strony nie powtarzało komunikatu
-          this.notificationService.success('Dziękujemy! Wpłata została przyjęta.');
-          this.router.navigate([], { relativeTo: this.route, queryParams: { doplata: null }, queryParamsHandling: 'merge', replaceUrl: true });
+          this.notificationService.success(
+            'Dziękujemy! Wpłata została przyjęta.',
+          );
+          this.router.navigate([], {
+            relativeTo: this.route,
+            queryParams: { doplata: null },
+            queryParamsHandling: 'merge',
+            replaceUrl: true,
+          });
         }
       },
       error: () => {
         this.state = 'invalid';
-      }
+      },
     });
   }
 
@@ -148,22 +179,31 @@ export class GuestOrderAccessComponent implements OnInit {
   }
 
   sendMessage(): void {
-    if (!this.token || !this.newMessageContent.trim() || this.isSendingMessage || !this.access) {
+    if (
+      !this.token ||
+      !this.newMessageContent.trim() ||
+      this.isSendingMessage ||
+      !this.access
+    ) {
       return;
     }
 
     this.isSendingMessage = true;
-    this.guestOrderAccessService.sendMessage(this.token, this.newMessageContent.trim()).subscribe({
-      next: (message) => {
-        this.access!.messages.push(message);
-        this.newMessageContent = '';
-        this.isSendingMessage = false;
-      },
-      error: () => {
-        this.isSendingMessage = false;
-        this.notificationService.error('Nie udało się wysłać wiadomości. Spróbuj ponownie.');
-      }
-    });
+    this.guestOrderAccessService
+      .sendMessage(this.token, this.newMessageContent.trim())
+      .subscribe({
+        next: (message) => {
+          this.access!.messages.push(message);
+          this.newMessageContent = '';
+          this.isSendingMessage = false;
+        },
+        error: () => {
+          this.isSendingMessage = false;
+          this.notificationService.error(
+            'Nie udało się wysłać wiadomości. Spróbuj ponownie.',
+          );
+        },
+      });
   }
 
   /**
@@ -176,36 +216,51 @@ export class GuestOrderAccessComponent implements OnInit {
     this.isDecidingPlan = true;
     const excludedItemIds = Array.from(this.excludedItemIds);
     const excludePackage = this.packageExcluded;
-    this.guestOrderAccessService.confirmRepairPlan(this.token, excludedItemIds, excludePackage, mode === 'later').subscribe({
-      next: (response) => {
-        const plan = this.repairPlan;
-        if (response?.plan && this.access) {
-          // odpowiedź serwera ma aktualne flagi wykreśleń, sumy i kwotę „do zapłaty"
-          this.access.repairPlan = response.plan;
-        } else if (plan) {
-          plan.status = 'ACCEPTED';
-          if (excludedItemIds.length > 0 || excludePackage) {
-            plan.items.forEach(item => { item.excluded = excludedItemIds.includes(item.id); });
-            plan.packageExcluded = excludePackage;
-            plan.customTotal = null;
+    this.guestOrderAccessService
+      .confirmRepairPlan(
+        this.token,
+        excludedItemIds,
+        excludePackage,
+        mode === 'later',
+      )
+      .subscribe({
+        next: (response) => {
+          const plan = this.repairPlan;
+          if (response?.plan && this.access) {
+            // odpowiedź serwera ma aktualne flagi wykreśleń, sumy i kwotę „do zapłaty"
+            this.access.repairPlan = response.plan;
+          } else if (plan) {
+            plan.status = 'ACCEPTED';
+            if (excludedItemIds.length > 0 || excludePackage) {
+              plan.items.forEach((item) => {
+                item.excluded = excludedItemIds.includes(item.id);
+              });
+              plan.packageExcluded = excludePackage;
+              plan.customTotal = null;
+            }
           }
-        }
-        this.isDecidingPlan = false;
-        const amountDue = response?.amountDue ?? 0;
-        if (mode === 'now' && amountDue > 0) {
-          this.notificationService.success('Plan naprawy potwierdzony. Przechodzimy do płatności…');
-          this.payDue(true);
-        } else if (mode === 'later' && amountDue > 0) {
-          this.notificationService.success('Plan naprawy potwierdzony. Dopłatę możesz opłacić później z tej strony.');
-        } else {
-          this.notificationService.success('Plan naprawy potwierdzony.');
-        }
-      },
-      error: (err) => {
-        this.isDecidingPlan = false;
-        this.notificationService.error(err.error?.message || 'Nie udało się potwierdzić planu naprawy.');
-      }
-    });
+          this.isDecidingPlan = false;
+          const amountDue = response?.amountDue ?? 0;
+          if (mode === 'now' && amountDue > 0) {
+            this.notificationService.success(
+              'Plan naprawy potwierdzony. Przechodzimy do płatności…',
+            );
+            this.payDue(true);
+          } else if (mode === 'later' && amountDue > 0) {
+            this.notificationService.success(
+              'Plan naprawy potwierdzony. Dopłatę możesz opłacić później z tej strony.',
+            );
+          } else {
+            this.notificationService.success('Plan naprawy potwierdzony.');
+          }
+        },
+        error: (err) => {
+          this.isDecidingPlan = false;
+          this.notificationService.error(
+            err.error?.message || 'Nie udało się potwierdzić planu naprawy.',
+          );
+        },
+      });
   }
 
   /** Przekierowanie do PayU z dopłatą do planu naprawy; kwotę wylicza backend z bazy, zlecenie wskazuje token z linku. */
@@ -214,16 +269,21 @@ export class GuestOrderAccessComponent implements OnInit {
 
     this.isPayingDue = true;
     const returnUrl = `/moje-zlecenie?token=${encodeURIComponent(this.token)}`;
-    this.repairPlanPayment.pay({ guestToken: this.token }, returnUrl).subscribe({
-      // po sukcesie przeglądarka przechodzi do PayU (strona się przeładowuje)
-      error: (err) => {
-        this.isPayingDue = false;
-        const reason = err.error?.message || 'Nie udało się uruchomić płatności.';
-        this.notificationService.error(afterConfirm
-          ? `Plan został potwierdzony, ale płatność się nie rozpoczęła: ${reason} Użyj przycisku „Zapłać teraz" poniżej.`
-          : `${reason} Spróbuj ponownie lub skontaktuj się z nami.`);
-      }
-    });
+    this.repairPlanPayment
+      .pay({ guestToken: this.token }, returnUrl)
+      .subscribe({
+        // po sukcesie przeglądarka przechodzi do PayU (strona się przeładowuje)
+        error: (err) => {
+          this.isPayingDue = false;
+          const reason =
+            err.error?.message || 'Nie udało się uruchomić płatności.';
+          this.notificationService.error(
+            afterConfirm
+              ? `Plan został potwierdzony, ale płatność się nie rozpoczęła: ${reason} Użyj przycisku „Zapłać teraz" poniżej.`
+              : `${reason} Spróbuj ponownie lub skontaktuj się z nami.`,
+          );
+        },
+      });
   }
 
   openRejectReasonModal(): void {
@@ -246,16 +306,20 @@ export class GuestOrderAccessComponent implements OnInit {
       return;
     }
 
-    this.guestOrderAccessService.sendMessage(this.token, `Powód odrzucenia planu naprawy: ${reason}`).subscribe({
-      next: (message) => {
-        this.access!.messages.push(message);
-        this.rejectRepairPlan();
-      },
-      error: () => {
-        this.notificationService.error('Nie udało się wysłać powodu odrzucenia, ale plan zostanie odrzucony.');
-        this.rejectRepairPlan();
-      }
-    });
+    this.guestOrderAccessService
+      .sendMessage(this.token, `Powód odrzucenia planu naprawy: ${reason}`)
+      .subscribe({
+        next: (message) => {
+          this.access!.messages.push(message);
+          this.rejectRepairPlan();
+        },
+        error: () => {
+          this.notificationService.error(
+            'Nie udało się wysłać powodu odrzucenia, ale plan zostanie odrzucony.',
+          );
+          this.rejectRepairPlan();
+        },
+      });
   }
 
   private rejectRepairPlan(): void {
@@ -270,8 +334,10 @@ export class GuestOrderAccessComponent implements OnInit {
       },
       error: (err) => {
         this.isDecidingPlan = false;
-        this.notificationService.error(err.error?.message || 'Nie udało się odrzucić planu naprawy.');
-      }
+        this.notificationService.error(
+          err.error?.message || 'Nie udało się odrzucić planu naprawy.',
+        );
+      },
     });
   }
 }

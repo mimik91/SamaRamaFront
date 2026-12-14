@@ -1,6 +1,8 @@
 <div class="form-card">
   <h3 class="card-title">
-    <span class="card-num" *ngIf="cardNumber !== null">{{ cardNumber }}</span>
+    @if (cardNumber !== null) {
+      <span class="card-num">{{ cardNumber }}</span>
+    }
     {{ title }}
   </h3>
 
@@ -16,24 +18,36 @@
         [dateFilter]="store.calendarFilter"
         (selectedChange)="store.selectDate($event)"
       ></mat-calendar>
-      <div class="selected-day-card" *ngIf="store.selectedDateObj">
-        <span class="selected-day-label">Wybrany dzień</span>
-        <strong class="selected-day-value">{{ formatWeekdayDate(store.selectedDateObj, true) }}</strong>
-      </div>
+      @if (store.selectedDateObj) {
+        <div class="selected-day-card">
+          <span class="selected-day-label">Wybrany dzień</span>
+          <strong class="selected-day-value">{{ formatWeekdayDate(store.selectedDateObj, true) }}</strong>
+        </div>
+      }
     </div>
     <span class="field-hint">{{ store.acceptedDaysHint }}</span>
-    <div *ngIf="store.checkingAvailability" class="availability-checking">
-      <span class="availability-spinner"></span> Sprawdzanie dostępności...
-    </div>
-    <div *ngIf="store.availabilityError && !store.checkingAvailability" class="availability-error">
-      {{ store.availabilityError }}
-    </div>
-    <div *ngIf="store.availableSlotsForDate !== null && !store.availabilityError && !store.checkingAvailability" class="availability-ok">
-      Wolne miejsca w tym dniu: <strong>{{ store.availableSlotsForDate }}</strong>
-    </div>
-    <span *ngIf="invalid && errors?.['required']" class="field-error">Data serwisu jest wymagana</span>
-    <span *ngIf="invalid && errors?.['notAcceptedDay']" class="field-error">
-      Wybierz jeden z dostępnych dni: {{ acceptedDaysList }}
-    </span>
+    @if (store.checkingAvailability) {
+      <div class="availability-checking">
+        <span class="availability-spinner"></span> Sprawdzanie dostępności...
+      </div>
+    }
+    @if (store.availabilityError && !store.checkingAvailability) {
+      <div class="availability-error">
+        {{ store.availabilityError }}
+      </div>
+    }
+    @if (store.availableSlotsForDate !== null && !store.availabilityError && !store.checkingAvailability) {
+      <div class="availability-ok">
+        Wolne miejsca w tym dniu: <strong>{{ store.availableSlotsForDate }}</strong>
+      </div>
+    }
+    @if (invalid && errors?.['required']) {
+      <span class="field-error">Data serwisu jest wymagana</span>
+    }
+    @if (invalid && errors?.['notAcceptedDay']) {
+      <span class="field-error">
+        Wybierz jeden z dostępnych dni: {{ acceptedDaysList }}
+      </span>
+    }
   </div>
 </div>

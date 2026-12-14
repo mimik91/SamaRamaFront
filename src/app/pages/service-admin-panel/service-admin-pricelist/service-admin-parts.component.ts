@@ -1,5 +1,11 @@
-import { Component, Input, OnInit, inject } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import {
+  Component,
+  Input,
+  OnInit,
+  inject,
+  ChangeDetectionStrategy,
+} from '@angular/core';
+
 import { FormsModule } from '@angular/forms';
 import { PartCatalogService } from './part-catalog.service';
 import { NotificationService } from '../../../core/notification.service';
@@ -13,9 +19,10 @@ import { MyPartPriceDto } from '../../../shared/models/part-catalog.models';
 @Component({
   selector: 'app-service-admin-parts',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [FormsModule],
   templateUrl: './service-admin-parts.component.html',
-  styleUrls: ['./service-admin-parts.component.css']
+  changeDetection: ChangeDetectionStrategy.Eager,
+  styleUrls: ['./service-admin-parts.component.css'],
 })
 export class ServiceAdminPartsComponent implements OnInit {
   private partCatalogService = inject(PartCatalogService);
@@ -37,7 +44,7 @@ export class ServiceAdminPartsComponent implements OnInit {
   get filteredItems(): MyPartPriceDto[] {
     const q = this.searchQuery.trim().toLowerCase();
     if (!q) return this.items;
-    return this.items.filter(item => item.name.toLowerCase().includes(q));
+    return this.items.filter((item) => item.name.toLowerCase().includes(q));
   }
 
   ngOnInit(): void {
@@ -59,7 +66,7 @@ export class ServiceAdminPartsComponent implements OnInit {
       error: () => {
         this.isLoading = false;
         this.loadError = true;
-      }
+      },
     });
   }
 
@@ -78,16 +85,20 @@ export class ServiceAdminPartsComponent implements OnInit {
       return;
     }
     this.savingId = item.partCatalogItemId;
-    this.partCatalogService.updateMyPartPrice(this.serviceId, item.partCatalogItemId, draft).subscribe({
-      next: () => {
-        this.savingId = null;
-        item.price = draft;
-        this.notificationService.success(`Cena "${item.name}" zapisana.`);
-      },
-      error: () => {
-        this.savingId = null;
-        this.notificationService.error('Nie udało się zapisać ceny. Spróbuj ponownie.');
-      }
-    });
+    this.partCatalogService
+      .updateMyPartPrice(this.serviceId, item.partCatalogItemId, draft)
+      .subscribe({
+        next: () => {
+          this.savingId = null;
+          item.price = draft;
+          this.notificationService.success(`Cena "${item.name}" zapisana.`);
+        },
+        error: () => {
+          this.savingId = null;
+          this.notificationService.error(
+            'Nie udało się zapisać ceny. Spróbuj ponownie.',
+          );
+        },
+      });
   }
 }

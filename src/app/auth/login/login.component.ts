@@ -1,5 +1,5 @@
-import { Component, inject } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { Component, inject, ChangeDetectionStrategy } from '@angular/core';
+
 import {
   ReactiveFormsModule,
   FormBuilder,
@@ -15,8 +15,9 @@ import { RouterModule } from '@angular/router';
 @Component({
   selector: 'app-login',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, RouterModule],
+  imports: [ReactiveFormsModule, RouterModule],
   templateUrl: './login.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./login.component.css'],
 })
 export class LoginComponent {
@@ -39,11 +40,11 @@ export class LoginComponent {
   constructor() {
     this.loginForm = this.fb.group({
       email: ['', [Validators.required, Validators.email]],
-      password: ['', [Validators.required, Validators.minLength(6)]],
+      password: ['', [Validators.required]],
     });
 
     this.resendVerificationForm = this.fb.group({
-      email: ['', [Validators.required, Validators.email]]
+      email: ['', [Validators.required, Validators.email]],
     });
   }
 
@@ -61,9 +62,7 @@ export class LoginComponent {
 
       this.authService.loginClient(credentials).subscribe({
         next: (response) => {
-          console.log('Login successful', response);
           this.successMessage = 'Logowanie udane!';
-          console.log('Token saved to localStorage:', localStorage.getItem('auth_session'));
 
           // Add a delay to see the success message
           setTimeout(() => {
@@ -87,18 +86,29 @@ export class LoginComponent {
           console.error('Logowanie nie powiodło się', error);
 
           // Sprawdzenie, czy konto nie jest zweryfikowane
-          if (error.error && error.error.message &&
-              (error.error.message.includes('not verified') ||
-               error.error.message.includes('nie zweryfikowane') ||
-               error.error.message.includes('nie zostało zweryfikowane'))) {
-            this.errorMessage = 'Konto nie zostało zweryfikowane. Sprawdź swoją skrzynkę email lub kliknij poniżej, aby wysłać link weryfikacyjny ponownie.';
+          if (
+            error.error &&
+            error.error.message &&
+            (error.error.message.includes('not verified') ||
+              error.error.message.includes('nie zweryfikowane') ||
+              error.error.message.includes('nie zostało zweryfikowane'))
+          ) {
+            this.errorMessage =
+              'Konto nie zostało zweryfikowane. Sprawdź swoją skrzynkę email lub kliknij poniżej, aby wysłać link weryfikacyjny ponownie.';
             this.showResendVerification = true;
             // Przenieś email z formularza logowania do formularza ponownego wysyłania
             this.resendVerificationForm.patchValue({
-              email: this.loginForm.get('email')?.value
+              email: this.loginForm.get('email')?.value,
             });
+          } else if (error.status === 429) {
+            // blokada po serii nieudanych prób (backend: LoginAttemptService / limit zapytań)
+            this.errorMessage =
+              error.error?.message ||
+              error.error?.error ||
+              'Zbyt wiele prób logowania. Spróbuj ponownie za kilkanaście minut.';
           } else {
-            this.errorMessage = 'Logowanie nie powiodło się. Sprawdź dane logowania.';
+            this.errorMessage =
+              'Logowanie nie powiodło się. Sprawdź dane logowania.';
           }
           this.successMessage = '';
           this.isSubmitting = false;
@@ -119,19 +129,27 @@ export class LoginComponent {
         console.log('Service verification status:', status);
 
         // Zapisz flagi do ponownego użycia (np. w kalendarzu)
-        this.authService.setActiveServiceReservationAvailable(status.reservationAvailable ?? false);
-        this.authService.setActiveServiceTransportAvailable(status.transportAvailable ?? false);
+        this.authService.setActiveServiceReservationAvailable(
+          status.reservationAvailable ?? false,
+        );
+        this.authService.setActiveServiceTransportAvailable(
+          status.transportAvailable ?? false,
+        );
 
         // 1. Brak przypisanego serwisu
         if (!status.hasService) {
-          console.log('Service not assigned, redirecting to pending verification');
+          console.log(
+            'Service not assigned, redirecting to pending verification',
+          );
           this.router.navigate(['/service-pending-verification']);
           return;
         }
 
         // 2. Serwis nie jest zweryfikowany (verified: false)
         if (status.verified === false) {
-          console.log('Service exists but not verified (verified: false), redirecting to pending verification');
+          console.log(
+            'Service exists but not verified (verified: false), redirecting to pending verification',
+          );
           this.router.navigate(['/service-pending-verification']);
           return;
         }
@@ -151,7 +169,7 @@ export class LoginComponent {
         console.error('Error checking service verification status:', error);
         // W przypadku błędu przekieruj do strony oczekiwania
         this.router.navigate(['/service-pending-verification']);
-      }
+      },
     });
   }
 
@@ -171,18 +189,21 @@ export class LoginComponent {
         this.isResendingVerification = false;
         this.verificationResendSuccess = true;
         this.showResendVerification = false;
-        this.successMessage = 'Link weryfikacyjny został wysłany. Sprawdź swoją skrzynkę pocztową.';
+        this.successMessage =
+          'Link weryfikacyjny został wysłany. Sprawdź swoją skrzynkę pocztową.';
       },
       error: (error) => {
         this.isResendingVerification = false;
-        this.errorMessage = error.error?.message || 'Nie udało się wysłać linku weryfikacyjnego. Spróbuj ponownie.';
-      }
+        this.errorMessage =
+          error.error?.message ||
+          'Nie udało się wysłać linku weryfikacyjnego. Spróbuj ponownie.';
+      },
     });
   }
 
   // Pomocnicza funkcja do zaznaczenia wszystkich pól jako dotknięte
   private markFormGroupTouched(formGroup: FormGroup) {
-    Object.values(formGroup.controls).forEach(control => {
+    Object.values(formGroup.controls).forEach((control) => {
       control.markAsTouched();
       if (control instanceof FormGroup) {
         this.markFormGroupTouched(control);
@@ -193,7 +214,7 @@ export class LoginComponent {
   // Funkcja sprawdzająca, czy dane pole formularza jest nieprawidłowe
   isFieldInvalid(formGroup: FormGroup, fieldName: string): boolean {
     const control = formGroup.get(fieldName);
-    return control ? (control.invalid && control.touched) : false;
+    return control ? control.invalid && control.touched : false;
   }
 
   // Włączanie/wyłączanie formularza ponownego wysyłania

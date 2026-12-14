@@ -1,4 +1,11 @@
-import { Component, OnInit, OnDestroy, inject, PLATFORM_ID } from '@angular/core';
+import {
+  Component,
+  OnInit,
+  OnDestroy,
+  inject,
+  PLATFORM_ID,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { CommonModule, isPlatformBrowser } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
@@ -13,22 +20,30 @@ import {
   SchemaOrgHelper,
   BikeRepairShopData,
   SchemaDayOfWeek,
-  SchemaOpeningHours
+  SchemaOpeningHours,
 } from '../../core/schema-org.helper';
 import { environment } from '../../environments/environments';
 import {
   BikeServicePublicInfo,
   ServiceActiveStatus,
-  ServiceReviewsOverviewDto
+  ServiceReviewsOverviewDto,
 } from '../../shared/models/bike-service-common.models';
 import { formatServiceDurationBucket } from '../../service-records/service-duration.util';
-import { OpeningHoursWithInfoDto, DAY_NAMES_PL, DayOfWeek, DayInterval } from '../../shared/models/opening-hours.models';
-import { ServicePricelistDto, CategoryWithItemsDto } from '../../shared/models/service-pricelist.models';
+import {
+  OpeningHoursWithInfoDto,
+  DAY_NAMES_PL,
+  DayOfWeek,
+  DayInterval,
+} from '../../shared/models/opening-hours.models';
+import {
+  ServicePricelistDto,
+  CategoryWithItemsDto,
+} from '../../shared/models/service-pricelist.models';
 import {
   ServicePackagesConfigDto,
   ServicePackageDto,
   PackageLevel,
-  filterPackagesByBikeType
+  filterPackagesByBikeType,
 } from '../../shared/models/service-packages.models';
 import { ServiceLocationMapComponent } from './service-location-map/service-location-map.component';
 import { BreadcrumbComponent } from '../../shared/components/breadcrumb/breadcrumb.component';
@@ -36,9 +51,16 @@ import { BreadcrumbComponent } from '../../shared/components/breadcrumb/breadcru
 @Component({
   selector: 'app-service-profile-page',
   standalone: true,
-  imports: [CommonModule, RouterModule, FormsModule, ServiceLocationMapComponent, BreadcrumbComponent],
+  imports: [
+    CommonModule,
+    RouterModule,
+    FormsModule,
+    ServiceLocationMapComponent,
+    BreadcrumbComponent,
+  ],
   templateUrl: './service-profile.component.html',
-  styleUrls: ['./service-profile.component.css']
+  changeDetection: ChangeDetectionStrategy.Eager,
+  styleUrls: ['./service-profile.component.css'],
 })
 export class ServiceProfilePageComponent implements OnInit, OnDestroy {
   private route = inject(ActivatedRoute);
@@ -59,19 +81,19 @@ export class ServiceProfilePageComponent implements OnInit, OnDestroy {
   // Stan ładowania
   isLoading = true;
   error: string = '';
-  
+
   // Dane serwisu
   serviceId: number | null = null;
   suffix: string = '';
   publicInfo: BikeServicePublicInfo | null = null;
   activeStatus: ServiceActiveStatus | null = null;
   reviews: ServiceReviewsOverviewDto | null = null;
-  
+
   // Dane opcjonalne (ładowane warunkowo)
   openingHours: OpeningHoursWithInfoDto | null = null;
   pricelist: ServicePricelistDto | null = null;
   availableItems: CategoryWithItemsDto[] = [];
-  
+
   // Pakiety serwisowe
   packagesConfig: ServicePackagesConfigDto | null = null;
   packages: ServicePackageDto[] = [];
@@ -103,26 +125,29 @@ export class ServiceProfilePageComponent implements OnInit, OnDestroy {
   imagesLoading = true;
 
   // Domyślne obrazy (fallback gdy serwis nie ma własnych)
-  private readonly defaultLogoUrl = 'https://www.cyclopick.pl/assets/images/logo-cyclopick.webp';
-  private readonly defaultAboutUsUrl = 'assets/images/pictures/vertical/przerzutka-rowerowa.webp';
-  private readonly defaultOpeningHoursUrl = 'assets/images/pictures/vertical/rower.webp';
-  
+  private readonly defaultLogoUrl =
+    'https://www.cyclopick.pl/assets/images/logo-cyclopick.webp';
+  private readonly defaultAboutUsUrl =
+    'assets/images/pictures/vertical/przerzutka-rowerowa.webp';
+  private readonly defaultOpeningHoursUrl =
+    'assets/images/pictures/vertical/rower.webp';
+
   // Dni tygodnia
-  daysOfWeek: Array<{key: DayOfWeek, label: string}> = [
+  daysOfWeek: Array<{ key: DayOfWeek; label: string }> = [
     { key: 'monday', label: DAY_NAMES_PL.monday },
     { key: 'tuesday', label: DAY_NAMES_PL.tuesday },
     { key: 'wednesday', label: DAY_NAMES_PL.wednesday },
     { key: 'thursday', label: DAY_NAMES_PL.thursday },
     { key: 'friday', label: DAY_NAMES_PL.friday },
     { key: 'saturday', label: DAY_NAMES_PL.saturday },
-    { key: 'sunday', label: DAY_NAMES_PL.sunday }
+    { key: 'sunday', label: DAY_NAMES_PL.sunday },
   ];
 
   // Poziomy pakietów do wyświetlenia
   packageLevels: PackageLevel[] = [
     PackageLevel.BASIC,
     PackageLevel.ADVANCED,
-    PackageLevel.FULL
+    PackageLevel.FULL,
   ];
 
   ngOnInit(): void {
@@ -135,8 +160,10 @@ export class ServiceProfilePageComponent implements OnInit, OnDestroy {
       return;
     }
 
-    this.route.data.pipe(takeUntil(this.destroy$)).subscribe(data => {
-      const profileData = data['profileData'] as ServiceProfileResolvedData | null;
+    this.route.data.pipe(takeUntil(this.destroy$)).subscribe((data) => {
+      const profileData = data[
+        'profileData'
+      ] as ServiceProfileResolvedData | null;
       if (profileData) {
         this.initializeFromResolvedData(profileData);
       } else {
@@ -144,7 +171,9 @@ export class ServiceProfilePageComponent implements OnInit, OnDestroy {
         // nawigacji: podczas SSR router.navigate()/setTimeout(...navigate) blokuje
         // renderowanie na kilka sekund, patrz historia tego pliku). Zamiast tego: prawdziwy
         // status 404 (jak send404() w guest-reservation-form.component.ts) + noindex.
-        this.error = this.i18n.instant('service_profile.errors.service_not_found');
+        this.error = this.i18n.instant(
+          'service_profile.errors.service_not_found',
+        );
         this.isLoading = false;
         this.serverResponse?.status(404);
         this.meta.updateTag({ name: 'robots', content: 'noindex, nofollow' });
@@ -174,7 +203,10 @@ export class ServiceProfilePageComponent implements OnInit, OnDestroy {
     }
 
     // Ustaw domyślny typ roweru
-    if (this.packagesConfig?.defaultBikeType && this.bikeTypes.includes(this.packagesConfig.defaultBikeType)) {
+    if (
+      this.packagesConfig?.defaultBikeType &&
+      this.bikeTypes.includes(this.packagesConfig.defaultBikeType)
+    ) {
       this.selectedBikeType = this.packagesConfig.defaultBikeType;
     } else if (this.bikeTypes.length > 0) {
       this.selectedBikeType = this.bikeTypes[0];
@@ -209,14 +241,22 @@ export class ServiceProfilePageComponent implements OnInit, OnDestroy {
       'warsztat rowerowy',
       'mechanik rowerowy',
       'kontakt',
-      'adres serwisu'
+      'adres serwisu',
     ];
     if (district) {
-      keywords.push(`serwis rowerowy ${locationLabel}`, `naprawa rowerów ${district}`);
+      keywords.push(
+        `serwis rowerowy ${locationLabel}`,
+        `naprawa rowerów ${district}`,
+      );
     }
 
-    const parts: string[] = [`${serviceName} – serwis rowerowy ${locationLabel}.`];
-    if (this.activeStatus?.pricelistActive || this.activeStatus?.packagesActive) {
+    const parts: string[] = [
+      `${serviceName} – serwis rowerowy ${locationLabel}.`,
+    ];
+    if (
+      this.activeStatus?.pricelistActive ||
+      this.activeStatus?.packagesActive
+    ) {
       parts.push('Sprawdź cennik i pakiety serwisowe.');
       keywords.push('cennik serwisu rowerowego', 'ceny naprawy rowerów');
     }
@@ -240,12 +280,11 @@ export class ServiceProfilePageComponent implements OnInit, OnDestroy {
         description,
         image: this.logoUrl || this.defaultLogoUrl,
         type: 'profile',
-        keywords
+        keywords,
       },
-      `/${this.suffix}`
+      `/${this.suffix}`,
     );
   }
-
 
   private async loadServiceImages(): Promise<void> {
     if (!this.serviceId) {
@@ -258,11 +297,16 @@ export class ServiceProfilePageComponent implements OnInit, OnDestroy {
     }
 
     // Załaduj wszystkie obrazy równolegle
-    const [logoResult, aboutUsResult, openingHoursResult] = await Promise.allSettled([
-      this.profileService.getServiceImage(this.serviceId, 'LOGO').toPromise(),
-      this.profileService.getServiceImage(this.serviceId, 'ABOUT_US').toPromise(),
-      this.profileService.getServiceImage(this.serviceId, 'OPENING_HOURS').toPromise()
-    ]);
+    const [logoResult, aboutUsResult, openingHoursResult] =
+      await Promise.allSettled([
+        this.profileService.getServiceImage(this.serviceId, 'LOGO').toPromise(),
+        this.profileService
+          .getServiceImage(this.serviceId, 'ABOUT_US')
+          .toPromise(),
+        this.profileService
+          .getServiceImage(this.serviceId, 'OPENING_HOURS')
+          .toPromise(),
+      ]);
 
     // Ustaw LOGO (lub domyślne)
     if (logoResult.status === 'fulfilled' && logoResult.value?.url) {
@@ -279,7 +323,10 @@ export class ServiceProfilePageComponent implements OnInit, OnDestroy {
     }
 
     // Ustaw OPENING_HOURS (lub domyślne)
-    if (openingHoursResult.status === 'fulfilled' && openingHoursResult.value?.url) {
+    if (
+      openingHoursResult.status === 'fulfilled' &&
+      openingHoursResult.value?.url
+    ) {
       this.openingHoursImageUrl = openingHoursResult.value.url;
     } else {
       this.openingHoursImageUrl = this.defaultOpeningHoursUrl;
@@ -295,7 +342,11 @@ export class ServiceProfilePageComponent implements OnInit, OnDestroy {
   }
 
   formatReviewDate(dateStr: string): string {
-    return new Date(dateStr).toLocaleDateString('pl-PL', { year: 'numeric', month: 'long', day: 'numeric' });
+    return new Date(dateStr).toLocaleDateString('pl-PL', {
+      year: 'numeric',
+      month: 'long',
+      day: 'numeric',
+    });
   }
 
   // Zwykły href="#opinie" nawigowałby do "/" + hash (<base href="/"> rozstrzyga bare fragment
@@ -303,12 +354,17 @@ export class ServiceProfilePageComponent implements OnInit, OnDestroy {
   scrollToReviews(event: Event): void {
     event.preventDefault();
     if (!this.isBrowser) return;
-    document.getElementById('opinie')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    document
+      .getElementById('opinie')
+      ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 
   // Parametry opinii (courtesy/priceTransparency/turnaround/repairQuality) to średnia z odpowiedzi
   // tak/nie o różnej maksymalnej wadze (0.5 albo 1) — przeliczamy na % pozytywnych odpowiedzi.
-  scoreToPercent(avgScore: number | null | undefined, maxScore: number): number | null {
+  scoreToPercent(
+    avgScore: number | null | undefined,
+    maxScore: number,
+  ): number | null {
     if (avgScore == null) return null;
     return Math.round((avgScore / maxScore) * 100);
   }
@@ -327,18 +383,21 @@ export class ServiceProfilePageComponent implements OnInit, OnDestroy {
   }
 
   private updateFilteredPackages(): void {
-    this.filteredPackages = filterPackagesByBikeType(this.packages, this.selectedBikeType);
+    this.filteredPackages = filterPackagesByBikeType(
+      this.packages,
+      this.selectedBikeType,
+    );
   }
 
   // Pobiera pakiet dla danego poziomu
   getPackageForLevel(level: PackageLevel): ServicePackageDto | null {
-    return this.filteredPackages.find(p => p.packageLevel === level) || null;
+    return this.filteredPackages.find((p) => p.packageLevel === level) || null;
   }
 
   /** Pakiety widoczne dla wybranego typu roweru — od 0 do 3 (po jednym na poziom) */
   get visiblePackages(): ServicePackageDto[] {
     return this.packageLevels
-      .map(level => this.getPackageForLevel(level))
+      .map((level) => this.getPackageForLevel(level))
       .filter((pkg): pkg is ServicePackageDto => pkg !== null);
   }
 
@@ -346,7 +405,7 @@ export class ServiceProfilePageComponent implements OnInit, OnDestroy {
   getPackageLines(pkg: ServicePackageDto): string[] {
     return (pkg.description || '')
       .split(/\r?\n/)
-      .map(line => line.trim())
+      .map((line) => line.trim())
       .filter(Boolean);
   }
 
@@ -354,8 +413,8 @@ export class ServiceProfilePageComponent implements OnInit, OnDestroy {
   get cheapestPackagePrice(): number | null {
     if (!this.activeStatus?.packagesActive) return null;
     const prices = this.packages
-      .filter(pkg => pkg.active && pkg.price > 0)
-      .map(pkg => pkg.price);
+      .filter((pkg) => pkg.active && pkg.price > 0)
+      .map((pkg) => pkg.price);
     return prices.length > 0 ? Math.min(...prices) : null;
   }
 
@@ -375,7 +434,10 @@ export class ServiceProfilePageComponent implements OnInit, OnDestroy {
       return { value: fromReviews, count: this.reviews.reviewCount };
     }
     if (this.publicInfo?.reviewCount && this.publicInfo.averageRating != null) {
-      return { value: this.publicInfo.averageRating, count: this.publicInfo.reviewCount };
+      return {
+        value: this.publicInfo.averageRating,
+        count: this.publicInfo.reviewCount,
+      };
     }
     return null;
   }
@@ -391,13 +453,17 @@ export class ServiceProfilePageComponent implements OnInit, OnDestroy {
     if (count === 1) return '1 opinia';
     const lastDigit = count % 10;
     const lastTwo = count % 100;
-    if (lastDigit >= 2 && lastDigit <= 4 && !(lastTwo >= 12 && lastTwo <= 14)) return `${count} opinie`;
+    if (lastDigit >= 2 && lastDigit <= 4 && !(lastTwo >= 12 && lastTwo <= 14))
+      return `${count} opinie`;
     return `${count} opinii`;
   }
 
   /** Dzisiejszy dzień tygodnia w Polsce (serwer SSR i przeglądarka liczą to tak samo) */
   private get todayKey(): DayOfWeek {
-    const weekday = new Date().toLocaleDateString('en-US', { weekday: 'long', timeZone: 'Europe/Warsaw' });
+    const weekday = new Date().toLocaleDateString('en-US', {
+      weekday: 'long',
+      timeZone: 'Europe/Warsaw',
+    });
     return weekday.toLowerCase() as DayOfWeek;
   }
 
@@ -407,9 +473,12 @@ export class ServiceProfilePageComponent implements OnInit, OnDestroy {
 
   /** "Dziś otwarte 11:00–18:30" / "Dziś zamknięte" — null, gdy serwis nie podaje godzin otwarcia */
   get todayHoursLabel(): string | null {
-    if (!this.activeStatus?.openingHoursActive || !this.openingHours) return null;
+    if (!this.activeStatus?.openingHoursActive || !this.openingHours)
+      return null;
     const interval = this.getDayInterval(this.todayKey);
-    return interval ? `Dziś otwarte ${interval.openTime}–${interval.closeTime}` : 'Dziś zamknięte';
+    return interval
+      ? `Dziś otwarte ${interval.openTime}–${interval.closeTime}`
+      : 'Dziś zamknięte';
   }
 
   get isOpenToday(): boolean {
@@ -419,7 +488,10 @@ export class ServiceProfilePageComponent implements OnInit, OnDestroy {
   /** Ulica i numer — do nagłówka profilu */
   get shortAddress(): string {
     if (!this.publicInfo?.street) return '';
-    const number = [this.publicInfo.building, this.publicInfo.flat ? `/${this.publicInfo.flat}` : '']
+    const number = [
+      this.publicInfo.building,
+      this.publicInfo.flat ? `/${this.publicInfo.flat}` : '',
+    ]
       .filter(Boolean)
       .join('');
     return `${this.publicInfo.street} ${number}`.trim();
@@ -431,43 +503,53 @@ export class ServiceProfilePageComponent implements OnInit, OnDestroy {
   }
 
   // Pomocnicza metoda do formatowania cennika
-  getPricelistByCategories(): Array<{category: string, items: Array<{name: string, price: number}>}> {
+  getPricelistByCategories(): Array<{
+    category: string;
+    items: Array<{ name: string; price: number }>;
+  }> {
     if (!this.pricelist || !this.availableItems) return [];
-    
+
     return this.availableItems
-      .map(categoryData => {
+      .map((categoryData) => {
         const items = categoryData.items
           .filter((item: any) => this.pricelist!.items[item.id])
           .map((item: any) => ({
             name: item.name,
-            price: this.pricelist!.items[item.id]
+            price: this.pricelist!.items[item.id],
           }));
-        
+
         return {
           category: categoryData.category.name,
-          items: items
+          items: items,
         };
       })
-      .filter(cat => cat.items.length > 0);
+      .filter((cat) => cat.items.length > 0);
   }
 
   // Pomocnicze metody dla wyświetlania danych
   // Slug strony miasta (/serwisy/{slug}) — tylko dla miast z listy seoCities
-  private findCitySlug(cityName: string | undefined | null): string | undefined {
+  private findCitySlug(
+    cityName: string | undefined | null,
+  ): string | undefined {
     if (!cityName) return undefined;
     return environment.settings.seoCities.find(
-      c => c.name.toLowerCase() === cityName.trim().toLowerCase()
+      (c) => c.name.toLowerCase() === cityName.trim().toLowerCase(),
     )?.slug;
   }
 
   get breadcrumbItems(): { label: string; url?: string }[] {
-    const items: { label: string; url?: string }[] = [{ label: 'Strona główna', url: '/' }];
+    const items: { label: string; url?: string }[] = [
+      { label: 'Strona główna', url: '/' },
+    ];
 
     const cityName = this.publicInfo?.city;
     const citySlug = this.findCitySlug(cityName);
     if (cityName && citySlug) {
       // SEO: anchor z frazą "Serwis rowerowy {miasto}" wzmacnia stronę miasta
-      items.push({ label: `Serwis rowerowy ${cityName.trim()}`, url: `/serwisy/${citySlug}` });
+      items.push({
+        label: `Serwis rowerowy ${cityName.trim()}`,
+        url: `/serwisy/${citySlug}`,
+      });
     } else {
       items.push({ label: 'Serwisy rowerowe', url: '/serwisy' });
       if (cityName) items.push({ label: cityName });
@@ -482,27 +564,36 @@ export class ServiceProfilePageComponent implements OnInit, OnDestroy {
 
   getFullAddress(): string {
     if (!this.publicInfo) return '';
-    
+
     const parts = [
       this.publicInfo.street,
       this.publicInfo.building,
       this.publicInfo.flat,
       this.publicInfo.postalCode,
-      this.publicInfo.city
+      this.publicInfo.city,
     ].filter(Boolean);
-    
+
     return parts.join(', ');
   }
 
   hasContactInfo(): boolean {
     if (!this.publicInfo) return false;
-    return !!(this.publicInfo.email || this.publicInfo.phoneNumber || this.publicInfo.website);
+    return !!(
+      this.publicInfo.email ||
+      this.publicInfo.phoneNumber ||
+      this.publicInfo.website
+    );
   }
 
   hasSocialMedia(): boolean {
     if (!this.publicInfo) return false;
-    return !!(this.publicInfo.facebook || this.publicInfo.instagram ||
-              this.publicInfo.tiktok || this.publicInfo.youtube || this.publicInfo.website);
+    return !!(
+      this.publicInfo.facebook ||
+      this.publicInfo.instagram ||
+      this.publicInfo.tiktok ||
+      this.publicInfo.youtube ||
+      this.publicInfo.website
+    );
   }
 
   navigateToServiceOnMap(): void {
@@ -512,14 +603,14 @@ export class ServiceProfilePageComponent implements OnInit, OnDestroy {
         lat: this.publicInfo.latitude,
         lng: this.publicInfo.longitude,
         zoom: 16,
-        serviceId: this.serviceId
-      }
+        serviceId: this.serviceId,
+      },
     });
   }
 
   getDayInterval(dayKey: DayOfWeek): DayInterval | null {
     if (!this.openingHours) return null;
-    
+
     // Sprawdź czy są intervals (format z intervals object)
     if (this.openingHours.intervals) {
       const upperKey = dayKey.toUpperCase();
@@ -527,16 +618,16 @@ export class ServiceProfilePageComponent implements OnInit, OnDestroy {
         return this.openingHours.intervals[upperKey];
       }
     }
-    
+
     // Sprawdź czy są bezpośrednie pola (format: monday, tuesday, etc.)
     const dayHours = this.openingHours[dayKey];
     if (dayHours && !dayHours.closed && dayHours.open && dayHours.close) {
       return {
         openTime: dayHours.open,
-        closeTime: dayHours.close
+        closeTime: dayHours.close,
       };
     }
-    
+
     return null;
   }
 
@@ -569,7 +660,9 @@ export class ServiceProfilePageComponent implements OnInit, OnDestroy {
    */
   private updateStructuredData(): void {
     if (!this.publicInfo) {
-      console.warn('[ServiceProfile] Brak publicInfo - pomijam structured data');
+      console.warn(
+        '[ServiceProfile] Brak publicInfo - pomijam structured data',
+      );
       return;
     }
 
@@ -580,24 +673,25 @@ export class ServiceProfilePageComponent implements OnInit, OnDestroy {
     // 1. Przygotuj dane dla BikeRepairShop schema
     const bikeShopData: BikeRepairShopData = {
       name: serviceName,
-      description: description || `Profesjonalny serwis rowerowy ${serviceName}`,
+      description:
+        description || `Profesjonalny serwis rowerowy ${serviceName}`,
       image: this.logoUrl ?? undefined,
       address: {
         street: `${this.publicInfo.street} ${this.publicInfo.building}${this.publicInfo.flat ? '/' + this.publicInfo.flat : ''}`,
         city: this.publicInfo.city || 'Polska',
         postalCode: this.publicInfo.postalCode || '00-000',
-        country: 'PL'
+        country: 'PL',
       },
       url: `https://www.cyclopick.pl/${this.suffix}`,
       telephone: this.publicInfo.phoneNumber || undefined,
-      email: this.publicInfo.email || undefined
+      email: this.publicInfo.email || undefined,
     };
 
     // 2. Dodaj współrzędne geograficzne (jeśli dostępne)
     if (this.publicInfo.latitude && this.publicInfo.longitude) {
       bikeShopData.geo = {
         latitude: this.publicInfo.latitude,
-        longitude: this.publicInfo.longitude
+        longitude: this.publicInfo.longitude,
       };
     }
 
@@ -614,7 +708,7 @@ export class ServiceProfilePageComponent implements OnInit, OnDestroy {
     if (totalScore != null && this.reviews && this.reviews.reviewCount > 0) {
       bikeShopData.aggregateRating = {
         ratingValue: this.scoreToStars(totalScore)!,
-        reviewCount: this.reviews.reviewCount
+        reviewCount: this.reviews.reviewCount,
       };
     }
 
@@ -640,13 +734,17 @@ export class ServiceProfilePageComponent implements OnInit, OnDestroy {
     }
 
     // 7. Dodaj pakiety serwisowe jako offers
-    if (this.packages && this.packages.length > 0 && this.activeStatus?.packagesActive) {
+    if (
+      this.packages &&
+      this.packages.length > 0 &&
+      this.activeStatus?.packagesActive
+    ) {
       bikeShopData.offers = this.packages
-        .filter(pkg => pkg.active)
-        .map(pkg => ({
+        .filter((pkg) => pkg.active)
+        .map((pkg) => ({
           name: pkg.customName || pkg.displayName,
           description: pkg.description || undefined,
-          price: pkg.price
+          price: pkg.price,
         }));
     }
 
@@ -656,19 +754,25 @@ export class ServiceProfilePageComponent implements OnInit, OnDestroy {
       ? `https://www.cyclopick.pl/${this.suffix}/zarezerwuj`
       : undefined;
 
-    const bikeShopSchema = SchemaOrgHelper.generateBikeRepairShop(bikeShopData, bookingUrl);
+    const bikeShopSchema = SchemaOrgHelper.generateBikeRepairShop(
+      bikeShopData,
+      bookingUrl,
+    );
 
     if (bikeShopSchema) {
       // Ten sam układ co widoczny breadcrumb (breadcrumbItems)
       const citySlug = this.findCitySlug(city);
       const cityCrumb = citySlug
-        ? { name: `Serwis rowerowy ${city.trim()}`, url: `https://www.cyclopick.pl/serwisy/${citySlug}` }
+        ? {
+            name: `Serwis rowerowy ${city.trim()}`,
+            url: `https://www.cyclopick.pl/serwisy/${citySlug}`,
+          }
         : { name: 'Serwisy rowerowe', url: 'https://www.cyclopick.pl/serwisy' };
 
       const breadcrumb = SchemaOrgHelper.generateBreadcrumb([
         { name: 'Strona główna', url: 'https://www.cyclopick.pl/' },
         cityCrumb,
-        { name: serviceName, url: serviceUrl }
+        { name: serviceName, url: serviceUrl },
       ]);
 
       const schemas: any[] = [bikeShopSchema];
@@ -690,13 +794,13 @@ export class ServiceProfilePageComponent implements OnInit, OnDestroy {
     const schemaHours: SchemaOpeningHours[] = [];
 
     const dayMapping: { [key: string]: SchemaDayOfWeek } = {
-      'monday': SchemaDayOfWeek.Monday,
-      'tuesday': SchemaDayOfWeek.Tuesday,
-      'wednesday': SchemaDayOfWeek.Wednesday,
-      'thursday': SchemaDayOfWeek.Thursday,
-      'friday': SchemaDayOfWeek.Friday,
-      'saturday': SchemaDayOfWeek.Saturday,
-      'sunday': SchemaDayOfWeek.Sunday
+      monday: SchemaDayOfWeek.Monday,
+      tuesday: SchemaDayOfWeek.Tuesday,
+      wednesday: SchemaDayOfWeek.Wednesday,
+      thursday: SchemaDayOfWeek.Thursday,
+      friday: SchemaDayOfWeek.Friday,
+      saturday: SchemaDayOfWeek.Saturday,
+      sunday: SchemaDayOfWeek.Sunday,
     };
 
     this.daysOfWeek.forEach(({ key }) => {
@@ -709,7 +813,7 @@ export class ServiceProfilePageComponent implements OnInit, OnDestroy {
           schemaHours.push({
             dayOfWeek: schemaDay,
             opens: interval.openTime,
-            closes: interval.closeTime
+            closes: interval.closeTime,
           });
         }
       }
@@ -730,8 +834,8 @@ export class ServiceProfilePageComponent implements OnInit, OnDestroy {
     }
 
     const prices = this.packages
-      .filter(pkg => pkg.active && pkg.price > 0)
-      .map(pkg => pkg.price);
+      .filter((pkg) => pkg.active && pkg.price > 0)
+      .map((pkg) => pkg.price);
 
     if (prices.length === 0) {
       return '$$';

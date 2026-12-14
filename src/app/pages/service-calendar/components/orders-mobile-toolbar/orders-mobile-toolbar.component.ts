@@ -1,4 +1,11 @@
-import { Component, EventEmitter, Input, Output, ViewChild } from '@angular/core';
+import {
+  Component,
+  EventEmitter,
+  Input,
+  Output,
+  ViewChild,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { CommonModule } from '@angular/common';
 import {
   CalendarOrder,
@@ -9,7 +16,7 @@ import {
   Technician,
   UNASSIGNED_TECHNICIAN_FILTER,
   getOrderStage,
-  hasActiveFilter
+  hasActiveFilter,
 } from '../../../../shared/models/service-calendar.models';
 import { OrderSearchComponent } from '../../../../shared/components/order-search/order-search.component';
 
@@ -29,7 +36,8 @@ interface ActiveChip {
   standalone: true,
   imports: [CommonModule, OrderSearchComponent],
   templateUrl: './orders-mobile-toolbar.component.html',
-  styleUrls: ['./orders-mobile-toolbar.component.css']
+  changeDetection: ChangeDetectionStrategy.Eager,
+  styleUrls: ['./orders-mobile-toolbar.component.css'],
 })
 export class OrdersMobileToolbarComponent {
   @ViewChild(OrderSearchComponent) private search?: OrderSearchComponent;
@@ -67,7 +75,9 @@ export class OrdersMobileToolbarComponent {
   }
 
   get placeholder(): string {
-    return this.showStageFilter ? 'Szukaj, filtruj etap i serwisanta' : 'Szukaj klienta, filtruj serwisanta';
+    return this.showStageFilter
+      ? 'Szukaj, filtruj etap i serwisanta'
+      : 'Szukaj klienta, filtruj serwisanta';
   }
 
   get isOverLimit(): boolean {
@@ -80,22 +90,29 @@ export class OrdersMobileToolbarComponent {
   }
 
   get activeStageOrders(): CalendarOrder[] {
-    return this.stageOrders.filter(o => getOrderStage(o.status) !== null);
+    return this.stageOrders.filter((o) => getOrderStage(o.status) !== null);
   }
 
   stageCount(stage: OrderStage): number {
-    return this.activeStageOrders.filter(o => getOrderStage(o.status) === stage).length;
+    return this.activeStageOrders.filter(
+      (o) => getOrderStage(o.status) === stage,
+    ).length;
   }
 
   get chips(): ActiveChip[] {
     const chips: ActiveChip[] = [];
     if (this.showStageFilter && this.stage) {
-      chips.push({ key: 'stage', label: ORDER_STAGES.find(s => s.id === this.stage)?.label ?? '' });
+      chips.push({
+        key: 'stage',
+        label: ORDER_STAGES.find((s) => s.id === this.stage)?.label ?? '',
+      });
     }
     if (this.selectedTechnicianId !== null) {
-      const label = this.selectedTechnicianId === UNASSIGNED_TECHNICIAN_FILTER
-        ? 'Bez serwisanta'
-        : this.technicians.find(t => t.id === this.selectedTechnicianId)?.nickname ?? '';
+      const label =
+        this.selectedTechnicianId === UNASSIGNED_TECHNICIAN_FILTER
+          ? 'Bez serwisanta'
+          : (this.technicians.find((t) => t.id === this.selectedTechnicianId)
+              ?.nickname ?? '');
       chips.push({ key: 'technician', label });
     }
     if (hasActiveFilter(this.searchFilter)) {

@@ -1,7 +1,20 @@
-import { Component, OnInit, OnDestroy, inject, PLATFORM_ID, HostListener } from '@angular/core';
-import { isPlatformBrowser, CommonModule } from '@angular/common';
+import {
+  Component,
+  OnInit,
+  OnDestroy,
+  inject,
+  PLATFORM_ID,
+  HostListener,
+  ChangeDetectionStrategy,
+} from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
-import { ActivatedRoute, Router, NavigationStart, RouterModule } from '@angular/router';
+import {
+  ActivatedRoute,
+  Router,
+  NavigationStart,
+  RouterModule,
+} from '@angular/router';
 import { Subscription, of } from 'rxjs';
 import { filter, catchError } from 'rxjs/operators';
 import { ServicePackageDto } from '../../shared/models/service-packages.models';
@@ -12,8 +25,14 @@ import { EnumerationService } from '../../core/enumeration.service';
 import { DiscountService } from '../../shared/services/discount.service';
 import { AuthService } from '../../auth/auth.service';
 import { BicycleService } from '../../pages/client-panel/bicycle.service';
-import { PaymentNavigationState, PaymentSummaryDetails } from '../../shared/models/payment.models';
-import { ReservationSuccessData, storeReservationSuccess } from '../../pages/reservation-success/reservation-success.model';
+import {
+  PaymentNavigationState,
+  PaymentSummaryDetails,
+} from '../../shared/models/payment.models';
+import {
+  ReservationSuccessData,
+  storeReservationSuccess,
+} from '../../pages/reservation-success/reservation-success.model';
 import { ReservationApiService } from '../shared/reservation-api.service';
 import { ReservationDraftService } from '../shared/reservation-draft.service';
 import { ReservationFormStore } from '../shared/reservation-form.store';
@@ -22,13 +41,21 @@ import {
   CostLineView,
   DeliveryType,
   ReservationFormConfig,
-  SummaryCardView
+  SummaryCardView,
 } from '../shared/reservation-form.models';
-import { dateToStr, formatDatePL, formatWeekdayDate } from '../shared/reservation-form.utils';
+import {
+  dateToStr,
+  formatDatePL,
+  formatWeekdayDate,
+} from '../shared/reservation-form.utils';
 import { ReservationStepperComponent } from '../shared/components/reservation-stepper/reservation-stepper.component';
 import { ReservationBikesComponent } from '../shared/components/reservation-bikes/reservation-bikes.component';
 import { ReservationDatePickerComponent } from '../shared/components/reservation-date-picker/reservation-date-picker.component';
-import { DeliverySelectorComponent, DeliveryOption, deliveryOptions } from '../shared/components/delivery-selector/delivery-selector.component';
+import {
+  DeliverySelectorComponent,
+  DeliveryOption,
+  deliveryOptions,
+} from '../shared/components/delivery-selector/delivery-selector.component';
 import { PickupAddressComponent } from '../shared/components/pickup-address/pickup-address.component';
 import { ContactFieldsComponent } from '../shared/components/contact-fields/contact-fields.component';
 import { ReservationAsideComponent } from '../shared/components/reservation-aside/reservation-aside.component';
@@ -41,7 +68,7 @@ const EXPRESS_FORM_CONFIG: ReservationFormConfig = {
   defaultDelivery: 'OFFICE',
   additionalInfoRequired: false,
   weekendsAlwaysBlocked: true,
-  clampPickupToToday: true
+  clampPickupToToday: true,
 };
 
 const DRAFT_KEY = 'express';
@@ -51,7 +78,6 @@ const FORM_URL = '/krakow/zarezerwuj';
   selector: 'app-express-reservation-form',
   standalone: true,
   imports: [
-    CommonModule,
     ReactiveFormsModule,
     RouterModule,
     ReservationStepperComponent,
@@ -63,10 +89,14 @@ const FORM_URL = '/krakow/zarezerwuj';
     ReservationAsideComponent,
     ReservationSummaryComponent,
     CouponInputComponent,
-    PackageCardComponent
+    PackageCardComponent,
   ],
   templateUrl: './express-reservation-form.component.html',
-  styleUrls: ['../shared/reservation-form.shared.css', './express-reservation-form.component.css']
+  changeDetection: ChangeDetectionStrategy.Eager,
+  styleUrls: [
+    '../shared/reservation-form.shared.css',
+    './express-reservation-form.component.css',
+  ],
 })
 export class ExpressReservationFormComponent implements OnInit, OnDestroy {
   private fb = inject(FormBuilder);
@@ -93,7 +123,7 @@ export class ExpressReservationFormComponent implements OnInit, OnDestroy {
     enumerationService: this.enumerationService,
     config: EXPRESS_FORM_CONFIG,
     clientMode: this.authService.isClient(),
-    defaultMaxBikes: 5
+    defaultMaxBikes: 5,
   });
 
   // Wybór pakietu serwisowego (wymagany — jeden pakiet dla całej rezerwacji)
@@ -111,11 +141,13 @@ export class ExpressReservationFormComponent implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     const store = this.store;
-    store.availabilityFetcher = (dateStr) => this.api.getExpressAvailability(dateStr, dateStr);
+    store.availabilityFetcher = (dateStr) =>
+      this.api.getExpressAvailability(dateStr, dateStr);
 
     const draft = this.draftService.consume(DRAFT_KEY);
     if (draft) {
-      this.draftPackageId = (draft.extra?.['packageId'] as number | null | undefined) ?? null;
+      this.draftPackageId =
+        (draft.extra?.['packageId'] as number | null | undefined) ?? null;
       store.applyDraft(draft);
     }
 
@@ -131,18 +163,25 @@ export class ExpressReservationFormComponent implements OnInit, OnDestroy {
 
     this.seoService.updateFullSeoTags(
       {
-        title: 'Serwis rowerowy Kraków – rezerwacja z odbiorem nawet dziś | CycloPick',
-        description: 'Zarezerwuj serwis roweru w Krakowie, nawet na dziś. Wymiana dętki? Zwrot roweru zwykle w mniej niż godzinę. Przegląd ogólny? Gotowe do 48h. Odbiór i zwrot kurierem, spod biura lub domu.',
+        title:
+          'Serwis rowerowy Kraków – rezerwacja z odbiorem nawet dziś | CycloPick',
+        description:
+          'Zarezerwuj serwis roweru w Krakowie, nawet na dziś. Wymiana dętki? Zwrot roweru zwykle w mniej niż godzinę. Przegląd ogólny? Gotowe do 48h. Odbiór i zwrot kurierem, spod biura lub domu.',
         type: 'website',
-        keywords: ['serwis rowerowy Kraków', 'wymiana dętki Kraków', 'serwis rowerowy na dziś', 'cyclopick serwis']
+        keywords: [
+          'serwis rowerowy Kraków',
+          'wymiana dętki Kraków',
+          'serwis rowerowy na dziś',
+          'cyclopick serwis',
+        ],
       },
-      FORM_URL
+      FORM_URL,
     );
 
     if (isPlatformBrowser(this.platformId)) {
-      this.routerSub = this.router.events.pipe(
-        filter(e => e instanceof NavigationStart)
-      ).subscribe(() => this.sendSessionSync());
+      this.routerSub = this.router.events
+        .pipe(filter((e) => e instanceof NavigationStart))
+        .subscribe(() => this.sendSessionSync());
     }
   }
 
@@ -167,17 +206,24 @@ export class ExpressReservationFormComponent implements OnInit, OnDestroy {
     const future = new Date();
     future.setDate(future.getDate() + 60);
 
-    this.api.getExpressAvailability(dateToStr(today), dateToStr(future)).subscribe({
-      next: (days) => {
-        const bookedDates = days.filter(d => !d.available).map(d => d.date);
-        this.store.applySettings({ acceptedDays: [], fullyBookedDates: bookedDates });
-        this.store.preselectNearestAvailableDate();
-      },
-      error: () => {
-        this.store.applySettings({ acceptedDays: [] });
-        this.store.preselectNearestAvailableDate();
-      }
-    });
+    this.api
+      .getExpressAvailability(dateToStr(today), dateToStr(future))
+      .subscribe({
+        next: (days) => {
+          const bookedDates = days
+            .filter((d) => !d.available)
+            .map((d) => d.date);
+          this.store.applySettings({
+            acceptedDays: [],
+            fullyBookedDates: bookedDates,
+          });
+          this.store.preselectNearestAvailableDate();
+        },
+        error: () => {
+          this.store.applySettings({ acceptedDays: [] });
+          this.store.preselectNearestAvailableDate();
+        },
+      });
   }
 
   // ===== Pakiety =====
@@ -193,34 +239,46 @@ export class ExpressReservationFormComponent implements OnInit, OnDestroy {
   }
 
   private loadPackages(): void {
-    this.api.getExpressPackages().pipe(catchError(() => of(null))).subscribe({
-      next: (config) => {
-        this.packages = (config?.active && config.packages) ? config.packages.filter(p => p.active) : [];
-        this.packagesLoaded = true;
-        if (this.packages.length === 0) return;
+    this.api
+      .getExpressPackages()
+      .pipe(catchError(() => of(null)))
+      .subscribe({
+        next: (config) => {
+          this.packages =
+            config?.active && config.packages
+              ? config.packages.filter((p) => p.active)
+              : [];
+          this.packagesLoaded = true;
+          if (this.packages.length === 0) return;
 
-        // Preselekcja pakietu przez ?pakiet=... (np. link z dedykowanej strony o wymianie dętki).
-        // Bez dopasowania — domyślnie najtańszy pakiet, klient może zmienić wybór ręcznie.
-        const preselect = this.route.snapshot.queryParamMap.get('pakiet');
-        const matched = preselect ? this.findPackageByHint(preselect) : null;
-        const fromDraft = this.draftPackageId != null
-          ? this.packages.find(p => p.id === this.draftPackageId) ?? null
-          : null;
-        this.selectedPackage = fromDraft
-          ?? matched
-          ?? this.packages.reduce((cheapest, pkg) => pkg.price < cheapest.price ? pkg : cheapest);
-      }
-    });
+          // Preselekcja pakietu przez ?pakiet=... (np. link z dedykowanej strony o wymianie dętki).
+          // Bez dopasowania — domyślnie najtańszy pakiet, klient może zmienić wybór ręcznie.
+          const preselect = this.route.snapshot.queryParamMap.get('pakiet');
+          const matched = preselect ? this.findPackageByHint(preselect) : null;
+          const fromDraft =
+            this.draftPackageId != null
+              ? (this.packages.find((p) => p.id === this.draftPackageId) ??
+                null)
+              : null;
+          this.selectedPackage =
+            fromDraft ??
+            matched ??
+            this.packages.reduce((cheapest, pkg) =>
+              pkg.price < cheapest.price ? pkg : cheapest,
+            );
+        },
+      });
   }
 
   /** Dopasowanie po znormalizowanym (bez polskich znaków, małe litery) fragmencie nazwy pakietu. */
   private findPackageByHint(hint: string): ServicePackageDto | null {
-    const normalize = (s: string) => s
-      .toLowerCase()
-      .normalize('NFD')
-      .replace(/[̀-ͯ]/g, '');
+    const normalize = (s: string) =>
+      s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
     const needle = normalize(hint);
-    return this.packages.find(p => normalize(p.displayName).includes(needle)) ?? null;
+    return (
+      this.packages.find((p) => normalize(p.displayName).includes(needle)) ??
+      null
+    );
   }
 
   // ===== Kroki =====
@@ -234,7 +292,9 @@ export class ExpressReservationFormComponent implements OnInit, OnDestroy {
       store.markStep1Touched();
       this.packageSelectionAttempted = true;
       this.notificationService.warning(
-        !this.selectedPackage ? 'Wybierz pakiet serwisowy.' : 'Wypełnij wszystkie wymagane pola poprawnie.'
+        !this.selectedPackage
+          ? 'Wybierz pakiet serwisowy.'
+          : 'Wypełnij wszystkie wymagane pola poprawnie.',
       );
     }
   }
@@ -255,11 +315,17 @@ export class ExpressReservationFormComponent implements OnInit, OnDestroy {
 
   onSubmit(): void {
     const store = this.store;
-    if (!store.isStep1Valid() || !this.selectedPackage || !store.termsControl.valid) {
+    if (
+      !store.isStep1Valid() ||
+      !this.selectedPackage ||
+      !store.termsControl.valid
+    ) {
       store.termsControl.markAsTouched();
       this.packageSelectionAttempted = true;
       this.notificationService.warning(
-        !this.selectedPackage ? 'Wybierz pakiet serwisowy.' : 'Zaakceptuj regulamin aby kontynuować.'
+        !this.selectedPackage
+          ? 'Wybierz pakiet serwisowy.'
+          : 'Zaakceptuj regulamin aby kontynuować.',
       );
       return;
     }
@@ -270,8 +336,14 @@ export class ExpressReservationFormComponent implements OnInit, OnDestroy {
     this.api.quoteExpress(orderData).subscribe({
       next: (res) => {
         store.submitting = false;
-        const finalOrderData = { ...orderData, serviceId: res.expressServiceId };
-        this.draftService.save(DRAFT_KEY, store.toDraft({ packageId: this.selectedPackage?.id ?? null }));
+        const finalOrderData = {
+          ...orderData,
+          serviceId: res.expressServiceId,
+        };
+        this.draftService.save(
+          DRAFT_KEY,
+          store.toDraft({ packageId: this.selectedPackage?.id ?? null }),
+        );
         // Po opłaceniu pokażemy wspólny ekran /sukces (serwis dobiera CycloPick, więc bez nazwy serwisu).
         if (isPlatformBrowser(this.platformId)) {
           storeReservationSuccess(this.buildSuccessData());
@@ -282,15 +354,17 @@ export class ExpressReservationFormComponent implements OnInit, OnDestroy {
           totalPrice: res.totalPrice,
           bikeCount: store.bikesArray.length,
           details: this.buildSummaryDetails(orderData),
-          returnTo: { url: FORM_URL, label: 'Wróć do zamówienia' }
+          returnTo: { url: FORM_URL, label: 'Wróć do zamówienia' },
         };
         this.router.navigate(['/platnosc/podsumowanie'], { state });
       },
       error: (err) => {
         store.submitting = false;
-        const msg = err.error?.message || 'Nie udało się wycenić rezerwacji. Spróbuj ponownie.';
+        const msg =
+          err.error?.message ||
+          'Nie udało się wycenić rezerwacji. Spróbuj ponownie.';
         this.notificationService.error(msg);
-      }
+      },
     });
   }
 
@@ -305,17 +379,20 @@ export class ExpressReservationFormComponent implements OnInit, OnDestroy {
       suffix: null,
       packageName: this.selectedPackage?.displayName ?? null,
       pickupDate: this.store.transportDate,
-      pickupPlace: this.store.pickupPlace || null
+      pickupPlace: this.store.pickupPlace || null,
     };
   }
 
   /** Podsumowanie wybranych opcji na ekran potwierdzenia (tylko do wyświetlenia). */
-  private buildSummaryDetails(orderData: Record<string, unknown>): PaymentSummaryDetails {
+  private buildSummaryDetails(
+    orderData: Record<string, unknown>,
+  ): PaymentSummaryDetails {
     return {
       ...this.store.paymentDetailsBase(),
       packageName: this.selectedPackage?.displayName,
       packagePrice: this.selectedPackage?.price,
-      discountCoupon: (orderData['discountCoupon'] as string | null) ?? undefined
+      discountCoupon:
+        (orderData['discountCoupon'] as string | null) ?? undefined,
     };
   }
 
@@ -347,7 +424,9 @@ export class ExpressReservationFormComponent implements OnInit, OnDestroy {
       pickupOfficeName: store.officeLabel,
       pickupDate: store.transportDate,
       transportNotes: store.courierNotes,
-      discountCoupon: store.coupon.invalid ? null : (store.couponControl.value?.trim() || null)
+      discountCoupon: store.coupon.invalid
+        ? null
+        : store.couponControl.value?.trim() || null,
     };
   }
 
@@ -369,26 +448,29 @@ export class ExpressReservationFormComponent implements OnInit, OnDestroy {
 
     const additionalBikes = Math.max(0, store.bikesArray.length - 1);
 
-    this.discountService.applyDiscount({
-      coupon,
-      scope: 'SERVICE_ORDER',
-      firstUnitPrice: this.selectedPackage.price,
-      remainderPrice: this.selectedPackage.price * additionalBikes,
-      orderDate: store.plannedDateStr
-    }).subscribe({
-      next: (res) => {
-        this.discountedTotal = res.totalPrice;
-        store.coupon.message = `Kupon zastosowany! Nowa cena: ${res.totalPrice} PLN`;
-        store.coupon.invalid = false;
-        store.coupon.applying = false;
-      },
-      error: (err) => {
-        this.discountedTotal = null;
-        store.coupon.message = err.error?.message || 'Kupon jest nieprawidłowy lub już wygasł.';
-        store.coupon.invalid = true;
-        store.coupon.applying = false;
-      }
-    });
+    this.discountService
+      .applyDiscount({
+        coupon,
+        scope: 'SERVICE_ORDER',
+        firstUnitPrice: this.selectedPackage.price,
+        remainderPrice: this.selectedPackage.price * additionalBikes,
+        orderDate: store.plannedDateStr,
+      })
+      .subscribe({
+        next: (res) => {
+          this.discountedTotal = res.totalPrice;
+          store.coupon.message = `Kupon zastosowany! Nowa cena: ${res.totalPrice} PLN`;
+          store.coupon.invalid = false;
+          store.coupon.applying = false;
+        },
+        error: (err) => {
+          this.discountedTotal = null;
+          store.coupon.message =
+            err.error?.message || 'Kupon jest nieprawidłowy lub już wygasł.';
+          store.coupon.invalid = true;
+          store.coupon.applying = false;
+        },
+      });
   }
 
   // ===== Widoki (modele dla klocków) =====
@@ -408,34 +490,46 @@ export class ExpressReservationFormComponent implements OnInit, OnDestroy {
   get asideRows(): AsideRowView[] {
     const store = this.store;
     const rows: AsideRowView[] = [
-      { label: 'Usługa', values: ['Serwis ekspresowy z odbiorem'], note: 'w partnerskim warsztacie w Krakowie' },
+      {
+        label: 'Usługa',
+        values: ['Serwis ekspresowy z odbiorem'],
+        note: 'w partnerskim warsztacie w Krakowie',
+      },
       {
         label: 'Pakiet',
-        values: this.selectedPackage ? [`${this.selectedPackage.displayName} · ${this.selectedPackage.price} zł`] : [],
-        placeholder: 'wybierz pakiet'
+        values: this.selectedPackage
+          ? [
+              `${this.selectedPackage.displayName} · ${this.selectedPackage.price} zł`,
+            ]
+          : [],
+        placeholder: 'wybierz pakiet',
       },
       {
         label: store.summaryBikes.length > 1 ? 'Rowery' : 'Rower',
         values: store.summaryBikes,
-        placeholder: 'uzupełnij dane roweru'
+        placeholder: 'uzupełnij dane roweru',
       },
       {
         label: 'Termin',
-        values: store.selectedDateObj ? [formatWeekdayDate(store.selectedDateObj, true)] : [],
-        placeholder: 'wybierz termin'
+        values: store.selectedDateObj
+          ? [formatWeekdayDate(store.selectedDateObj, true)]
+          : [],
+        placeholder: 'wybierz termin',
       },
       {
         label: 'Odbiór',
-        values: store.transportDate ? [formatWeekdayDate(store.transportDate, false)] : [],
+        values: store.transportDate
+          ? [formatWeekdayDate(store.transportDate, false)]
+          : [],
         placeholder: 'po wyborze terminu',
-        note: this.store.pickupPlace || undefined
-      }
+        note: this.store.pickupPlace || undefined,
+      },
     ];
     if (!store.clientMode) {
       rows.push({
         label: 'Kontakt',
         values: store.summaryContactName ? [store.summaryContactName] : [],
-        placeholder: 'uzupełnij dane'
+        placeholder: 'uzupełnij dane',
       });
     }
     return rows;
@@ -450,10 +544,16 @@ export class ExpressReservationFormComponent implements OnInit, OnDestroy {
       title: 'Pakiet',
       icon: 'package',
       rows: [
-        { label: 'Usługa:', value: 'Serwis ekspresowy z odbiorem i zwrotem roweru' },
+        {
+          label: 'Usługa:',
+          value: 'Serwis ekspresowy z odbiorem i zwrotem roweru',
+        },
         { label: 'Pakiet:', value: this.selectedPackage?.displayName ?? '' },
-        { label: 'Warsztat:', value: 'partnerski serwis w Krakowie, wybierzemy go dla Ciebie' }
-      ]
+        {
+          label: 'Warsztat:',
+          value: 'partnerski serwis w Krakowie, wybierzemy go dla Ciebie',
+        },
+      ],
     });
 
     cards.push(store.bikesSummaryCard());
@@ -463,10 +563,18 @@ export class ExpressReservationFormComponent implements OnInit, OnDestroy {
       icon: 'truck',
       wide: true,
       rows: [
-        { label: 'Data serwisu:', value: formatDatePL(store.plannedDateStr), highlight: true },
-        { label: 'Odbiór roweru:', value: formatDatePL(store.transportDate), highlight: true },
-        { label: 'Miejsce odbioru:', value: this.store.pickupPlace }
-      ]
+        {
+          label: 'Data serwisu:',
+          value: formatDatePL(store.plannedDateStr),
+          highlight: true,
+        },
+        {
+          label: 'Odbiór roweru:',
+          value: formatDatePL(store.transportDate),
+          highlight: true,
+        },
+        { label: 'Miejsce odbioru:', value: this.store.pickupPlace },
+      ],
     });
     return cards;
   }
@@ -475,19 +583,20 @@ export class ExpressReservationFormComponent implements OnInit, OnDestroy {
     const bikes = this.store.bikesArray.length;
     const price = this.selectedPackage?.price ?? 0;
     const total = this.packageTotal;
-    const discounted = this.discountedTotal !== null && this.discountedTotal !== total;
+    const discounted =
+      this.discountedTotal !== null && this.discountedTotal !== total;
     return [
       {
         label: `Pakiet${bikes > 1 ? ` (${bikes} × ${price} PLN)` : ''}:`,
-        value: `${total} PLN`
+        value: `${total} PLN`,
       },
       { label: 'Transport:', value: 'wliczony w cenę', neutral: true },
       {
         label: 'Do zapłaty:',
         value: `${discounted ? this.discountedTotal : total} PLN`,
         original: discounted ? `${total} PLN` : undefined,
-        total: true
-      }
+        total: true,
+      },
     ];
   }
 
@@ -501,7 +610,7 @@ export class ExpressReservationFormComponent implements OnInit, OnDestroy {
       firstName: rv.firstName?.trim() || '',
       lastName: rv.lastName?.trim() || '',
       email: rv.email?.trim() || '',
-      phone: rv.phone?.trim() || ''
+      phone: rv.phone?.trim() || '',
     });
   }
 }

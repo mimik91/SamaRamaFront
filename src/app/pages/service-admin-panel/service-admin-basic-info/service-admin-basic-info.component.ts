@@ -1,5 +1,10 @@
-import { Component, Input, OnInit } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import {
+  Component,
+  Input,
+  OnInit,
+  ChangeDetectionStrategy,
+} from '@angular/core';
+
 import { FormsModule } from '@angular/forms';
 import { HttpClient } from '@angular/common/http';
 import { environment } from '../../../environments/environments';
@@ -56,9 +61,10 @@ interface ServiceProfileUpdateDto {
 @Component({
   selector: 'app-service-admin-basic-info',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [FormsModule],
   templateUrl: './service-admin-basic-info.component.html',
-  styleUrls: ['./service-admin-basic-info.component.css']
+  changeDetection: ChangeDetectionStrategy.Eager,
+  styleUrls: ['./service-admin-basic-info.component.css'],
 })
 export class ServiceAdminBasicInfoComponent implements OnInit {
   @Input() serviceDetails!: BikeServiceRegisteredDto;
@@ -108,24 +114,30 @@ export class ServiceAdminBasicInfoComponent implements OnInit {
       displayEmail: this.serviceDetails.displayEmail ?? true,
       displayPhoneNumber: this.serviceDetails.displayPhoneNumber ?? true,
       reservationAvailable: this.serviceDetails.reservationAvailable ?? false,
-      shortName: this.serviceDetails.shortName || ''
+      shortName: this.serviceDetails.shortName || '',
     };
     this.snapshot = JSON.stringify(this.editableData);
   }
 
   copyProfileUrl(): void {
     const suffix = this.serviceDetails?.suffix;
-    if (!suffix || typeof navigator === 'undefined' || !navigator.clipboard) return;
-    navigator.clipboard.writeText(`https://www.cyclopick.pl/${suffix}`).then(() => {
-      this.profileUrlCopied = true;
-      setTimeout(() => (this.profileUrlCopied = false), 2000);
-    });
+    if (!suffix || typeof navigator === 'undefined' || !navigator.clipboard)
+      return;
+    navigator.clipboard
+      .writeText(`https://www.cyclopick.pl/${suffix}`)
+      .then(() => {
+        this.profileUrlCopied = true;
+        setTimeout(() => (this.profileUrlCopied = false), 2000);
+      });
   }
 
   isShortNameValid(): boolean {
     const value = this.editableData.shortName || '';
     if (!value) return true;
-    return value.length <= this.SHORT_NAME_MAX_LENGTH && this.SHORT_NAME_PATTERN.test(value);
+    return (
+      value.length <= this.SHORT_NAME_MAX_LENGTH &&
+      this.SHORT_NAME_PATTERN.test(value)
+    );
   }
 
   cancelChanges(): void {
@@ -147,14 +159,14 @@ export class ServiceAdminBasicInfoComponent implements OnInit {
       error: () => {
         this.availableDistricts = [];
         this.filteredDistricts = [];
-      }
+      },
     });
   }
 
   onDistrictInput(): void {
     const val = (this.editableData.district || '').toLowerCase();
     this.filteredDistricts = val
-      ? this.availableDistricts.filter(d => d.toLowerCase().includes(val))
+      ? this.availableDistricts.filter((d) => d.toLowerCase().includes(val))
       : this.availableDistricts;
     this.showDistrictDropdown = this.filteredDistricts.length > 0;
   }
@@ -186,11 +198,11 @@ export class ServiceAdminBasicInfoComponent implements OnInit {
     }
 
     const url = `${environment.apiUrl}/bike-services-registered/my-service?serviceId=${this.serviceId}`;
-    
+
     this.isSaving = true;
     this.saveError = '';
     this.saveSuccess = false;
-    
+
     this.http.put(url, this.editableData).subscribe({
       next: () => {
         this.isSaving = false;
@@ -199,7 +211,7 @@ export class ServiceAdminBasicInfoComponent implements OnInit {
         // Update service details with new values
         Object.assign(this.serviceDetails, this.editableData);
         this.snapshot = JSON.stringify(this.editableData);
-        
+
         // Hide success message after 3 seconds
         setTimeout(() => {
           this.saveSuccess = false;
@@ -216,7 +228,7 @@ export class ServiceAdminBasicInfoComponent implements OnInit {
           this.saveError = 'Nie udało się zapisać zmian. Spróbuj ponownie.';
         }
         console.error('Error saving changes:', err);
-      }
+      },
     });
   }
 
@@ -237,7 +249,7 @@ export class ServiceAdminBasicInfoComponent implements OnInit {
       month: 'long',
       day: 'numeric',
       hour: '2-digit',
-      minute: '2-digit'
+      minute: '2-digit',
     });
   }
 }

@@ -1,5 +1,5 @@
-import { Component, Input } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
+
 import { ReactiveFormsModule } from '@angular/forms';
 import { ReservationFormStore } from '../../reservation-form.store';
 import { OfficeAutocompleteComponent } from '../office-autocomplete/office-autocomplete.component';
@@ -8,9 +8,13 @@ import { OfficeAutocompleteComponent } from '../office-autocomplete/office-autoc
 @Component({
   selector: 'app-pickup-address',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, OfficeAutocompleteComponent],
+  imports: [ReactiveFormsModule, OfficeAutocompleteComponent],
   templateUrl: './pickup-address.component.html',
-  styleUrls: ['../../reservation-form.shared.css', './pickup-address.component.css']
+  changeDetection: ChangeDetectionStrategy.Eager,
+  styleUrls: [
+    '../../reservation-form.shared.css',
+    './pickup-address.component.css',
+  ],
 })
 export class PickupAddressComponent {
   @Input({ required: true }) store!: ReservationFormStore;

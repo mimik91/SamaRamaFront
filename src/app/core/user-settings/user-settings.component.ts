@@ -1,4 +1,11 @@
-import { Component, ElementRef, HostListener, OnInit, inject } from '@angular/core';
+import {
+  Component,
+  ElementRef,
+  HostListener,
+  OnInit,
+  inject,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router, RouterModule } from '@angular/router';
 import { AuthService } from '../../auth/auth.service';
@@ -9,7 +16,8 @@ import { NotificationService } from '../notification.service';
   standalone: true,
   imports: [CommonModule, RouterModule],
   templateUrl: './user-settings.component.html',
-  styleUrls: ['./user-settings.component.css']
+  changeDetection: ChangeDetectionStrategy.Eager,
+  styleUrls: ['./user-settings.component.css'],
 })
 export class UserSettingsComponent implements OnInit {
   private authService = inject(AuthService);
@@ -60,9 +68,13 @@ export class UserSettingsComponent implements OnInit {
     this.isOpen = false;
     const suffix = this.authService.getServiceSuffix();
     if (suffix) {
-      this.router.navigateByUrl(`/${encodeURIComponent(suffix)}/panel-administratora/profil`);
+      this.router.navigateByUrl(
+        `/${encodeURIComponent(suffix)}/panel-administratora/profil`,
+      );
     } else {
-      this.notificationService.error('Nie można załadować danych serwisu. Spróbuj się wylogować i zalogować ponownie.');
+      this.notificationService.error(
+        'Nie można załadować danych serwisu. Spróbuj się wylogować i zalogować ponownie.',
+      );
     }
   }
 
@@ -76,7 +88,7 @@ export class UserSettingsComponent implements OnInit {
     if (name) {
       this.userName = name;
     }
-    
+
     const role = this.authService.getUserRole();
     if (role) {
       this.userRole = role;

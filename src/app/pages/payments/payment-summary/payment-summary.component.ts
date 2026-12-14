@@ -1,10 +1,21 @@
-import { Component, OnInit, inject, PLATFORM_ID } from '@angular/core';
+import {
+  Component,
+  OnInit,
+  inject,
+  PLATFORM_ID,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { CommonModule, isPlatformBrowser } from '@angular/common';
 import { Router } from '@angular/router';
 import { PaymentService } from '../../../core/payment.service';
 import { NotificationService } from '../../../core/notification.service';
 import { environment } from '../../../environments/environments';
-import { PaymentNavigationState, PaymentOrderType, PaymentReturnTarget, PaymentSummaryDetails } from '../../../shared/models/payment.models';
+import {
+  PaymentNavigationState,
+  PaymentOrderType,
+  PaymentReturnTarget,
+  PaymentSummaryDetails,
+} from '../../../shared/models/payment.models';
 
 const PENDING_ORDER_KEY = 'pendingOrderData';
 const VALID_ORDER_TYPES: PaymentOrderType[] = ['TRANSPORT', 'SERVICE_ORDER'];
@@ -14,7 +25,8 @@ const VALID_ORDER_TYPES: PaymentOrderType[] = ['TRANSPORT', 'SERVICE_ORDER'];
   standalone: true,
   imports: [CommonModule],
   templateUrl: './payment-summary.component.html',
-  styleUrls: ['./payment-summary.component.css']
+  changeDetection: ChangeDetectionStrategy.Eager,
+  styleUrls: ['./payment-summary.component.css'],
 })
 export class PaymentSummaryComponent implements OnInit {
   private router = inject(Router);
@@ -43,7 +55,10 @@ export class PaymentSummaryComponent implements OnInit {
    * Samo zamówienie transportu (bez terminu serwisu) zostaje przy dawnych tekstach.
    */
   get isReservationFlow(): boolean {
-    return this.isServiceOrder || (this.orderType === 'TRANSPORT' && !!this.details?.plannedDate);
+    return (
+      this.isServiceOrder ||
+      (this.orderType === 'TRANSPORT' && !!this.details?.plannedDate)
+    );
   }
 
   /** Zamówienie można poprawić — formularz wraca z zapamiętanymi polami. */
@@ -53,7 +68,9 @@ export class PaymentSummaryComponent implements OnInit {
 
   returnToForm(): void {
     if (this.isRedirecting || !this.returnTo) return;
-    this.router.navigate([this.returnTo.url], { state: { restoreDraft: true } });
+    this.router.navigate([this.returnTo.url], {
+      state: { restoreDraft: true },
+    });
   }
 
   /** Zamówienie w pełni pokryte kuponem — nie przechodzi przez PayU */
@@ -78,13 +95,16 @@ export class PaymentSummaryComponent implements OnInit {
       this.details = state.details ?? null;
       this.returnTo = this.sanitizeReturnTo(state.returnTo);
       this.hasData = true;
-      sessionStorage.setItem(PENDING_ORDER_KEY, JSON.stringify({
-        orderType: this.orderType,
-        orderData: this.orderData,
-        totalPrice: this.totalPrice,
-        details: this.details,
-        returnTo: this.returnTo
-      }));
+      sessionStorage.setItem(
+        PENDING_ORDER_KEY,
+        JSON.stringify({
+          orderType: this.orderType,
+          orderData: this.orderData,
+          totalPrice: this.totalPrice,
+          details: this.details,
+          returnTo: this.returnTo,
+        }),
+      );
     } else {
       const stored = sessionStorage.getItem(PENDING_ORDER_KEY);
       if (stored) {
@@ -108,13 +128,18 @@ export class PaymentSummaryComponent implements OnInit {
   }
 
   /** Tylko wewnętrzne ścieżki aplikacji (zaczynające się od pojedynczego „/") — nigdy zewnętrzny adres. */
-  private sanitizeReturnTo(target: PaymentReturnTarget | undefined): PaymentReturnTarget | null {
+  private sanitizeReturnTo(
+    target: PaymentReturnTarget | undefined,
+  ): PaymentReturnTarget | null {
     const url = target?.url;
-    if (typeof url !== 'string' || !url.startsWith('/') || url.startsWith('//')) return null;
+    if (typeof url !== 'string' || !url.startsWith('/') || url.startsWith('//'))
+      return null;
     return { url, label: target?.label };
   }
 
-  private sanitizeOrderType(type: PaymentOrderType | undefined): PaymentOrderType {
+  private sanitizeOrderType(
+    type: PaymentOrderType | undefined,
+  ): PaymentOrderType {
     return type && VALID_ORDER_TYPES.includes(type) ? type : 'TRANSPORT';
   }
 
@@ -122,38 +147,49 @@ export class PaymentSummaryComponent implements OnInit {
     if (this.isRedirecting) return;
     this.isRedirecting = true;
 
-    this.paymentService.initiatePayment({ orderType: this.orderType, orderData: this.orderData }).subscribe({
-      next: (response) => {
-        if (isPlatformBrowser(this.platformId)) {
-          sessionStorage.removeItem(PENDING_ORDER_KEY);
-          sessionStorage.setItem('pendingPaymentOrderType', this.orderType);
-          // Płatny transport z formularza rezerwacji (ma plannedDate) → po płatności ekran /sukces.
-          if (this.orderType === 'TRANSPORT' && this.orderData['plannedDate']) {
-            sessionStorage.setItem('pendingReservationSuccess', '1');
-          } else {
-            sessionStorage.removeItem('pendingReservationSuccess');
+    this.paymentService
+      .initiatePayment({ orderType: this.orderType, orderData: this.orderData })
+      .subscribe({
+        next: (response) => {
+          if (isPlatformBrowser(this.platformId)) {
+            sessionStorage.removeItem(PENDING_ORDER_KEY);
+            sessionStorage.setItem('pendingPaymentOrderType', this.orderType);
+            // Płatny transport z formularza rezerwacji (ma plannedDate) → po płatności ekran /sukces.
+            if (
+              this.orderType === 'TRANSPORT' &&
+              this.orderData['plannedDate']
+            ) {
+              sessionStorage.setItem('pendingReservationSuccess', '1');
+            } else {
+              sessionStorage.removeItem('pendingReservationSuccess');
+            }
+            if (response.payuOrderId) {
+              sessionStorage.setItem(
+                'pendingPayuOrderId',
+                response.payuOrderId,
+              );
+              window.location.href = response.redirectUrl;
+            } else {
+              // Zamówienie za 0 zł zostało już sfinalizowane przez backend — bez PayU, od razu ekran sukcesu
+              sessionStorage.removeItem('pendingPayuOrderId');
+              this.router.navigate(['/platnosc/powrot'], {
+                queryParams: { status: 'SUCCESS' },
+                replaceUrl: true,
+              });
+            }
           }
-          if (response.payuOrderId) {
-            sessionStorage.setItem('pendingPayuOrderId', response.payuOrderId);
-            window.location.href = response.redirectUrl;
-          } else {
-            // Zamówienie za 0 zł zostało już sfinalizowane przez backend — bez PayU, od razu ekran sukcesu
-            sessionStorage.removeItem('pendingPayuOrderId');
-            this.router.navigate(['/platnosc/powrot'], { queryParams: { status: 'SUCCESS' }, replaceUrl: true });
-          }
-        }
-      },
-      error: (err) => {
-        this.isRedirecting = false;
-        const reason: string | undefined = err?.error?.message;
-        this.notificationService.error(
-          reason && err.status === 400
-            ? reason
-            : (this.isFree
-              ? 'Nie udało się sfinalizować rezerwacji. Spróbuj ponownie lub skontaktuj się z nami.'
-              : 'Nie udało się uruchomić płatności. Spróbuj ponownie lub skontaktuj się z nami.'));
-      }
-    });
+        },
+        error: (err) => {
+          this.isRedirecting = false;
+          const reason: string | undefined = err?.error?.message;
+          this.notificationService.error(
+            reason && err.status === 400
+              ? reason
+              : this.isFree
+                ? 'Nie udało się sfinalizować rezerwacji. Spróbuj ponownie lub skontaktuj się z nami.'
+                : 'Nie udało się uruchomić płatności. Spróbuj ponownie lub skontaktuj się z nami.',
+          );
+        },
+      });
   }
-
 }

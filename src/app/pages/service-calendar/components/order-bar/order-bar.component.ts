@@ -1,19 +1,27 @@
-import { Component, Input, Output, EventEmitter, inject } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import {
+  Component,
+  Input,
+  Output,
+  EventEmitter,
+  inject,
+  ChangeDetectionStrategy,
+} from '@angular/core';
+
 import { I18nService } from '../../../../core/i18n.service';
 import {
   CalendarOrder,
   CalendarOrderStatus,
   getStatusColor,
-  getStatusI18nKey
+  getStatusI18nKey,
 } from '../../../../shared/models/service-calendar.models';
 
 @Component({
   selector: 'app-order-bar',
   standalone: true,
-  imports: [CommonModule],
+  imports: [],
   templateUrl: './order-bar.component.html',
-  styleUrls: ['./order-bar.component.css']
+  changeDetection: ChangeDetectionStrategy.Eager,
+  styleUrls: ['./order-bar.component.css'],
 })
 export class OrderBarComponent {
   private i18nService = inject(I18nService);
@@ -35,7 +43,11 @@ export class OrderBarComponent {
 
   get barStatusColor(): string {
     const s = this.order.status;
-    if (s === 'CANCELLED' || s === 'REJECTED' || s === 'AWAITING_CLIENT_DATE_CONFIRMATION') {
+    if (
+      s === 'CANCELLED' ||
+      s === 'REJECTED' ||
+      s === 'AWAITING_CLIENT_DATE_CONFIRMATION'
+    ) {
       return 'var(--color-slate-400)';
     }
     if (s === 'PENDING_CONFIRMATION') {
@@ -51,14 +63,17 @@ export class OrderBarComponent {
       return 'var(--color-success)';
     }
     if (s === 'WAITING_FOR_PARTS') return 'var(--status-waiting-parts)';
-    if (s === 'AWAITING_CLIENT_DECISION') return 'var(--status-awaiting-decision)';
+    if (s === 'AWAITING_CLIENT_DECISION')
+      return 'var(--status-awaiting-decision)';
     return getStatusColor(s);
   }
 
   get repairPlanStatusTooltip(): string {
     const status = this.order.repairPlanStatus;
-    if (status === 'SENT_TO_CLIENT') return 'Plan naprawy: czeka na potwierdzenie klienta';
-    if (status === 'ACCEPTED') return 'Plan naprawy: potwierdzony przez klienta';
+    if (status === 'SENT_TO_CLIENT')
+      return 'Plan naprawy: czeka na potwierdzenie klienta';
+    if (status === 'ACCEPTED')
+      return 'Plan naprawy: potwierdzony przez klienta';
     if (status === 'REJECTED') return 'Plan naprawy: odrzucony przez klienta';
     return '';
   }
@@ -90,7 +105,9 @@ export class OrderBarComponent {
 
   /** Zlecenia odrzucone i zakończone — wąski kafelek (marka, model, klient) */
   get slim(): boolean {
-    return this.order.status === 'COMPLETED' || this.order.status === 'REJECTED';
+    return (
+      this.order.status === 'COMPLETED' || this.order.status === 'REJECTED'
+    );
   }
 
   get customerName(): string {
@@ -98,18 +115,30 @@ export class OrderBarComponent {
   }
 
   get showTime(): boolean {
-    return !!(this.order.plannedTime && (this.order.status === 'WAITING_FOR_BIKE' || this.order.status === 'CONFIRMED'));
+    return !!(
+      this.order.plannedTime &&
+      (this.order.status === 'WAITING_FOR_BIKE' ||
+        this.order.status === 'CONFIRMED')
+    );
   }
 
   /** Przycisk w prawym dolnym rogu */
-  get actionButton(): 'respond' | 'acceptBike' | 'startProgress' | 'readyForPickup' | 'markCompleted' | 'backToProgress' | null {
+  get actionButton():
+    | 'respond'
+    | 'acceptBike'
+    | 'startProgress'
+    | 'readyForPickup'
+    | 'markCompleted'
+    | 'backToProgress'
+    | null {
     const s = this.order.status;
     if (s === 'PENDING_CONFIRMATION') return 'respond';
     if (s === 'CONFIRMED' || s === 'WAITING_FOR_BIKE') return 'acceptBike';
     if (s === 'IN_QUEUE') return 'startProgress';
     if (s === 'IN_PROGRESS') return 'readyForPickup';
     if (s === 'READY_FOR_PICKUP') return 'markCompleted';
-    if (s === 'WAITING_FOR_PARTS' || s === 'AWAITING_CLIENT_DECISION') return 'backToProgress';
+    if (s === 'WAITING_FOR_PARTS' || s === 'AWAITING_CLIENT_DECISION')
+      return 'backToProgress';
     return null;
   }
 
@@ -117,11 +146,11 @@ export class OrderBarComponent {
   get actionButtonColor(): string {
     const btn = this.actionButton;
     if (btn === 'respond') return 'var(--color-accent-orange)';
-    if (btn === 'acceptBike') return 'var(--status-in-progress)';    // → IN_QUEUE
-    if (btn === 'startProgress') return 'var(--color-primary)';      // → IN_PROGRESS
-    if (btn === 'readyForPickup') return 'var(--status-ready)';      // → READY_FOR_PICKUP
-    if (btn === 'markCompleted') return 'var(--status-completed)';   // → COMPLETED
-    if (btn === 'backToProgress') return 'var(--status-confirmed)';  // → IN_PROGRESS (niebieski)
+    if (btn === 'acceptBike') return 'var(--status-in-progress)'; // → IN_QUEUE
+    if (btn === 'startProgress') return 'var(--color-primary)'; // → IN_PROGRESS
+    if (btn === 'readyForPickup') return 'var(--status-ready)'; // → READY_FOR_PICKUP
+    if (btn === 'markCompleted') return 'var(--status-completed)'; // → COMPLETED
+    if (btn === 'backToProgress') return 'var(--status-confirmed)'; // → IN_PROGRESS (niebieski)
     return 'var(--status-in-progress)';
   }
 

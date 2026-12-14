@@ -14,329 +14,357 @@
             class="hero-logo-img"
             width="212"
             height="256"
-          >
-        </div>
-
-        <h1>Znajdź i zarezerwuj serwis rowerowy w&nbsp;Twoim mieście</h1>
-      </div>
-
-      <p class="hero-tagline"><ng-container *ngIf="statsSummary; else genericTagline">{{ statsSummary.totalServices }} sprawdzonych warsztatów w {{ statsSummary.totalCities }} miastach w całej Polsce.</ng-container><ng-template #genericTagline>Setki sprawdzonych warsztatów w całej Polsce.</ng-template><br>Wyszukaj, porównaj opinie i zarezerwuj wizytę online, bez dzwonienia.</p>
-    </section>
-
-    <!-- ===== WYSZUKIWARKA ===== -->
-    <div class="search-section-container" [class.is-expanded]="searchFiltersExpanded">
-    <section class="search-section" aria-labelledby="search-heading">
-      <h2 id="search-heading" class="visually-hidden">Znajdź serwis w swoim mieście</h2>
-
-      <div class="search-panel">
-      <div class="actions-bar">
-        <!-- Wyszukiwanie po mieście -->
-        <div class="city-autocomplete-wrapper">
-          <div class="city-input-wrapper">
-            <svg class="city-input-icon" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
-              <circle cx="12" cy="10" r="3"></circle>
-            </svg>
-            <input
-              type="text"
-              class="city-input"
-              placeholder="Wpisz miasto..."
-              aria-label="Miasto"
-              [(ngModel)]="cityInputValue"
-              (input)="onCityInput()"
-              (focus)="onCityFocus()"
-              (keydown)="onCityKeydown($event)"
-              autocomplete="off"
             >
-            <button
-              *ngIf="cityInputValue"
-              class="city-input-clear"
-              (click)="clearCityInput()"
-              type="button"
-              title="Wyczyść"
-            ><svg xmlns="http://www.w3.org/2000/svg" width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="1" y1="1" x2="9" y2="9"/><line x1="9" y1="1" x2="1" y2="9"/></svg></button>
           </div>
 
-          <div class="city-suggestions" *ngIf="showCitySuggestions">
-            <div
-              class="city-suggestion-item"
-              *ngFor="let city of filteredCities; let i = index; trackBy: trackByCitySlug"
-              [class.active]="activeSuggestionIndex === i"
-              (click)="selectCity(city)"
-            >
-              <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
-                <circle cx="12" cy="10" r="3"></circle>
-              </svg>
-              {{ city.name }}
-            </div>
-            <div
-              class="city-suggestion-item city-suggestion-item--dynamic"
-              *ngFor="let city of dynamicCitySuggestions; let i = index; trackBy: trackByCityName"
-              [class.active]="activeSuggestionIndex === filteredCities.length + i"
-              (click)="selectDynamicCity(city)"
-            >
-              <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
-                <circle cx="12" cy="10" r="3"></circle>
-              </svg>
-              <span>{{ city.cityLabel || city.cityName }}<small>Pokaż na mapie</small></span>
-            </div>
-          </div>
+          <h1>Znajdź i zarezerwuj serwis rowerowy w&nbsp;Twoim mieście</h1>
         </div>
 
-        <!-- Wyszukiwanie po nazwie serwisu -->
-        <div class="service-name-search-wrapper">
-          <div class="city-input-wrapper">
-            <svg class="city-input-icon" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <circle cx="11" cy="11" r="8"></circle>
-              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-            </svg>
-            <input
-              type="text"
-              class="city-input"
-              placeholder="Wpisz nazwę serwisu..."
-              aria-label="Nazwa serwisu"
-              [(ngModel)]="serviceNameQuery"
-              (keydown.enter)="onSearchSubmit()"
-              autocomplete="off"
-            >
-            <button
-              *ngIf="serviceNameQuery"
-              class="city-input-clear"
-              (click)="clearServiceNameSearch()"
-              type="button"
-              title="Wyczyść"
-            ><svg xmlns="http://www.w3.org/2000/svg" width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="1" y1="1" x2="9" y2="9"/><line x1="9" y1="1" x2="1" y2="9"/></svg></button>
-          </div>
-        </div>
+        <p class="hero-tagline">@if (statsSummary) {
+          {{ statsSummary.totalServices }} sprawdzonych warsztatów w {{ statsSummary.totalCities }} miastach w całej Polsce.
+        } @else {
+          Setki sprawdzonych warsztatów w całej Polsce.
+          }<br>Wyszukaj, porównaj opinie i zarezerwuj wizytę online, bez dzwonienia.</p>
+        </section>
 
-        <button type="button" class="btn-search-submit" (click)="onSearchSubmit()">
-          <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <circle cx="11" cy="11" r="8"></circle>
-            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-          </svg>
-          Szukaj
-        </button>
-      </div>
+        <!-- ===== WYSZUKIWARKA ===== -->
+        <div class="search-section-container" [class.is-expanded]="searchFiltersExpanded">
+          <section class="search-section" aria-labelledby="search-heading">
+            <h2 id="search-heading" class="visually-hidden">Znajdź serwis w swoim mieście</h2>
 
-      <app-service-search-filters (filtersChanged)="onFiltersChanged($event)" (expandedChange)="searchFiltersExpanded = $event"></app-service-search-filters>
-      </div><!-- /search-panel -->
+            <div class="search-panel">
+              <div class="actions-bar">
+                <!-- Wyszukiwanie po mieście -->
+                <div class="city-autocomplete-wrapper">
+                  <div class="city-input-wrapper">
+                    <svg class="city-input-icon" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+                      <circle cx="12" cy="10" r="3"></circle>
+                    </svg>
+                    <input
+                      type="text"
+                      class="city-input"
+                      placeholder="Wpisz miasto..."
+                      aria-label="Miasto"
+                      [(ngModel)]="cityInputValue"
+                      (input)="onCityInput()"
+                      (focus)="onCityFocus()"
+                      (keydown)="onCityKeydown($event)"
+                      autocomplete="off"
+                      >
+                      @if (cityInputValue) {
+                        <button
+                          class="city-input-clear"
+                          (click)="clearCityInput()"
+                          type="button"
+                          title="Wyczyść"
+                          ><svg xmlns="http://www.w3.org/2000/svg" width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="1" y1="1" x2="9" y2="9"/><line x1="9" y1="1" x2="1" y2="9"/></svg></button>
+                        }
+                      </div>
 
-      <a routerLink="/serwisy" class="browse-all-link">
-        Albo przeglądaj wszystkie serwisy w Polsce
-        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <line x1="5" y1="12" x2="19" y2="12"></line>
-          <polyline points="12 5 19 12 12 19"></polyline>
-        </svg>
-      </a>
+                      @if (showCitySuggestions) {
+                        <div class="city-suggestions">
+                          @for (city of filteredCities; track trackByCitySlug(i, city); let i = $index) {
+                            <div
+                              class="city-suggestion-item"
+                              [class.active]="activeSuggestionIndex === i"
+                              (click)="selectCity(city)"
+                              >
+                              <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+                                <circle cx="12" cy="10" r="3"></circle>
+                              </svg>
+                              {{ city.name }}
+                            </div>
+                          }
+                          @for (city of dynamicCitySuggestions; track trackByCityName(i, city); let i = $index) {
+                            <div
+                              class="city-suggestion-item city-suggestion-item--dynamic"
+                              [class.active]="activeSuggestionIndex === filteredCities.length + i"
+                              (click)="selectDynamicCity(city)"
+                              >
+                              <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+                                <circle cx="12" cy="10" r="3"></circle>
+                              </svg>
+                              <span>{{ city.cityLabel || city.cityName }}<small>Pokaż na mapie</small></span>
+                            </div>
+                          }
+                        </div>
+                      }
+                    </div>
 
-    </section>
-    </div><!-- /search-section-container -->
-  </div><!-- /hero-banner-wrap -->
+                    <!-- Wyszukiwanie po nazwie serwisu -->
+                    <div class="service-name-search-wrapper">
+                      <div class="city-input-wrapper">
+                        <svg class="city-input-icon" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                          <circle cx="11" cy="11" r="8"></circle>
+                          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                        </svg>
+                        <input
+                          type="text"
+                          class="city-input"
+                          placeholder="Wpisz nazwę serwisu..."
+                          aria-label="Nazwa serwisu"
+                          [(ngModel)]="serviceNameQuery"
+                          (keydown.enter)="onSearchSubmit()"
+                          autocomplete="off"
+                          >
+                          @if (serviceNameQuery) {
+                            <button
+                              class="city-input-clear"
+                              (click)="clearServiceNameSearch()"
+                              type="button"
+                              title="Wyczyść"
+                              ><svg xmlns="http://www.w3.org/2000/svg" width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="1" y1="1" x2="9" y2="9"/><line x1="9" y1="1" x2="1" y2="9"/></svg></button>
+                            }
+                          </div>
+                        </div>
 
-  <div class="landing-container">
+                        <button type="button" class="btn-search-submit" (click)="onSearchSubmit()">
+                          <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <circle cx="11" cy="11" r="8"></circle>
+                            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                          </svg>
+                          Szukaj
+                        </button>
+                      </div>
 
-    <!-- ===== JAK REZERWOWAĆ ===== -->
-    <section id="how-it-works" class="how-it-works-section" aria-labelledby="how-it-works-heading">
-      <h2 id="how-it-works-heading">Jak zarezerwować serwis rowerowy?</h2>
-      <p class="how-it-works-subtitle">
-        Znajdź sprawdzony serwis rowerowy w swojej okolicy i zarezerwuj wizytę online — bez dzwonienia, bez czekania w kolejce.
-      </p>
+                      <app-service-search-filters (filtersChanged)="onFiltersChanged($event)" (expandedChange)="searchFiltersExpanded = $event"></app-service-search-filters>
+                    </div><!-- /search-panel -->
 
-      <div class="steps-grid">
-        <div class="step-card" *ngFor="let step of steps; let i = index">
-          <div class="step-number">{{ i + 1 }}</div>
-          <div class="step-content">
-            <h3>{{ step.title }}</h3>
-            <p>{{ step.description }}</p>
-          </div>
-        </div>
-      </div>
+                    <a routerLink="/serwisy" class="browse-all-link">
+                      Albo przeglądaj wszystkie serwisy w Polsce
+                      <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <line x1="5" y1="12" x2="19" y2="12"></line>
+                        <polyline points="12 5 19 12 12 19"></polyline>
+                      </svg>
+                    </a>
 
-      <a routerLink="/serwisy" class="learn-more-link">
-        Przeglądaj wszystkie serwisy
-        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <line x1="5" y1="12" x2="19" y2="12"></line>
-          <polyline points="12 5 19 12 12 19"></polyline>
-        </svg>
-      </a>
-    </section>
+                  </section>
+                </div><!-- /search-section-container -->
+              </div><!-- /hero-banner-wrap -->
 
-    <!-- ===== WIĘCEJ NIŻ REZERWACJA ===== -->
-    <section id="korzysci" class="benefits-section" aria-labelledby="benefits-heading">
-      <div class="benefits-inner">
-        <h2 id="benefits-heading">Więcej niż rezerwacja</h2>
-        <p class="benefits-subtitle">Twój rower pod opieką także po wizycie w serwisie.</p>
+              <div class="landing-container">
 
-        <div class="benefits-grid">
-          <article class="benefit-card" *ngFor="let benefit of benefits">
-            <span class="benefit-icon" aria-hidden="true">
-              <svg xmlns="http://www.w3.org/2000/svg" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <ng-container [ngSwitch]="benefit.icon">
-                  <ng-container *ngSwitchCase="'shield'">
-                    <path d="M12 3l7 3v5c0 5-3.5 8.5-7 10-3.5-1.5-7-5-7-10V6l7-3z"></path>
-                    <path d="M12 8v5M12 16h.01"></path>
-                  </ng-container>
-                  <ng-container *ngSwitchCase="'file'">
-                    <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8l-5-5z"></path>
-                    <path d="M14 3v5h5M9 13h6M9 17h4"></path>
-                  </ng-container>
-                  <ng-container *ngSwitchCase="'history'">
-                    <path d="M3 12a9 9 0 1 0 3-6.7"></path>
-                    <path d="M3 4v5h5M12 7v5l3 2"></path>
-                  </ng-container>
-                </ng-container>
-              </svg>
-            </span>
-            <h3>{{ benefit.title }}</h3>
-            <p>{{ benefit.description }}</p>
-            <a [routerLink]="benefit.link" class="benefit-link">Dowiedz się więcej →</a>
-          </article>
-        </div>
+                <!-- ===== JAK REZERWOWAĆ ===== -->
+                <section id="how-it-works" class="how-it-works-section" aria-labelledby="how-it-works-heading">
+                  <h2 id="how-it-works-heading">Jak zarezerwować serwis rowerowy?</h2>
+                  <p class="how-it-works-subtitle">
+                    Znajdź sprawdzony serwis rowerowy w swojej okolicy i zarezerwuj wizytę online — bez dzwonienia, bez czekania w kolejce.
+                  </p>
 
-        <a routerLink="/register" class="benefits-cta">Załóż darmowe konto</a>
-      </div>
-    </section>
+                  <div class="steps-grid">
+                    @for (step of steps; track step; let i = $index) {
+                      <div class="step-card">
+                        <div class="step-number">{{ i + 1 }}</div>
+                        <div class="step-content">
+                          <h3>{{ step.title }}</h3>
+                          <p>{{ step.description }}</p>
+                        </div>
+                      </div>
+                    }
+                  </div>
 
-    <!-- ===== PASEK PARTNERÓW ===== -->
-    <div class="partners-bar" *ngIf="partnerLogos.length > 0" aria-label="Partnerzy CycloPick">
-      <p class="partners-bar-label">{{ partnersBarLabel }}</p>
-      <div
-        class="partners-logos-wrapper"
-        [class.is-dragging]="isDragging"
-        (mousedown)="onMouseDown($event)"
-        (touchstart)="onTouchStart($event)"
-      >
-        <div class="partners-logos-track" #partnerTrack>
-          <!-- oryginał -->
-          <a
-            *ngFor="let partner of partnerLogos"
-            [routerLink]="'/' + partner.suffix"
-            class="partner-logo-link"
-            title="Serwis rowerowy – Partner CycloPick"
-            (click)="isDragging ? $event.preventDefault() : null"
-          >
-            <img [src]="partner.logoUrl" [alt]="'Logo serwisu ' + partnerDisplayName(partner.suffix) + ' – Partner CycloPick'" class="partner-logo-img" loading="lazy" width="160" height="112" />
-          </a>
-          <!-- duplikat dla seamless loop -->
-          <a
-            *ngFor="let partner of partnerLogos"
-            [routerLink]="'/' + partner.suffix"
-            class="partner-logo-link"
-            aria-hidden="true"
-            tabindex="-1"
-            title="Serwis rowerowy – Partner CycloPick"
-            (click)="isDragging ? $event.preventDefault() : null"
-          >
-            <img [src]="partner.logoUrl" alt="" class="partner-logo-img" loading="lazy" width="160" height="112" />
-          </a>
-        </div>
-      </div>
-    </div>
+                  <a routerLink="/serwisy" class="learn-more-link">
+                    Przeglądaj wszystkie serwisy
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <line x1="5" y1="12" x2="19" y2="12"></line>
+                      <polyline points="12 5 19 12 12 19"></polyline>
+                    </svg>
+                  </a>
+                </section>
 
-    <!-- ===== PORADNIK ROWEROWY ===== -->
-    <section class="poradnik-teaser-section" aria-labelledby="poradnik-teaser-heading" *ngIf="latestArticles.length > 0">
-      <h2 id="poradnik-teaser-heading">Poradnik rowerowy</h2>
-      <p class="poradnik-teaser-subtitle">
-        Praktyczne porady o serwisowaniu, przeglądach i transporcie roweru.
-      </p>
+                <!-- ===== WIĘCEJ NIŻ REZERWACJA ===== -->
+                <section id="korzysci" class="benefits-section" aria-labelledby="benefits-heading">
+                  <div class="benefits-inner">
+                    <h2 id="benefits-heading">Więcej niż rezerwacja</h2>
+                    <p class="benefits-subtitle">Twój rower pod opieką także po wizycie w serwisie.</p>
 
-      <div class="poradnik-teaser-grid">
-        <app-poradnik-article-card
-          *ngFor="let article of latestArticles"
-          [article]="article"
-        ></app-poradnik-article-card>
-      </div>
+                    <div class="benefits-grid">
+                      @for (benefit of benefits; track benefit) {
+                        <article class="benefit-card">
+                          <span class="benefit-icon" aria-hidden="true">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                              <ng-container>
+                                @switch (benefit.icon) {
+                                  @case ('shield') {
+                                    <ng-container>
+                                      <path d="M12 3l7 3v5c0 5-3.5 8.5-7 10-3.5-1.5-7-5-7-10V6l7-3z"></path>
+                                      <path d="M12 8v5M12 16h.01"></path>
+                                    </ng-container>
+                                  }
+                                  @case ('file') {
+                                    <ng-container>
+                                      <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8l-5-5z"></path>
+                                      <path d="M14 3v5h5M9 13h6M9 17h4"></path>
+                                    </ng-container>
+                                  }
+                                  @case ('history') {
+                                    <ng-container>
+                                      <path d="M3 12a9 9 0 1 0 3-6.7"></path>
+                                      <path d="M3 4v5h5M12 7v5l3 2"></path>
+                                    </ng-container>
+                                  }
+                                }
+                              </ng-container>
+                            </svg>
+                          </span>
+                          <h3>{{ benefit.title }}</h3>
+                          <p>{{ benefit.description }}</p>
+                          <a [routerLink]="benefit.link" class="benefit-link">Dowiedz się więcej →</a>
+                        </article>
+                      }
+                    </div>
 
-      <a routerLink="/poradnik" class="learn-more-link">
-        Zobacz wszystkie porady
-        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <line x1="5" y1="12" x2="19" y2="12"></line>
-          <polyline points="12 5 19 12 12 19"></polyline>
-        </svg>
-      </a>
-    </section>
+                    <a routerLink="/register" class="benefits-cta">Załóż darmowe konto</a>
+                  </div>
+                </section>
 
-    <!-- ===== DWA PANELE CTA (transport Kraków + rejestracja serwisu) — obok siebie ===== -->
-    <div class="landing-cta-panels">
-      <aside class="transport-banner">
-        <div class="transport-banner-content">
-          <div class="transport-banner-text">
-            <strong>Serwis roweru w Krakowie — bez wychodzenia z domu</strong>
-            <span>Kurier odbiera rower spod Twoich drzwi, a po naprawie odwozi go z powrotem.</span>
-          </div>
-          <a routerLink="/transport-rowerow-krakow" class="transport-banner-link">
-            Zamów kuriera
-            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <line x1="5" y1="12" x2="19" y2="12"></line>
-              <polyline points="12 5 19 12 12 19"></polyline>
-            </svg>
-          </a>
-        </div>
-      </aside>
-    </div>
+                <!-- ===== PASEK PARTNERÓW ===== -->
+                @if (partnerLogos.length > 0) {
+                  <div class="partners-bar" aria-label="Partnerzy CycloPick">
+                    <p class="partners-bar-label">{{ partnersBarLabel }}</p>
+                    <div
+                      class="partners-logos-wrapper"
+                      [class.is-dragging]="isDragging"
+                      (mousedown)="onMouseDown($event)"
+                      (touchstart)="onTouchStart($event)"
+                      >
+                      <div class="partners-logos-track" #partnerTrack>
+                        <!-- oryginał -->
+                        @for (partner of partnerLogos; track partner) {
+                          <a
+                            [routerLink]="'/' + partner.suffix"
+                            class="partner-logo-link"
+                            title="Serwis rowerowy – Partner CycloPick"
+                            (click)="isDragging ? $event.preventDefault() : null"
+                            >
+                            <img [src]="partner.logoUrl" [alt]="'Logo serwisu ' + partnerDisplayName(partner.suffix) + ' – Partner CycloPick'" class="partner-logo-img" loading="lazy" width="160" height="112" />
+                          </a>
+                        }
+                        <!-- duplikat dla seamless loop -->
+                        @for (partner of partnerLogos; track partner) {
+                          <a
+                            [routerLink]="'/' + partner.suffix"
+                            class="partner-logo-link"
+                            aria-hidden="true"
+                            tabindex="-1"
+                            title="Serwis rowerowy – Partner CycloPick"
+                            (click)="isDragging ? $event.preventDefault() : null"
+                            >
+                            <img [src]="partner.logoUrl" alt="" class="partner-logo-img" loading="lazy" width="160" height="112" />
+                          </a>
+                        }
+                      </div>
+                    </div>
+                  </div>
+                }
 
-    <!-- ===== FOOTER: MIASTA ===== -->
-    <footer class="cities-footer">
-      <h2>Serwisy rowerowe w miastach Polski</h2>
-      <nav class="cities-nav" aria-label="Lista miast z serwisami rowerowymi">
-        <a
-          *ngFor="let city of footerCities"
-          [routerLink]="['/serwisy', city.slug]"
-          [attr.title]="'Serwisy rowerowe ' + city.name"
-        >
-          {{ city.name }}
-        </a>
-      </nav>
-    </footer>
+                <!-- ===== PORADNIK ROWEROWY ===== -->
+                @if (latestArticles.length > 0) {
+                  <section class="poradnik-teaser-section" aria-labelledby="poradnik-teaser-heading">
+                    <h2 id="poradnik-teaser-heading">Poradnik rowerowy</h2>
+                    <p class="poradnik-teaser-subtitle">
+                      Praktyczne porady o serwisowaniu, przeglądach i transporcie roweru.
+                    </p>
+                    <div class="poradnik-teaser-grid">
+                      @for (article of latestArticles; track article) {
+                        <app-poradnik-article-card
+                          [article]="article"
+                        ></app-poradnik-article-card>
+                      }
+                    </div>
+                    <a routerLink="/poradnik" class="learn-more-link">
+                      Zobacz wszystkie porady
+                      <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <line x1="5" y1="12" x2="19" y2="12"></line>
+                        <polyline points="12 5 19 12 12 19"></polyline>
+                      </svg>
+                    </a>
+                  </section>
+                }
 
-    <!-- ===== FOOTER: ODNOŚNIKI DO INNYCH STRON ===== -->
-    <footer class="site-links-footer">
-      <div class="site-links-content">
-        <nav class="site-links-section" aria-label="Dla rowerzystów">
-          <h3>Dla rowerzystów</h3>
-          <div class="site-links-list">
-            <a [routerLink]="riderLinks.booking">Rezerwacja serwisu online</a>
-            <a [routerLink]="riderLinks.pickup">Odbiór roweru spod domu</a>
-            <a [routerLink]="riderLinks.documents">Dokumenty roweru</a>
-            <a [routerLink]="riderLinks.history">Historia serwisowa</a>
-            <a [routerLink]="riderLinks.theft">Zgłoszenie kradzieży</a>
-          </div>
-        </nav>
-        <nav class="site-links-section" aria-label="Dla serwisów">
-          <h3>Dla serwisów</h3>
-          <div class="site-links-list">
-            <a routerLink="/dla-serwisow">Dla serwisów rowerowych</a>
-            <a routerLink="/cooperation">Współpraca</a>
-            <a routerLink="/register-service">Zarejestruj warsztat</a>
-            <a routerLink="/cennik-serwisy">Cennik dla serwisów</a>
-          </div>
-        </nav>
-        <nav class="site-links-section" aria-label="Dokumenty">
-          <h3>Dokumenty</h3>
-          <div class="site-links-list">
-            <a routerLink="/cennik-rowerzysci">Cennik dla rowerzystów</a>
-            <a routerLink="/terms-of-service">Regulamin serwisu</a>
-            <a routerLink="/terms-of-service-workshops">Regulamin dla warsztatów</a>
-            <a routerLink="/privacy-policy">Polityka prywatności</a>
-            <a routerLink="/cookie-policy">Polityka cookies</a>
-          </div>
-        </nav>
-        <div class="site-links-section" aria-label="Partnerzy">
-          <h3>Partnerzy</h3>
-          <a
-            class="partner-badge-footer"
-            href="https://roweremdopracy.um.krakow.pl/campaign-editions/5#sponsor-39"
-            target="_blank"
-            rel="noopener noreferrer"
-            title="Jesteśmy partnerem akcji Rowerem do Pracy Kraków">
-            <img src="assets/images/rowerem-do-pracy-logo.png" alt="Rowerem do pracy" width="72" height="42">
-            <span>Jesteśmy partnerem akcji <strong>Rowerem do pracy</strong> Kraków</span>
-          </a>
-        </div>
-      </div>
-    </footer>
+                <!-- ===== DWA PANELE CTA (transport Kraków + rejestracja serwisu) — obok siebie ===== -->
+                <div class="landing-cta-panels">
+                  <aside class="transport-banner">
+                    <div class="transport-banner-content">
+                      <div class="transport-banner-text">
+                        <strong>Serwis roweru w Krakowie — bez wychodzenia z domu</strong>
+                        <span>Kurier odbiera rower spod Twoich drzwi, a po naprawie odwozi go z powrotem.</span>
+                      </div>
+                      <a routerLink="/transport-rowerow-krakow" class="transport-banner-link">
+                        Zamów kuriera
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                          <line x1="5" y1="12" x2="19" y2="12"></line>
+                          <polyline points="12 5 19 12 12 19"></polyline>
+                        </svg>
+                      </a>
+                    </div>
+                  </aside>
+                </div>
 
-  </div><!-- /landing-container -->
-</div><!-- /landing-wrapper -->
+                <!-- ===== FOOTER: MIASTA ===== -->
+                <footer class="cities-footer">
+                  <h2>Serwisy rowerowe w miastach Polski</h2>
+                  <nav class="cities-nav" aria-label="Lista miast z serwisami rowerowymi">
+                    @for (city of footerCities; track city) {
+                      <a
+                        [routerLink]="['/serwisy', city.slug]"
+                        [attr.title]="'Serwisy rowerowe ' + city.name"
+                        >
+                        {{ city.name }}
+                      </a>
+                    }
+                  </nav>
+                </footer>
+
+                <!-- ===== FOOTER: ODNOŚNIKI DO INNYCH STRON ===== -->
+                <footer class="site-links-footer">
+                  <div class="site-links-content">
+                    <nav class="site-links-section" aria-label="Dla rowerzystów">
+                      <h3>Dla rowerzystów</h3>
+                      <div class="site-links-list">
+                        <a [routerLink]="riderLinks.booking">Rezerwacja serwisu online</a>
+                        <a [routerLink]="riderLinks.pickup">Odbiór roweru spod domu</a>
+                        <a [routerLink]="riderLinks.documents">Dokumenty roweru</a>
+                        <a [routerLink]="riderLinks.history">Historia serwisowa</a>
+                        <a [routerLink]="riderLinks.theft">Zgłoszenie kradzieży</a>
+                      </div>
+                    </nav>
+                    <nav class="site-links-section" aria-label="Dla serwisów">
+                      <h3>Dla serwisów</h3>
+                      <div class="site-links-list">
+                        <a routerLink="/dla-serwisow">Dla serwisów rowerowych</a>
+                        <a routerLink="/cooperation">Współpraca</a>
+                        <a routerLink="/register-service">Zarejestruj warsztat</a>
+                        <a routerLink="/cennik-serwisy">Cennik dla serwisów</a>
+                      </div>
+                    </nav>
+                    <nav class="site-links-section" aria-label="Dokumenty">
+                      <h3>Dokumenty</h3>
+                      <div class="site-links-list">
+                        <a routerLink="/cennik-rowerzysci">Cennik dla rowerzystów</a>
+                        <a routerLink="/terms-of-service">Regulamin serwisu</a>
+                        <a routerLink="/terms-of-service-workshops">Regulamin dla warsztatów</a>
+                        <a routerLink="/privacy-policy">Polityka prywatności</a>
+                        <a routerLink="/cookie-policy">Polityka cookies</a>
+                      </div>
+                    </nav>
+                    <div class="site-links-section" aria-label="Partnerzy">
+                      <h3>Partnerzy</h3>
+                      <a
+                        class="partner-badge-footer"
+                        href="https://roweremdopracy.um.krakow.pl/campaign-editions/5#sponsor-39"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        title="Jesteśmy partnerem akcji Rowerem do Pracy Kraków">
+                        <img src="assets/images/rowerem-do-pracy-logo.png" alt="Rowerem do pracy" width="72" height="42">
+                        <span>Jesteśmy partnerem akcji <strong>Rowerem do pracy</strong> Kraków</span>
+                      </a>
+                    </div>
+                  </div>
+                </footer>
+
+              </div><!-- /landing-container -->
+            </div><!-- /landing-wrapper -->

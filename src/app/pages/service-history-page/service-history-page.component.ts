@@ -1,46 +1,64 @@
-import { Component, OnInit, inject } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import {
+  Component,
+  OnInit,
+  inject,
+  ChangeDetectionStrategy,
+} from '@angular/core';
+
 import { BikeServiceVerificationService } from '../../auth/bike-service-verification.service';
 import { ServiceAdminHistoryComponent } from '../service-admin-panel/service-admin-history/service-admin-history.component';
 
 @Component({
   selector: 'app-service-history-page',
   standalone: true,
-  imports: [CommonModule, ServiceAdminHistoryComponent],
+  imports: [ServiceAdminHistoryComponent],
   template: `
     <div class="page-container">
-      <div *ngIf="loading" class="page-loading">
-        <div class="spinner"></div>
-      </div>
-      <div *ngIf="!loading && serviceId">
-        <app-service-admin-history [serviceId]="serviceId!"></app-service-admin-history>
-      </div>
+      @if (loading) {
+        <div class="page-loading">
+          <div class="spinner"></div>
+        </div>
+      }
+      @if (!loading && serviceId) {
+        <div>
+          <app-service-admin-history
+            [serviceId]="serviceId!"
+          ></app-service-admin-history>
+        </div>
+      }
     </div>
   `,
-  styles: [`
-    .page-container {
-      max-width: 1240px;
-      margin: 0 auto;
-      padding: var(--spacing-6) var(--spacing-4) var(--spacing-12);
-      box-sizing: border-box;
-      background: var(--color-slate-50);
-      min-height: calc(100vh - 60px);
-    }
-    .page-loading {
-      display: flex;
-      justify-content: center;
-      padding: 60px;
-    }
-    .spinner {
-      width: 36px;
-      height: 36px;
-      border: 3px solid var(--border-color);
-      border-top-color: var(--color-primary);
-      border-radius: 50%;
-      animation: spin 0.8s linear infinite;
-    }
-    @keyframes spin { to { transform: rotate(360deg); } }
-  `]
+  changeDetection: ChangeDetectionStrategy.Eager,
+  styles: [
+    `
+      .page-container {
+        max-width: 1240px;
+        margin: 0 auto;
+        padding: var(--spacing-6) var(--spacing-4) var(--spacing-12);
+        box-sizing: border-box;
+        background: var(--color-slate-50);
+        min-height: calc(100vh - 60px);
+      }
+      .page-loading {
+        display: flex;
+        justify-content: center;
+        padding: 60px;
+      }
+      .spinner {
+        width: 36px;
+        height: 36px;
+        border: 3px solid var(--border-color);
+        border-top-color: var(--color-primary);
+        border-radius: 50%;
+        animation: spin 0.8s linear infinite;
+      }
+      @keyframes spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+    `,
+  ],
 })
 export class ServiceHistoryPageComponent implements OnInit {
   private verificationService = inject(BikeServiceVerificationService);
@@ -58,7 +76,7 @@ export class ServiceHistoryPageComponent implements OnInit {
       },
       error: () => {
         this.loading = false;
-      }
+      },
     });
   }
 }

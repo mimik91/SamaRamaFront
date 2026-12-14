@@ -1,5 +1,11 @@
 // src/app/transport-orders/order-summary.component.ts
-import { Component, OnInit, OnDestroy, inject } from '@angular/core';
+import {
+  Component,
+  OnInit,
+  OnDestroy,
+  inject,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { CommonModule, CurrencyPipe } from '@angular/common';
 import { ActivatedRoute, Router } from '@angular/router';
 import { TransportOrderService } from '../transport-order.service';
@@ -12,7 +18,8 @@ import { environment } from '../../environments/environments';
   standalone: true,
   imports: [CommonModule, CurrencyPipe],
   templateUrl: './order-summary.component.html',
-  styleUrls: ['./order-summary.component.css']
+  changeDetection: ChangeDetectionStrategy.Eager,
+  styleUrls: ['./order-summary.component.css'],
 })
 export class OrderSummaryComponent implements OnInit, OnDestroy {
   private route = inject(ActivatedRoute);
@@ -32,9 +39,10 @@ export class OrderSummaryComponent implements OnInit, OnDestroy {
   readonly links = environment.links;
 
   ngOnInit(): void {
-    this.route.queryParams.subscribe(params => {
+    this.route.queryParams.subscribe((params) => {
       const ids = params['orderIds'];
-      this.summaryToken = typeof params['token'] === 'string' ? params['token'] : '';
+      this.summaryToken =
+        typeof params['token'] === 'string' ? params['token'] : '';
       if (ids) {
         if (typeof ids === 'string') {
           this.orderIds = ids.split(',').map(Number);
@@ -53,18 +61,20 @@ export class OrderSummaryComponent implements OnInit, OnDestroy {
 
   fetchOrderSummary(): void {
     if (this.orderIds.length > 0) {
-      this.transportOrderService.getOrdersSummary(this.orderIds, this.summaryToken).subscribe({
-        next: (summary) => {
-          this.orderSummary = summary;
-          this.loading = false;
-          this.startCountdown();
-        },
-        error: (err) => {
-          this.loading = false;
-          this.error = this.t('order_summary.error');
-          console.error(err);
-        }
-      });
+      this.transportOrderService
+        .getOrdersSummary(this.orderIds, this.summaryToken)
+        .subscribe({
+          next: (summary) => {
+            this.orderSummary = summary;
+            this.loading = false;
+            this.startCountdown();
+          },
+          error: (err) => {
+            this.loading = false;
+            this.error = this.t('order_summary.error');
+            console.error(err);
+          },
+        });
     } else {
       this.loading = false;
     }
@@ -105,7 +115,7 @@ export class OrderSummaryComponent implements OnInit, OnDestroy {
   getBicyclesList(order: TransportOrderSummaryDto): string {
     if (order.bicycles && order.bicycles.length > 0) {
       return order.bicycles
-        .map(bike => `${bike.brand}${bike.model ? ' ' + bike.model : ''}`)
+        .map((bike) => `${bike.brand}${bike.model ? ' ' + bike.model : ''}`)
         .join(', ');
     }
     return this.t('order_summary.no_summary');

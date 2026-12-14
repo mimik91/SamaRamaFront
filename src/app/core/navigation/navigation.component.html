@@ -1,144 +1,145 @@
 <nav class="navbar" [ngClass]="{'auth-navbar': isAuthPage()}">
   <!-- Podstawowa wersja nawigacji (z przyciskiem hamburger) -->
-  <div class="navbar-container" *ngIf="!isAuthPage()">
-    <div class="navbar-brand">
-      <a routerLink="/" (click)="closeMobileMenu()">
-        <app-cyclopick-logo [height]="'44px'" [textSize]="'1.2rem'" [textColor]="'#FFFFFF'"></app-cyclopick-logo>
-      </a>
-    </div>
-
-    <a
-      *ngIf="!authService.isLoggedIn()"
-      class="partner-badge-nav"
-      href="https://roweremdopracy.um.krakow.pl/campaign-editions/5#sponsor-39"
-      target="_blank"
-      rel="noopener noreferrer"
-      title="Jesteśmy partnerem akcji Rowerem do Pracy Kraków">
-      <img src="assets/images/rowerem-do-pracy-logo.png" alt="Rowerem do pracy">
-      <span>Jesteśmy partnerem akcji <strong>Rowerem do pracy</strong></span>
-    </a>
-
-    <a *ngIf="!authService.isLoggedIn() && !isLoginPage()" routerLink="/login" class="mobile-login-link">Zaloguj się</a>
-
-    <button
-      class="mobile-menu-btn"
-      type="button"
-      (click)="toggleMobileMenu()"
-      [attr.aria-label]="mobileMenuOpen ? 'Zamknij menu' : 'Otwórz menu'"
-      [attr.aria-expanded]="mobileMenuOpen">
-      <span class="hamburger-icon" [class.open]="mobileMenuOpen">
-        <span></span>
-        <span></span>
-        <span></span>
-      </span>
-    </button>
-
-    <div class="navbar-menu" [class.mobile-open]="mobileMenuOpen">
-
-      <ng-template #mapLink>
-        <a *ngIf="!isMapPage()" routerLink="/mapa-serwisow" routerLinkActive="active" (click)="closeMobileMenu()">Mapa</a>
-        <a *ngIf="isMapPage()" [routerLink]="servicesListUrl$ | async" (click)="closeMobileMenu()">Lista serwisów</a>
-      </ng-template>
-
-      <ng-container *ngIf="authService.isLoggedIn(); else notLoggedInMenu">
-
-        <!-- Menu dla zalogowanych serwisów -->
-        <ng-container *ngIf="authService.isService()">
-          <a href="javascript:void(0)" (click)="navigateToServicePanel($event)" class="nav-link nav-link--icon">
-            <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
-            Zlecenia
-          </a>
-          <a href="javascript:void(0)" (click)="navigateToServiceHistory($event)" class="nav-link nav-link--icon">
-            <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
-            Historia zleceń
-          </a>
-          <a href="javascript:void(0)" (click)="navigateToServiceStats($event)" class="nav-link nav-link--icon">
-            <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
-            Statystyki
-          </a>
-          <ng-container *ngTemplateOutlet="mapLink"></ng-container>
-        </ng-container>
-
-        <!-- Menu dla zalogowanych klientów -->
-        <ng-container *ngIf="authService.isClient() && !authService.hasAdminPrivileges()">
-          <ng-container *ngTemplateOutlet="mapLink"></ng-container>
-          <a routerLink="/bicycles" routerLinkActive="active" (click)="closeMobileMenu()">Moje rowery</a>
-        </ng-container>
-
-        <!-- Menu dla administratorów -->
-        <ng-container *ngIf="authService.isAdmin()">
-          <ng-container *ngTemplateOutlet="mapLink"></ng-container>
-          <a routerLink="/admin-dashboard" routerLinkActive="active" (click)="closeMobileMenu()">Dashboard</a>
-          <a routerLink="/admin-orders" routerLinkActive="active" (click)="closeMobileMenu()">Zamówienia</a>
-        </ng-container>
-
-        <!-- Menu dla moderatorów -->
-        <ng-container *ngIf="authService.isModerator()">
-          <ng-container *ngTemplateOutlet="mapLink"></ng-container>
-          <a routerLink="/bicycles" routerLinkActive="active" (click)="closeMobileMenu()">Moje rowery</a>
-          <a routerLink="/mistrzauta" routerLinkActive="active" (click)="closeMobileMenu()">Zlecenia na dziś</a>
-          <a routerLink="/admin-orders" routerLinkActive="active" (click)="closeMobileMenu()">Zamówienia</a>
-        </ng-container>
-
-      </ng-container>
-
-      <!-- Menu dla niezalogowanych -->
-      <ng-template #notLoggedInMenu>
-        <ng-container *ngTemplateOutlet="mapLink"></ng-container>
-        <a routerLink="/dla-serwisow" routerLinkActive="active" (click)="closeMobileMenu()">Dla serwisów</a>
-      </ng-template>
-
-      <!-- CTA rezerwacji — widoczne dla wszystkich na stronie profilu serwisu -->
-      <a *ngIf="isServiceProfilePage()"
-         [routerLink]="['/', getViewedSuffix(), 'zarezerwuj']"
-         (click)="closeMobileMenu()"
-         class="nav-link nav-cta-reserve">
-        Zarezerwuj wizytę
-      </a>
-
-      <a *ngIf="!authService.isService()" routerLink="/rejestr-rowerow" routerLinkActive="active" (click)="closeMobileMenu()">Rejestr rowerów</a>
-
-      <a routerLink="/poradnik" routerLinkActive="active" (click)="closeMobileMenu()">Poradnik</a>
-
-      <ng-container *ngIf="!authService.isLoggedIn()">
-        <div class="nav-auth">
-          <a *ngIf="!isLoginPage()" routerLink="/login" class="nav-login-desktop" (click)="closeMobileMenu()">Zaloguj się</a>
-          <a routerLink="/register" class="nav-register" (click)="closeMobileMenu()">Załóż konto</a>
-        </div>
-
-        <!-- Plakietka partnera: na mobile na dole rozwiniętego menu (na desktopie jest obok logo) -->
+  @if (!isAuthPage()) {
+    <div class="navbar-container">
+      <div class="navbar-brand">
+        <a routerLink="/" (click)="closeMobileMenu()">
+          <app-cyclopick-logo [height]="'44px'" [textSize]="'1.2rem'" [textColor]="'#FFFFFF'"></app-cyclopick-logo>
+        </a>
+      </div>
+      @if (!authService.isLoggedIn()) {
         <a
-          class="menu-partner-badge"
+          class="partner-badge-nav"
           href="https://roweremdopracy.um.krakow.pl/campaign-editions/5#sponsor-39"
           target="_blank"
-          rel="noopener noreferrer">
+          rel="noopener noreferrer"
+          title="Jesteśmy partnerem akcji Rowerem do Pracy Kraków">
           <img src="assets/images/rowerem-do-pracy-logo.png" alt="Rowerem do pracy">
           <span>Jesteśmy partnerem akcji <strong>Rowerem do pracy</strong></span>
         </a>
-      </ng-container>
+      }
+      @if (!authService.isLoggedIn() && !isLoginPage()) {
+        <a routerLink="/login" class="mobile-login-link">Zaloguj się</a>
+      }
+      <button
+        class="mobile-menu-btn"
+        type="button"
+        (click)="toggleMobileMenu()"
+        [attr.aria-label]="mobileMenuOpen ? 'Zamknij menu' : 'Otwórz menu'"
+        [attr.aria-expanded]="mobileMenuOpen">
+        <span class="hamburger-icon" [class.open]="mobileMenuOpen">
+          <span></span>
+          <span></span>
+          <span></span>
+        </span>
+      </button>
+      <div class="navbar-menu" [class.mobile-open]="mobileMenuOpen">
+        <ng-template #mapLink>
+          @if (!isMapPage()) {
+            <a routerLink="/mapa-serwisow" routerLinkActive="active" (click)="closeMobileMenu()">Mapa</a>
+          }
+          @if (isMapPage()) {
+            <a [routerLink]="servicesListUrl$ | async" (click)="closeMobileMenu()">Lista serwisów</a>
+          }
+        </ng-template>
+        @if (authService.isLoggedIn()) {
+          <!-- Menu dla zalogowanych serwisów -->
+          @if (authService.isService()) {
+            <a href="javascript:void(0)" (click)="navigateToServicePanel($event)" class="nav-link nav-link--icon">
+              <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+              Zlecenia
+            </a>
+            <a href="javascript:void(0)" (click)="navigateToServiceHistory($event)" class="nav-link nav-link--icon">
+              <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+              Historia zleceń
+            </a>
+            <a href="javascript:void(0)" (click)="navigateToServiceStats($event)" class="nav-link nav-link--icon">
+              <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+              Statystyki
+            </a>
+            <ng-container *ngTemplateOutlet="mapLink"></ng-container>
+          }
+          <!-- Menu dla zalogowanych klientów -->
+          @if (authService.isClient() && !authService.hasAdminPrivileges()) {
+            <ng-container *ngTemplateOutlet="mapLink"></ng-container>
+            <a routerLink="/bicycles" routerLinkActive="active" (click)="closeMobileMenu()">Moje rowery</a>
+          }
+          <!-- Menu dla administratorów -->
+          @if (authService.isAdmin()) {
+            <ng-container *ngTemplateOutlet="mapLink"></ng-container>
+            <a routerLink="/admin-dashboard" routerLinkActive="active" (click)="closeMobileMenu()">Dashboard</a>
+            <a routerLink="/admin-orders" routerLinkActive="active" (click)="closeMobileMenu()">Zamówienia</a>
+          }
+          <!-- Menu dla moderatorów -->
+          @if (authService.isModerator()) {
+            <ng-container *ngTemplateOutlet="mapLink"></ng-container>
+            <a routerLink="/bicycles" routerLinkActive="active" (click)="closeMobileMenu()">Moje rowery</a>
+            <a routerLink="/mistrzauta" routerLinkActive="active" (click)="closeMobileMenu()">Zlecenia na dziś</a>
+            <a routerLink="/admin-orders" routerLinkActive="active" (click)="closeMobileMenu()">Zamówienia</a>
+          }
+        } @else {
+          <ng-container *ngTemplateOutlet="mapLink"></ng-container>
+          <a routerLink="/dla-serwisow" routerLinkActive="active" (click)="closeMobileMenu()">Dla serwisów</a>
+        }
+        <!-- Menu dla niezalogowanych -->
+        <!-- CTA rezerwacji — widoczne dla wszystkich na stronie profilu serwisu -->
+        @if (isServiceProfilePage()) {
+          <a
+            [routerLink]="['/', getViewedSuffix(), 'zarezerwuj']"
+            (click)="closeMobileMenu()"
+            class="nav-link nav-cta-reserve">
+            Zarezerwuj wizytę
+          </a>
+        }
+        @if (!authService.isService()) {
+          <a routerLink="/rejestr-rowerow" routerLinkActive="active" (click)="closeMobileMenu()">Rejestr rowerów</a>
+        }
+        <a routerLink="/poradnik" routerLinkActive="active" (click)="closeMobileMenu()">Poradnik</a>
+        @if (!authService.isLoggedIn()) {
+          <div class="nav-auth">
+            @if (!isLoginPage()) {
+              <a routerLink="/login" class="nav-login-desktop" (click)="closeMobileMenu()">Zaloguj się</a>
+            }
+            <a routerLink="/register" class="nav-register" (click)="closeMobileMenu()">Załóż konto</a>
+          </div>
+          <!-- Plakietka partnera: na mobile na dole rozwiniętego menu (na desktopie jest obok logo) -->
+          <a
+            class="menu-partner-badge"
+            href="https://roweremdopracy.um.krakow.pl/campaign-editions/5#sponsor-39"
+            target="_blank"
+            rel="noopener noreferrer">
+            <img src="assets/images/rowerem-do-pracy-logo.png" alt="Rowerem do pracy">
+            <span>Jesteśmy partnerem akcji <strong>Rowerem do pracy</strong></span>
+          </a>
+        }
+      </div>
+      <!-- User Settings Dropdown -->
+      @if (authService.isLoggedIn()) {
+        <app-user-settings></app-user-settings>
+      }
     </div>
-
-    <!-- User Settings Dropdown -->
-    <app-user-settings *ngIf="authService.isLoggedIn()"></app-user-settings>
-  </div>
+  }
 
   <!-- Wersja nawigacji dla stron logowania/rejestracji -->
-  <div class="auth-navbar-container" *ngIf="isAuthPage()">
-    <div class="navbar-brand">
-      <a routerLink="/" (click)="closeMobileMenu()">
-        <app-cyclopick-logo [height]="'44px'" [textSize]="'1.2rem'" [textColor]="'#FFFFFF'"></app-cyclopick-logo>
-      </a>
+  @if (isAuthPage()) {
+    <div class="auth-navbar-container">
+      <div class="navbar-brand">
+        <a routerLink="/" (click)="closeMobileMenu()">
+          <app-cyclopick-logo [height]="'44px'" [textSize]="'1.2rem'" [textColor]="'#FFFFFF'"></app-cyclopick-logo>
+        </a>
+      </div>
+      <div class="auth-links">
+        <!-- Menu dla strony rejestracji serwisu -->
+        @if (isServiceRegisterPage()) {
+          <a routerLink="/mapa-serwisow" routerLinkActive="active" (click)="closeMobileMenu()">Mapa</a>
+          <a routerLink="/login" routerLinkActive="active" (click)="closeMobileMenu()">Login</a>
+        }
+      </div>
     </div>
-
-    <div class="auth-links">
-      <!-- Menu dla strony rejestracji serwisu -->
-      <ng-container *ngIf="isServiceRegisterPage()">
-        <a routerLink="/mapa-serwisow" routerLinkActive="active" (click)="closeMobileMenu()">Mapa</a>
-        <a routerLink="/login" routerLinkActive="active" (click)="closeMobileMenu()">Login</a>
-      </ng-container>
-    </div>
-  </div>
+  }
 
   <!-- Overlay dla menu mobilnego -->
-  <div class="menu-overlay" *ngIf="mobileMenuOpen" (click)="closeMobileMenu()"></div>
+  @if (mobileMenuOpen) {
+    <div class="menu-overlay" (click)="closeMobileMenu()"></div>
+  }
 </nav>

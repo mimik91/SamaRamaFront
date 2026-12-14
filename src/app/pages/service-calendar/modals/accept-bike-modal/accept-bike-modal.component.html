@@ -7,490 +7,560 @@
 
     <div class="modal-body">
       <!-- Mode toggle (only if there are waiting orders and no preselected order) -->
-      <div class="mode-toggle" *ngIf="waitingOrders.length > 0 && !preselectedOrder">
-        <button
-          class="mode-btn"
-          [class.active]="mode === 'select'"
-          (click)="setMode('select')"
-        >
-          {{ t('service_calendar.accept_bike_modal.select_order') }}
-        </button>
-        <button
-          class="mode-btn"
-          [class.active]="mode === 'new'"
-          (click)="setMode('new')"
-        >
-          {{ t('service_calendar.accept_bike_modal.walk_in') }}
-        </button>
-      </div>
+      @if (waitingOrders.length > 0 && !preselectedOrder) {
+        <div class="mode-toggle">
+          <button
+            class="mode-btn"
+            [class.active]="mode === 'select'"
+            (click)="setMode('select')"
+            >
+            {{ t('service_calendar.accept_bike_modal.select_order') }}
+          </button>
+          <button
+            class="mode-btn"
+            [class.active]="mode === 'new'"
+            (click)="setMode('new')"
+            >
+            {{ t('service_calendar.accept_bike_modal.walk_in') }}
+          </button>
+        </div>
+      }
 
       <!-- Select existing order mode -->
-      <div class="select-mode" *ngIf="mode === 'select'">
-        <div class="orders-list">
-          <div
-            class="order-item"
-            *ngFor="let order of waitingOrders"
-            [class.selected]="selectedOrderId === order.id"
-            (click)="selectWaitingOrder(order.id)"
-          >
-            <div class="order-radio">
-              <input
-                type="radio"
-                [id]="'order-' + order.id"
-                name="selectedOrder"
-                [value]="order.id"
-                [ngModel]="selectedOrderId"
-                (ngModelChange)="selectWaitingOrder($event)"
-              />
-            </div>
-            <div class="order-info">
-              <div class="order-bike">{{ order.bicycleBrand }} {{ order.bicycleModel }}</div>
-              <div class="order-client">{{ order.clientName }}</div>
-              <div class="order-date">{{ order.plannedDate }}</div>
-            </div>
-          </div>
-        </div>
-
-        <div class="empty-state" *ngIf="waitingOrders.length === 0">
-          <p>{{ t('service_calendar.accept_bike_modal.no_waiting_orders') }}</p>
-        </div>
-
-        <!-- Serwisant (select mode) -->
-        <div class="form-group" *ngIf="selectedOrderId && showTechnicianSelector">
-          <label for="technicianSelect">Serwisant</label>
-          <select id="technicianSelect" [(ngModel)]="selectedTechnicianId" name="technicianSelect">
-            <option [ngValue]="null">Brak przypisania</option>
-            <option *ngFor="let tech of technicians" [ngValue]="tech.id">{{ tech.nickname }}</option>
-          </select>
-        </div>
-
-        <!-- Pickup method for select mode -->
-        <div class="form-section pickup-section" *ngIf="selectedOrderId && !orderHasTransport">
-          <h3 class="section-title">Odbiór roweru</h3>
-          <div class="pickup-options">
-            <label class="pickup-option" [class.active]="pickupMethod === 'self'">
-              <input type="radio" name="pickupMethodSelect" value="self" [(ngModel)]="pickupMethod" />
-              <span class="pickup-icon">🚴</span>
-              <span>Odbiór osobisty</span>
-            </label>
-            <label class="pickup-option" [class.active]="pickupMethod === 'delivery'">
-              <input type="radio" name="pickupMethodSelect" value="delivery" [(ngModel)]="pickupMethod" />
-              <span class="pickup-icon">🚚</span>
-              <span>Podwózka pod dom</span>
-            </label>
-          </div>
-          <div class="delivery-fields" *ngIf="pickupMethod === 'delivery'">
-            <div class="form-row">
-              <div class="form-group">
-                <label for="deliveryStreetS">Ulica *</label>
-                <input type="text" id="deliveryStreetS" [(ngModel)]="deliveryStreet" name="deliveryStreetS" placeholder="np. Długa" required />
-              </div>
-              <div class="form-group">
-                <label for="deliveryBuildingS">Nr budynku *</label>
-                <input type="text" id="deliveryBuildingS" [(ngModel)]="deliveryBuilding" name="deliveryBuildingS" placeholder="np. 12A" required />
-              </div>
-              <div class="form-group">
-                <label for="deliveryCityS">Miasto *</label>
-                <select id="deliveryCityS" [(ngModel)]="deliveryCity" name="deliveryCityS" required>
-                  <option *ngFor="let city of cities" [value]="city">{{ city }}</option>
-                </select>
-              </div>
-            </div>
-            <div class="form-group">
-              <label for="transportNotesS">Uwagi do transportu</label>
-              <textarea id="transportNotesS" [(ngModel)]="transportNotes" name="transportNotesS" rows="2" placeholder="Dodatkowe informacje dla kuriera..."></textarea>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- New walk-in mode -->
-      <div class="new-mode" *ngIf="mode === 'new'">
-        <p class="mode-description" *ngIf="!preselectedOrder">{{ t('service_calendar.accept_bike_modal.walk_in_description') }}</p>
-        <p class="mode-description preselected-info" *ngIf="preselectedOrder && !isLoadingOrder">{{ t('service_calendar.accept_bike_modal.preselected_description') }}</p>
-
-        <!-- Loading state -->
-        <div class="loading-state" *ngIf="isLoadingOrder">
-          <div class="spinner"></div>
-          <p>{{ t('common.loading') }}</p>
-        </div>
-
-        <form *ngIf="!isLoadingOrder">
-          <!-- Contact data -->
-          <div class="form-section">
-            <h3 class="section-title">{{ t('service_calendar.accept_bike_modal.contact_section') }}</h3>
-            <p class="section-hint">{{ t('service_calendar.accept_bike_modal.contact_hint') }}</p>
-
-            <div class="form-row" [class.field-error-group]="showValidation && !foundClient && !clientEmail.trim() && !clientPhone.trim()">
-              <div class="form-group">
-                <label for="clientEmail">{{ t('service_calendar.create_order.email') }}</label>
-                <input
-                  type="email"
-                  id="clientEmail"
-                  [(ngModel)]="clientEmail"
-                  (blur)="onEmailBlur()"
-                  name="clientEmail"
-                  [placeholder]="t('service_calendar.create_order.email_placeholder')"
-                  [disabled]="!!(clientLookingBy === 'phone' || (foundClient && clientFoundBy === 'phone'))"
-                  [class.input-error]="showValidation && !foundClient && !clientEmail.trim() && !clientPhone.trim()"
-                />
-              </div>
-              <div class="form-group">
-                <label for="clientPhone">{{ t('service_calendar.create_order.phone') }}</label>
-                <input
-                  type="tel"
-                  id="clientPhone"
-                  [(ngModel)]="clientPhone"
-                  (blur)="onPhoneBlur()"
-                  name="clientPhone"
-                  [placeholder]="t('service_calendar.create_order.phone_placeholder')"
-                  [disabled]="!!(clientLookingBy === 'email' || (foundClient && clientFoundBy === 'email'))"
-                  [class.input-error]="showValidation && !foundClient && !clientEmail.trim() && !clientPhone.trim()"
-                />
-              </div>
-            </div>
-            <div class="validation-msg" *ngIf="showValidation && !foundClient && !clientEmail.trim() && !clientPhone.trim()">
-              Podaj e-mail lub telefon klienta.
-            </div>
-
-            <!-- Client lookup status -->
-            <div class="client-lookup-status" *ngIf="isLookingUpClient || foundClient">
-              <div class="lookup-loading" *ngIf="isLookingUpClient">
-                <div class="spinner-inline"></div>
-                <span>Sprawdzanie klienta...</span>
-              </div>
-              <div class="lookup-found" *ngIf="foundClient && !isLookingUpClient">
-                <span class="found-icon">✓</span>
-                <span>Znaleziono: <strong>{{ foundClient.firstName }} {{ foundClient.lastName }}</strong></span>
-                <span class="registered-badge" *ngIf="foundClient.isRegistered">zarejestrowany</span>
-              </div>
-            </div>
-
-            <div class="form-group">
-              <label for="clientName">{{ t('service_calendar.accept_bike_modal.client_name') }}</label>
-              <input
-                type="text"
-                id="clientName"
-                [(ngModel)]="clientName"
-                name="clientName"
-                [placeholder]="t('service_calendar.accept_bike_modal.client_name_placeholder')"
-                [disabled]="!!foundClient"
-              />
-            </div>
-          </div>
-
-          <!-- Bike data -->
-          <div class="form-section">
-            <h3 class="section-title">{{ t('service_calendar.create_order.bike_section') }}</h3>
-
-            <!-- Rowery klienta (gdy klient znaleziony) -->
-            <div class="form-group client-bikes-select" *ngIf="clientBikes.length > 0">
-              <label>Rowery klienta</label>
-              <select
-                [(ngModel)]="selectedBikeId"
-                name="clientBike"
-                (ngModelChange)="onBikeSelected($event)"
-              >
-                <option [ngValue]="null">-- Nowy rower / Wpisz ręcznie --</option>
-                <option *ngFor="let bike of clientBikes" [ngValue]="bike.id">
-                  {{ bike.brand }} {{ bike.model }}
-                </option>
-              </select>
-            </div>
-
-            <div class="form-row">
-              <div class="form-group brand-autocomplete-wrapper">
-                <label for="bikeBrand">{{ t('service_calendar.create_order.brand') }} *</label>
-                <div class="autocomplete-container">
-                  <input
-                    type="text"
-                    id="bikeBrand"
-                    [value]="bikeBrand"
-                    (input)="onBrandInput($event)"
-                    (focus)="onBrandFocus()"
-                    name="bikeBrand"
-                    required
-                    autocomplete="off"
-                    [placeholder]="t('service_calendar.brand_autocomplete.placeholder')"
-                    [disabled]="selectedBikeId !== null"
-                    [class.input-error]="showValidation && !selectedBikeId && !bikeBrand.trim()"
-                  />
-                  <button
-                    type="button"
-                    class="expand-btn"
-                    (click)="toggleAllBrands()"
-                    [title]="t('service_calendar.brand_autocomplete.show_all')"
-                    [disabled]="selectedBikeId !== null"
-                  >
-                    &#9660;
-                  </button>
-                  <div class="autocomplete-dropdown" *ngIf="showBrandDropdown && filteredBrands.length > 0">
-                    <div
-                      class="autocomplete-item"
-                      *ngFor="let brand of filteredBrands"
-                      (click)="selectBrand(brand)"
-                    >
-                      {{ brand }}
-                    </div>
-                  </div>
-                </div>
-              </div>
-              <div class="form-group">
-                <label for="bikeModel">{{ t('service_calendar.create_order.model') }}</label>
-                <input
-                  type="text"
-                  id="bikeModel"
-                  [(ngModel)]="bikeModel"
-                  name="bikeModel"
-                  [placeholder]="t('service_calendar.create_order.model_placeholder')"
-                  [disabled]="selectedBikeId !== null"
-                />
-              </div>
-            </div>
-
-            <div class="form-row">
-              <div class="form-group">
-                <label for="bikeType">Typ roweru *</label>
-                <select
-                  id="bikeType"
-                  [(ngModel)]="bikeType"
-                  name="bikeType"
-                  required
-                  [disabled]="selectedBikeId !== null"
-                  [class.input-error]="showValidation && !selectedBikeId && !bikeType.trim()"
+      @if (mode === 'select') {
+        <div class="select-mode">
+          <div class="orders-list">
+            @for (order of waitingOrders; track order) {
+              <div
+                class="order-item"
+                [class.selected]="selectedOrderId === order.id"
+                (click)="selectWaitingOrder(order.id)"
                 >
-                  <option value="">-- Wybierz typ --</option>
-                  <option *ngFor="let type of bikeTypes" [value]="type">{{ type }}</option>
+                <div class="order-radio">
+                  <input
+                    type="radio"
+                    [id]="'order-' + order.id"
+                    name="selectedOrder"
+                    [value]="order.id"
+                    [ngModel]="selectedOrderId"
+                    (ngModelChange)="selectWaitingOrder($event)"
+                    />
+                  </div>
+                  <div class="order-info">
+                    <div class="order-bike">{{ order.bicycleBrand }} {{ order.bicycleModel }}</div>
+                    <div class="order-client">{{ order.clientName }}</div>
+                    <div class="order-date">{{ order.plannedDate }}</div>
+                  </div>
+                </div>
+              }
+            </div>
+            @if (waitingOrders.length === 0) {
+              <div class="empty-state">
+                <p>{{ t('service_calendar.accept_bike_modal.no_waiting_orders') }}</p>
+              </div>
+            }
+            <!-- Serwisant (select mode) -->
+            @if (selectedOrderId && showTechnicianSelector) {
+              <div class="form-group">
+                <label for="technicianSelect">Serwisant</label>
+                <select id="technicianSelect" [(ngModel)]="selectedTechnicianId" name="technicianSelect">
+                  <option [ngValue]="null">Brak przypisania</option>
+                  @for (tech of technicians; track tech) {
+                    <option [ngValue]="tech.id">{{ tech.nickname }}</option>
+                  }
                 </select>
               </div>
-              <div class="form-group">
-                <label for="frameNumber">{{ t('service_calendar.create_order.frame_number') }}</label>
-                <input
-                  type="text"
-                  id="frameNumber"
-                  [ngModel]="frameNumber"
-                  (ngModelChange)="onFrameNumberChange($event)"
-                  name="frameNumber"
-                  [placeholder]="t('service_calendar.create_order.frame_number_placeholder')"
-                  [disabled]="selectedBikeId !== null"
-                />
-                <div class="stolen-check-actions" *ngIf="selectedBikeId === null">
-                  <span class="stolen-frame-hint" *ngIf="frameNumberTooShort">Numer ramy musi mieć co najmniej 4 znaki.</span>
-                  <button
-                    type="button"
-                    class="stolen-check-btn"
-                    [disabled]="!stolenCheckCriteriaMet || isCheckingStolen"
-                    (click)="runStolenCheck()"
-                  >Sprawdź w bazie</button>
+            }
+            <!-- Pickup method for select mode -->
+            @if (selectedOrderId && !orderHasTransport) {
+              <div class="form-section pickup-section">
+                <h3 class="section-title">Odbiór roweru</h3>
+                <div class="pickup-options">
+                  <label class="pickup-option" [class.active]="pickupMethod === 'self'">
+                    <input type="radio" name="pickupMethodSelect" value="self" [(ngModel)]="pickupMethod" />
+                    <span class="pickup-icon">🚴</span>
+                    <span>Odbiór osobisty</span>
+                  </label>
+                  <label class="pickup-option" [class.active]="pickupMethod === 'delivery'">
+                    <input type="radio" name="pickupMethodSelect" value="delivery" [(ngModel)]="pickupMethod" />
+                    <span class="pickup-icon">🚚</span>
+                    <span>Podwózka pod dom</span>
+                  </label>
                 </div>
-              </div>
-            </div>
-
-              <!-- Stolen check: loading -->
-              <div class="stolen-check checking" *ngIf="isCheckingStolen">
-                <div class="spinner-inline"></div>
-                <span>Sprawdzanie numeru ramy...</span>
-              </div>
-
-              <!-- Stolen check: OK -->
-              <div class="stolen-check ok" *ngIf="hasCompletedStolenCheck && !hasStolenHit && !isCheckingStolen && !isStolenCheckStale">
-                <span>Numer ramy zweryfikowany - brak zgloszen.</span>
-              </div>
-
-              <!-- Stolen check: rower klientki zgloszony jako skradziony -->
-              <div class="stolen-check stolen" *ngIf="hasStolenHit && stolenResolution === 'OWNED' && !isCheckingStolen && !isStolenCheckStale">
-                <div class="stolen-header">Ta klientka zgłosiła kradzież tego roweru.</div>
-                <div class="stolen-note">Poinformuj ją, że zostanie wycofany z bazy rowerów skradzionych.</div>
-              </div>
-
-              <!-- Stolen check: potrzebna decyzja serwisanta -->
-              <div class="stolen-check stolen" *ngIf="hasStolenHit && stolenResolution === null && !isCheckingStolen && !isStolenCheckStale">
-                <div class="stolen-header">Znaleziono zgłoszone rowery pasujące do danych: {{ stolenMatches.length }}.</div>
-                <button type="button" class="stolen-check-btn" (click)="openStolenMatches()">Zobacz i rozstrzygnij</button>
-              </div>
-
-              <!-- Stolen check: przyjęcie zablokowane -->
-              <div class="stolen-check stolen" *ngIf="stolenResolution === 'BLOCKED' && !isStolenCheckStale">
-                <div class="stolen-header">Rower zgloszony jako skradziony - przyjecie zablokowane.</div>
-                <div class="stolen-instructions">
-                  <p>Zalecane kroki:</p>
-                  <ol>
-                    <li>Upewnij sie, ze posiadasz numer kontaktowy oraz adres e-mail klienta.</li>
-                    <li>Niezwlocznie powiadom policje o sytuacji.</li>
-                    <li>Oczekuj na dalsze instrukcje ze strony policji dotyczace postepowania z rowerem.</li>
-                  </ol>
-                </div>
-              </div>
-
-              <!-- Stolen check: serwisant potwierdzil, ze to nie zgloszony rower -->
-              <div class="stolen-check ok" *ngIf="stolenResolution === 'NONE' && !isStolenCheckStale">
-                <span>Serwisant potwierdził, że to nie jest zgłoszony rower.</span>
-              </div>
-
-              <!-- Okno z pasującymi rowerami -->
-              <div class="stolen-matches-overlay" *ngIf="showStolenMatches" (click)="closeStolenMatches()">
-                <div class="stolen-matches-dialog" (click)="$event.stopPropagation()">
-                  <h3>Pasujące zgłoszone rowery</h3>
-                  <p class="stolen-note">
-                    Numery ram nie są unikalne między producentami. Porównaj zdjęcie oraz markę i model z przyjmowanym rowerem.
-                  </p>
-
-                  <div class="stolen-match-card" *ngFor="let match of stolenMatches">
-                    <img *ngIf="match.mainPhotoUrl" [src]="match.mainPhotoUrl" alt="Zdjęcie roweru" />
-                    <div class="stolen-match-info">
-                      <strong *ngIf="match.source === 'INTERNAL'">{{ match.brand }} {{ match.model }}</strong>
-                      <strong *ngIf="match.source === 'EXTERNAL'">{{ match.bikeName || 'Zgłoszony rower' }}</strong>
-                      <div>Nr ramy: {{ match.frameNumber }}</div>
-                      <div class="stolen-owned-badge" *ngIf="match.ownedByClient">Rower tej klientki</div>
-                      <div class="stolen-note" *ngIf="match.source === 'EXTERNAL'">
-                        Zgłoszenie z zewnętrznego źródła - bez zdjęć i danych właściciela.
+                @if (pickupMethod === 'delivery') {
+                  <div class="delivery-fields">
+                    <div class="form-row">
+                      <div class="form-group">
+                        <label for="deliveryStreetS">Ulica *</label>
+                        <input type="text" id="deliveryStreetS" [(ngModel)]="deliveryStreet" name="deliveryStreetS" placeholder="np. Długa" required />
                       </div>
-                      <button
-                        type="button"
-                        class="stolen-check-btn"
-                        *ngIf="!match.ownedByClient"
-                        [disabled]="isReportingSighting"
-                        (click)="confirmMatchIsThisBike(match)"
-                      >To jest ten rower</button>
+                      <div class="form-group">
+                        <label for="deliveryBuildingS">Nr budynku *</label>
+                        <input type="text" id="deliveryBuildingS" [(ngModel)]="deliveryBuilding" name="deliveryBuildingS" placeholder="np. 12A" required />
+                      </div>
+                      <div class="form-group">
+                        <label for="deliveryCityS">Miasto *</label>
+                        <select id="deliveryCityS" [(ngModel)]="deliveryCity" name="deliveryCityS" required>
+                          @for (city of cities; track city) {
+                            <option [value]="city">{{ city }}</option>
+                          }
+                        </select>
+                      </div>
+                    </div>
+                    <div class="form-group">
+                      <label for="transportNotesS">Uwagi do transportu</label>
+                      <textarea id="transportNotesS" [(ngModel)]="transportNotes" name="transportNotesS" rows="2" placeholder="Dodatkowe informacje dla kuriera..."></textarea>
                     </div>
                   </div>
-
-                  <div class="stolen-verification" *ngIf="!stolenVerificationOpen">
-                    <button type="button" class="stolen-check-btn" (click)="openStolenVerification()">To żaden z tych</button>
-                  </div>
-
-                  <div class="stolen-verification" *ngIf="stolenVerificationOpen">
-                    <p *ngIf="canEditVerificationFrame">
-                      Wpisz numer ramy, aby oznaczyć rower jako zweryfikowany. Bez numeru rower nie dostanie oznaczenia.
-                    </p>
-                    <input
-                      *ngIf="canEditVerificationFrame"
-                      type="text"
-                      class="stolen-verification-input"
-                      [(ngModel)]="stolenVerificationFrame"
-                      name="stolenVerificationFrame"
-                      placeholder="Numer ramy"
-                    />
-                    <button type="button" class="stolen-check-btn" (click)="confirmNoneOfMatches()">Potwierdź</button>
-                  </div>
-
-                  <button type="button" class="btn-cancel" (click)="closeStolenMatches()">Zamknij</button>
-                </div>
+                }
               </div>
+            }
           </div>
+        }
 
-          <!-- Serwisant -->
-          <div class="form-group" *ngIf="showTechnicianSelector">
-            <label for="technicianSelectNew">Serwisant</label>
-            <select id="technicianSelectNew" [(ngModel)]="selectedTechnicianId" name="technicianSelectNew">
-              <option [ngValue]="null">Brak przypisania</option>
-              <option *ngFor="let tech of technicians" [ngValue]="tech.id">{{ tech.nickname }}</option>
-            </select>
-          </div>
-
-          <!-- Notes -->
-          <div class="form-group">
-            <label for="description">{{ t('service_calendar.create_order.notes') }}</label>
-            <textarea
-              id="description"
-              [(ngModel)]="description"
-              name="description"
-              rows="2"
-              [placeholder]="t('service_calendar.create_order.notes_placeholder')"
-            ></textarea>
-          </div>
-
-          <!-- Pickup method -->
-          <div class="form-section" *ngIf="!orderHasTransport">
-            <h3 class="section-title">Odbiór roweru</h3>
-
-            <div class="pickup-options">
-              <label class="pickup-option" [class.active]="pickupMethod === 'self'">
-                <input
-                  type="radio"
-                  name="pickupMethod"
-                  value="self"
-                  [(ngModel)]="pickupMethod"
-                />
-                <span class="pickup-icon">🚴</span>
-                <span>Odbiór osobisty</span>
-              </label>
-              <label class="pickup-option" [class.active]="pickupMethod === 'delivery'">
-                <input
-                  type="radio"
-                  name="pickupMethod"
-                  value="delivery"
-                  [(ngModel)]="pickupMethod"
-                />
-                <span class="pickup-icon">🚚</span>
-                <span>Podwózka pod dom</span>
-              </label>
-            </div>
-
-            <div class="delivery-fields" *ngIf="pickupMethod === 'delivery'">
-              <div class="form-row">
-                <div class="form-group">
-                  <label for="deliveryStreet">Ulica *</label>
-                  <input
-                    type="text"
-                    id="deliveryStreet"
-                    [(ngModel)]="deliveryStreet"
-                    name="deliveryStreet"
-                    placeholder="np. Długa"
-                    required
-                  />
-                </div>
-                <div class="form-group">
-                  <label for="deliveryBuilding">Nr budynku *</label>
-                  <input
-                    type="text"
-                    id="deliveryBuilding"
-                    [(ngModel)]="deliveryBuilding"
-                    name="deliveryBuilding"
-                    placeholder="np. 12A"
-                    required
-                  />
-                </div>
-                <div class="form-group">
-                  <label for="deliveryCity">Miasto *</label>
-                  <select
-                    id="deliveryCity"
-                    [(ngModel)]="deliveryCity"
-                    name="deliveryCity"
-                    required
-                  >
-                    <option *ngFor="let city of cities" [value]="city">{{ city }}</option>
-                  </select>
-                </div>
+        <!-- New walk-in mode -->
+        @if (mode === 'new') {
+          <div class="new-mode">
+            @if (!preselectedOrder) {
+              <p class="mode-description">{{ t('service_calendar.accept_bike_modal.walk_in_description') }}</p>
+            }
+            @if (preselectedOrder && !isLoadingOrder) {
+              <p class="mode-description preselected-info">{{ t('service_calendar.accept_bike_modal.preselected_description') }}</p>
+            }
+            <!-- Loading state -->
+            @if (isLoadingOrder) {
+              <div class="loading-state">
+                <div class="spinner"></div>
+                <p>{{ t('common.loading') }}</p>
               </div>
-              <div class="form-group">
-                <label for="transportNotes">Uwagi do transportu</label>
-                <textarea
-                  id="transportNotes"
-                  [(ngModel)]="transportNotes"
-                  name="transportNotes"
-                  rows="2"
-                  placeholder="Dodatkowe informacje dla kuriera..."
-                ></textarea>
-              </div>
-            </div>
-          </div>
-        </form>
-      </div>
-    </div>
+            }
+            @if (!isLoadingOrder) {
+              <form>
+                <!-- Contact data -->
+                <div class="form-section">
+                  <h3 class="section-title">{{ t('service_calendar.accept_bike_modal.contact_section') }}</h3>
+                  <p class="section-hint">{{ t('service_calendar.accept_bike_modal.contact_hint') }}</p>
+                  <div class="form-row" [class.field-error-group]="showValidation && !foundClient && !clientEmail.trim() && !clientPhone.trim()">
+                    <div class="form-group">
+                      <label for="clientEmail">{{ t('service_calendar.create_order.email') }}</label>
+                      <input
+                        type="email"
+                        id="clientEmail"
+                        [(ngModel)]="clientEmail"
+                        (blur)="onEmailBlur()"
+                        name="clientEmail"
+                        [placeholder]="t('service_calendar.create_order.email_placeholder')"
+                        [disabled]="!!(clientLookingBy === 'phone' || (foundClient && clientFoundBy === 'phone'))"
+                        [class.input-error]="showValidation && !foundClient && !clientEmail.trim() && !clientPhone.trim()"
+                        />
+                      </div>
+                      <div class="form-group">
+                        <label for="clientPhone">{{ t('service_calendar.create_order.phone') }}</label>
+                        <input
+                          type="tel"
+                          id="clientPhone"
+                          [(ngModel)]="clientPhone"
+                          (blur)="onPhoneBlur()"
+                          name="clientPhone"
+                          [placeholder]="t('service_calendar.create_order.phone_placeholder')"
+                          [disabled]="!!(clientLookingBy === 'email' || (foundClient && clientFoundBy === 'email'))"
+                          [class.input-error]="showValidation && !foundClient && !clientEmail.trim() && !clientPhone.trim()"
+                          />
+                        </div>
+                      </div>
+                      @if (showValidation && !foundClient && !clientEmail.trim() && !clientPhone.trim()) {
+                        <div class="validation-msg">
+                          Podaj e-mail lub telefon klienta.
+                        </div>
+                      }
+                      <!-- Client lookup status -->
+                      @if (isLookingUpClient || foundClient) {
+                        <div class="client-lookup-status">
+                          @if (isLookingUpClient) {
+                            <div class="lookup-loading">
+                              <div class="spinner-inline"></div>
+                              <span>Sprawdzanie klienta...</span>
+                            </div>
+                          }
+                          @if (foundClient && !isLookingUpClient) {
+                            <div class="lookup-found">
+                              <span class="found-icon">✓</span>
+                              <span>Znaleziono: <strong>{{ foundClient.firstName }} {{ foundClient.lastName }}</strong></span>
+                              @if (foundClient.isRegistered) {
+                                <span class="registered-badge">zarejestrowany</span>
+                              }
+                            </div>
+                          }
+                        </div>
+                      }
+                      <div class="form-group">
+                        <label for="clientName">{{ t('service_calendar.accept_bike_modal.client_name') }}</label>
+                        <input
+                          type="text"
+                          id="clientName"
+                          [(ngModel)]="clientName"
+                          name="clientName"
+                          [placeholder]="t('service_calendar.accept_bike_modal.client_name_placeholder')"
+                          [disabled]="!!foundClient"
+                          />
+                        </div>
+                      </div>
+                      <!-- Bike data -->
+                      <div class="form-section">
+                        <h3 class="section-title">{{ t('service_calendar.create_order.bike_section') }}</h3>
+                        <!-- Rowery klienta (gdy klient znaleziony) -->
+                        @if (clientBikes.length > 0) {
+                          <div class="form-group client-bikes-select">
+                            <label>Rowery klienta</label>
+                            <select
+                              [(ngModel)]="selectedBikeId"
+                              name="clientBike"
+                              (ngModelChange)="onBikeSelected($event)"
+                              >
+                              <option [ngValue]="null">-- Nowy rower / Wpisz ręcznie --</option>
+                              @for (bike of clientBikes; track bike) {
+                                <option [ngValue]="bike.id">
+                                  {{ bike.brand }} {{ bike.model }}
+                                </option>
+                              }
+                            </select>
+                          </div>
+                        }
+                        <div class="form-row">
+                          <div class="form-group brand-autocomplete-wrapper">
+                            <label for="bikeBrand">{{ t('service_calendar.create_order.brand') }} *</label>
+                            <div class="autocomplete-container">
+                              <input
+                                type="text"
+                                id="bikeBrand"
+                                [value]="bikeBrand"
+                                (input)="onBrandInput($event)"
+                                (focus)="onBrandFocus()"
+                                name="bikeBrand"
+                                required
+                                autocomplete="off"
+                                [placeholder]="t('service_calendar.brand_autocomplete.placeholder')"
+                                [disabled]="selectedBikeId !== null"
+                                [class.input-error]="showValidation && !selectedBikeId && !bikeBrand.trim()"
+                                />
+                                <button
+                                  type="button"
+                                  class="expand-btn"
+                                  (click)="toggleAllBrands()"
+                                  [title]="t('service_calendar.brand_autocomplete.show_all')"
+                                  [disabled]="selectedBikeId !== null"
+                                  >
+                                  &#9660;
+                                </button>
+                                @if (showBrandDropdown && filteredBrands.length > 0) {
+                                  <div class="autocomplete-dropdown">
+                                    @for (brand of filteredBrands; track brand) {
+                                      <div
+                                        class="autocomplete-item"
+                                        (click)="selectBrand(brand)"
+                                        >
+                                        {{ brand }}
+                                      </div>
+                                    }
+                                  </div>
+                                }
+                              </div>
+                            </div>
+                            <div class="form-group">
+                              <label for="bikeModel">{{ t('service_calendar.create_order.model') }}</label>
+                              <input
+                                type="text"
+                                id="bikeModel"
+                                [(ngModel)]="bikeModel"
+                                name="bikeModel"
+                                [placeholder]="t('service_calendar.create_order.model_placeholder')"
+                                [disabled]="selectedBikeId !== null"
+                                />
+                              </div>
+                            </div>
+                            <div class="form-row">
+                              <div class="form-group">
+                                <label for="bikeType">Typ roweru *</label>
+                                <select
+                                  id="bikeType"
+                                  [(ngModel)]="bikeType"
+                                  name="bikeType"
+                                  required
+                                  [disabled]="selectedBikeId !== null"
+                                  [class.input-error]="showValidation && !selectedBikeId && !bikeType.trim()"
+                                  >
+                                  <option value="">-- Wybierz typ --</option>
+                                  @for (type of bikeTypes; track type) {
+                                    <option [value]="type">{{ type }}</option>
+                                  }
+                                </select>
+                              </div>
+                              <div class="form-group">
+                                <label for="frameNumber">{{ t('service_calendar.create_order.frame_number') }}</label>
+                                <input
+                                  type="text"
+                                  id="frameNumber"
+                                  [ngModel]="frameNumber"
+                                  (ngModelChange)="onFrameNumberChange($event)"
+                                  name="frameNumber"
+                                  [placeholder]="t('service_calendar.create_order.frame_number_placeholder')"
+                                  [disabled]="selectedBikeId !== null"
+                                  />
+                                  @if (selectedBikeId === null) {
+                                    <div class="stolen-check-actions">
+                                      @if (frameNumberTooShort) {
+                                        <span class="stolen-frame-hint">Numer ramy musi mieć co najmniej 4 znaki.</span>
+                                      }
+                                      <button
+                                        type="button"
+                                        class="stolen-check-btn"
+                                        [disabled]="!stolenCheckCriteriaMet || isCheckingStolen"
+                                        (click)="runStolenCheck()"
+                                      >Sprawdź w bazie</button>
+                                    </div>
+                                  }
+                                </div>
+                              </div>
+                              <!-- Stolen check: loading -->
+                              @if (isCheckingStolen) {
+                                <div class="stolen-check checking">
+                                  <div class="spinner-inline"></div>
+                                  <span>Sprawdzanie numeru ramy...</span>
+                                </div>
+                              }
+                              <!-- Stolen check: OK -->
+                              @if (hasCompletedStolenCheck && !hasStolenHit && !isCheckingStolen && !isStolenCheckStale) {
+                                <div class="stolen-check ok">
+                                  <span>Numer ramy zweryfikowany - brak zgloszen.</span>
+                                </div>
+                              }
+                              <!-- Stolen check: rower klientki zgloszony jako skradziony -->
+                              @if (hasStolenHit && stolenResolution === 'OWNED' && !isCheckingStolen && !isStolenCheckStale) {
+                                <div class="stolen-check stolen">
+                                  <div class="stolen-header">Ta klientka zgłosiła kradzież tego roweru.</div>
+                                  <div class="stolen-note">Poinformuj ją, że zostanie wycofany z bazy rowerów skradzionych.</div>
+                                </div>
+                              }
+                              <!-- Stolen check: potrzebna decyzja serwisanta -->
+                              @if (hasStolenHit && stolenResolution === null && !isCheckingStolen && !isStolenCheckStale) {
+                                <div class="stolen-check stolen">
+                                  <div class="stolen-header">Znaleziono zgłoszone rowery pasujące do danych: {{ stolenMatches.length }}.</div>
+                                  <button type="button" class="stolen-check-btn" (click)="openStolenMatches()">Zobacz i rozstrzygnij</button>
+                                </div>
+                              }
+                              <!-- Stolen check: przyjęcie zablokowane -->
+                              @if (stolenResolution === 'BLOCKED' && !isStolenCheckStale) {
+                                <div class="stolen-check stolen">
+                                  <div class="stolen-header">Rower zgloszony jako skradziony - przyjecie zablokowane.</div>
+                                  <div class="stolen-instructions">
+                                    <p>Zalecane kroki:</p>
+                                    <ol>
+                                      <li>Upewnij sie, ze posiadasz numer kontaktowy oraz adres e-mail klienta.</li>
+                                      <li>Niezwlocznie powiadom policje o sytuacji.</li>
+                                      <li>Oczekuj na dalsze instrukcje ze strony policji dotyczace postepowania z rowerem.</li>
+                                    </ol>
+                                  </div>
+                                </div>
+                              }
+                              <!-- Stolen check: serwisant potwierdzil, ze to nie zgloszony rower -->
+                              @if (stolenResolution === 'NONE' && !isStolenCheckStale) {
+                                <div class="stolen-check ok">
+                                  <span>Serwisant potwierdził, że to nie jest zgłoszony rower.</span>
+                                </div>
+                              }
+                              <!-- Okno z pasującymi rowerami -->
+                              @if (showStolenMatches) {
+                                <div class="stolen-matches-overlay" (click)="closeStolenMatches()">
+                                  <div class="stolen-matches-dialog" (click)="$event.stopPropagation()">
+                                    <h3>Pasujące zgłoszone rowery</h3>
+                                    <p class="stolen-note">
+                                      Numery ram nie są unikalne między producentami. Porównaj zdjęcie oraz markę i model z przyjmowanym rowerem.
+                                    </p>
+                                    @for (match of stolenMatches; track match) {
+                                      <div class="stolen-match-card">
+                                        @if (match.mainPhotoUrl) {
+                                          <img [src]="match.mainPhotoUrl" alt="Zdjęcie roweru" />
+                                        }
+                                        <div class="stolen-match-info">
+                                          @if (match.source === 'INTERNAL') {
+                                            <strong>{{ match.brand }} {{ match.model }}</strong>
+                                          }
+                                          @if (match.source === 'EXTERNAL') {
+                                            <strong>{{ match.bikeName || 'Zgłoszony rower' }}</strong>
+                                          }
+                                          <div>Nr ramy: {{ match.frameNumber }}</div>
+                                          @if (match.ownedByClient) {
+                                            <div class="stolen-owned-badge">Rower tej klientki</div>
+                                          }
+                                          @if (match.source === 'EXTERNAL') {
+                                            <div class="stolen-note">
+                                              Zgłoszenie z zewnętrznego źródła - bez zdjęć i danych właściciela.
+                                            </div>
+                                          }
+                                          @if (!match.ownedByClient) {
+                                            <button
+                                              type="button"
+                                              class="stolen-check-btn"
+                                              [disabled]="isReportingSighting"
+                                              (click)="confirmMatchIsThisBike(match)"
+                                            >To jest ten rower</button>
+                                          }
+                                        </div>
+                                      </div>
+                                    }
+                                    @if (!stolenVerificationOpen) {
+                                      <div class="stolen-verification">
+                                        <button type="button" class="stolen-check-btn" (click)="openStolenVerification()">To żaden z tych</button>
+                                      </div>
+                                    }
+                                    @if (stolenVerificationOpen) {
+                                      <div class="stolen-verification">
+                                        @if (canEditVerificationFrame) {
+                                          <p>
+                                            Wpisz numer ramy, aby oznaczyć rower jako zweryfikowany. Bez numeru rower nie dostanie oznaczenia.
+                                          </p>
+                                        }
+                                        @if (canEditVerificationFrame) {
+                                          <input
+                                            type="text"
+                                            class="stolen-verification-input"
+                                            [(ngModel)]="stolenVerificationFrame"
+                                            name="stolenVerificationFrame"
+                                            placeholder="Numer ramy"
+                                            />
+                                        }
+                                        <button type="button" class="stolen-check-btn" (click)="confirmNoneOfMatches()">Potwierdź</button>
+                                      </div>
+                                    }
+                                    <button type="button" class="btn-cancel" (click)="closeStolenMatches()">Zamknij</button>
+                                  </div>
+                                </div>
+                              }
+                            </div>
+                            <!-- Serwisant -->
+                            @if (showTechnicianSelector) {
+                              <div class="form-group">
+                                <label for="technicianSelectNew">Serwisant</label>
+                                <select id="technicianSelectNew" [(ngModel)]="selectedTechnicianId" name="technicianSelectNew">
+                                  <option [ngValue]="null">Brak przypisania</option>
+                                  @for (tech of technicians; track tech) {
+                                    <option [ngValue]="tech.id">{{ tech.nickname }}</option>
+                                  }
+                                </select>
+                              </div>
+                            }
+                            <!-- Notes -->
+                            <div class="form-group">
+                              <label for="description">{{ t('service_calendar.create_order.notes') }}</label>
+                              <textarea
+                                id="description"
+                                [(ngModel)]="description"
+                                name="description"
+                                rows="2"
+                                [placeholder]="t('service_calendar.create_order.notes_placeholder')"
+                              ></textarea>
+                            </div>
+                            <!-- Pickup method -->
+                            @if (!orderHasTransport) {
+                              <div class="form-section">
+                                <h3 class="section-title">Odbiór roweru</h3>
+                                <div class="pickup-options">
+                                  <label class="pickup-option" [class.active]="pickupMethod === 'self'">
+                                    <input
+                                      type="radio"
+                                      name="pickupMethod"
+                                      value="self"
+                                      [(ngModel)]="pickupMethod"
+                                      />
+                                      <span class="pickup-icon">🚴</span>
+                                      <span>Odbiór osobisty</span>
+                                    </label>
+                                    <label class="pickup-option" [class.active]="pickupMethod === 'delivery'">
+                                      <input
+                                        type="radio"
+                                        name="pickupMethod"
+                                        value="delivery"
+                                        [(ngModel)]="pickupMethod"
+                                        />
+                                        <span class="pickup-icon">🚚</span>
+                                        <span>Podwózka pod dom</span>
+                                      </label>
+                                    </div>
+                                    @if (pickupMethod === 'delivery') {
+                                      <div class="delivery-fields">
+                                        <div class="form-row">
+                                          <div class="form-group">
+                                            <label for="deliveryStreet">Ulica *</label>
+                                            <input
+                                              type="text"
+                                              id="deliveryStreet"
+                                              [(ngModel)]="deliveryStreet"
+                                              name="deliveryStreet"
+                                              placeholder="np. Długa"
+                                              required
+                                              />
+                                            </div>
+                                            <div class="form-group">
+                                              <label for="deliveryBuilding">Nr budynku *</label>
+                                              <input
+                                                type="text"
+                                                id="deliveryBuilding"
+                                                [(ngModel)]="deliveryBuilding"
+                                                name="deliveryBuilding"
+                                                placeholder="np. 12A"
+                                                required
+                                                />
+                                              </div>
+                                              <div class="form-group">
+                                                <label for="deliveryCity">Miasto *</label>
+                                                <select
+                                                  id="deliveryCity"
+                                                  [(ngModel)]="deliveryCity"
+                                                  name="deliveryCity"
+                                                  required
+                                                  >
+                                                  @for (city of cities; track city) {
+                                                    <option [value]="city">{{ city }}</option>
+                                                  }
+                                                </select>
+                                              </div>
+                                            </div>
+                                            <div class="form-group">
+                                              <label for="transportNotes">Uwagi do transportu</label>
+                                              <textarea
+                                                id="transportNotes"
+                                                [(ngModel)]="transportNotes"
+                                                name="transportNotes"
+                                                rows="2"
+                                                placeholder="Dodatkowe informacje dla kuriera..."
+                                              ></textarea>
+                                            </div>
+                                          </div>
+                                        }
+                                      </div>
+                                    }
+                                  </form>
+                                }
+                              </div>
+                            }
+                          </div>
 
-    <div class="modal-footer">
-      <button class="btn-cancel" (click)="onClose()" [disabled]="isSubmitting || isLoadingOrder">
-        {{ t('common.cancel') }}
-      </button>
-      <button
-        class="btn-submit"
-        (click)="onSubmit()"
-        [disabled]="isSubmitting || isLoadingOrder"
-      >
-        <span *ngIf="isSubmitting">{{ t('common.saving') }}</span>
-        <span *ngIf="!isSubmitting">{{ t('service_calendar.buttons.accept_bike') }}</span>
-      </button>
-    </div>
-  </div>
-</div>
+                          <div class="modal-footer">
+                            <button class="btn-cancel" (click)="onClose()" [disabled]="isSubmitting || isLoadingOrder">
+                              {{ t('common.cancel') }}
+                            </button>
+                            <button
+                              class="btn-submit"
+                              (click)="onSubmit()"
+                              [disabled]="isSubmitting || isLoadingOrder"
+                              >
+                              @if (isSubmitting) {
+                                <span>{{ t('common.saving') }}</span>
+                              }
+                              @if (!isSubmitting) {
+                                <span>{{ t('service_calendar.buttons.accept_bike') }}</span>
+                              }
+                            </button>
+                          </div>
+                        </div>
+                      </div>

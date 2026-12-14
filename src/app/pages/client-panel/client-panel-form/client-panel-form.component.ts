@@ -1,6 +1,16 @@
-import { Component, inject, OnInit } from '@angular/core';
-import { CommonModule } from '@angular/common';
-import { ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
+import {
+  Component,
+  inject,
+  OnInit,
+  ChangeDetectionStrategy,
+} from '@angular/core';
+
+import {
+  ReactiveFormsModule,
+  FormBuilder,
+  FormGroup,
+  Validators,
+} from '@angular/forms';
 import { Router } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { BicycleService } from '../bicycle.service';
@@ -12,11 +22,11 @@ import { ImageUtilsService } from '../../../core/image-utils.service';
 @Component({
   selector: 'app-client-panel-form',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule],
+  imports: [ReactiveFormsModule],
   templateUrl: './client-panel-form.component.html',
-  styleUrls: ['./client-panel-form.component.css']
+  changeDetection: ChangeDetectionStrategy.Eager,
+  styleUrls: ['./client-panel-form.component.css'],
 })
-
 export class ClientPanelFormComponent implements OnInit {
   private fb = inject(FormBuilder);
   private bicycleService = inject(BicycleService);
@@ -54,7 +64,7 @@ export class ClientPanelFormComponent implements OnInit {
       type: [''],
       frameMaterial: [''],
       frameNumber: [''],
-      productionDate: ['']
+      productionDate: [''],
     });
   }
 
@@ -71,8 +81,10 @@ export class ClientPanelFormComponent implements OnInit {
       },
       error: () => {
         this.loadingBrands = false;
-        this.notificationService.error('Nie udało się pobrać listy marek rowerów');
-      }
+        this.notificationService.error(
+          'Nie udało się pobrać listy marek rowerów',
+        );
+      },
     });
 
     // Pobierz typy rowerów
@@ -83,8 +95,10 @@ export class ClientPanelFormComponent implements OnInit {
       },
       error: () => {
         this.loadingTypes = false;
-        this.notificationService.error('Nie udało się pobrać listy typów rowerów');
-      }
+        this.notificationService.error(
+          'Nie udało się pobrać listy typów rowerów',
+        );
+      },
     });
 
     // Pobierz materiały ram
@@ -95,16 +109,18 @@ export class ClientPanelFormComponent implements OnInit {
       },
       error: () => {
         this.loadingMaterials = false;
-        this.notificationService.error('Nie udało się pobrać listy materiałów ram');
-      }
+        this.notificationService.error(
+          'Nie udało się pobrać listy materiałów ram',
+        );
+      },
     });
   }
 
   onBrandInput(): void {
     const value = this.bicycleForm.get('brand')?.value || '';
     if (value.length >= 3) {
-      this.filteredBrands = this.brands.filter(b =>
-        b.toLowerCase().includes(value.toLowerCase())
+      this.filteredBrands = this.brands.filter((b) =>
+        b.toLowerCase().includes(value.toLowerCase()),
       );
       this.showBrandDropdown = true;
     } else {
@@ -144,7 +160,7 @@ export class ClientPanelFormComponent implements OnInit {
 
   isFieldInvalid(fieldName: string): boolean {
     const field = this.bicycleForm.get(fieldName);
-    return field ? (field.invalid && (field.dirty || field.touched)) : false;
+    return field ? field.invalid && (field.dirty || field.touched) : false;
   }
 
   onFileSelected(event: Event): void {
@@ -165,7 +181,7 @@ export class ClientPanelFormComponent implements OnInit {
       this.selectedFile = file;
 
       // Create preview
-      this.imageUtils.createPreviewUrl(file).then(url => {
+      this.imageUtils.createPreviewUrl(file).then((url) => {
         this.previewUrl = url;
       });
     }
@@ -188,7 +204,7 @@ export class ClientPanelFormComponent implements OnInit {
       model: this.bicycleForm.get('model')?.value || null,
       type: this.bicycleForm.get('type')?.value || null,
       frameMaterial: this.bicycleForm.get('frameMaterial')?.value || null,
-      productionDate: this.bicycleForm.get('productionDate')?.value || null
+      productionDate: this.bicycleForm.get('productionDate')?.value || null,
     };
 
     this.bicycleService.addBicycle(bicycleData).subscribe({
@@ -202,7 +218,9 @@ export class ClientPanelFormComponent implements OnInit {
             this.notificationService.success(successMessage);
           } catch (error) {
             console.error('Error uploading photo:', error);
-            this.notificationService.success(successMessage + ' (nie udało się dodać zdjęcia)');
+            this.notificationService.success(
+              successMessage + ' (nie udało się dodać zdjęcia)',
+            );
           }
           this.router.navigate(['/bicycles']);
         } else {
@@ -212,9 +230,11 @@ export class ClientPanelFormComponent implements OnInit {
       },
       error: (error) => {
         this.isSubmitting = false;
-        this.notificationService.error('Wystąpił błąd podczas dodawania roweru');
+        this.notificationService.error(
+          'Wystąpił błąd podczas dodawania roweru',
+        );
         console.error('Error adding bicycle:', error);
-      }
+      },
     });
   }
 
@@ -229,8 +249,8 @@ export class ClientPanelFormComponent implements OnInit {
       quality: 0.85,
       outputFormat: 'webp',
       onProgress: (progress) => {
-        this.uploadProgress = 5 + (progress * 0.2);
-      }
+        this.uploadProgress = 5 + progress * 0.2;
+      },
     });
 
     this.isCompressing = false;
@@ -243,7 +263,7 @@ export class ClientPanelFormComponent implements OnInit {
     console.log('[BicycleForm] Uploading photo:', {
       originalSize: this.imageUtils.formatFileSize(file.size),
       compressedSize: this.imageUtils.formatFileSize(compressedFile.size),
-      dimensions: `${dimensions.width}x${dimensions.height}`
+      dimensions: `${dimensions.width}x${dimensions.height}`,
     });
 
     // Step 3: Get presigned URL from backend
@@ -256,8 +276,8 @@ export class ClientPanelFormComponent implements OnInit {
         height: dimensions.height,
         weight: Math.round(compressedFile.size / 1024),
         sizeBytes: compressedFile.size,
-        displayOrder: 0
-      })
+        displayOrder: 0,
+      }),
     );
 
     if (!uploadResponse || !uploadResponse.uploadUrl) {
@@ -267,7 +287,10 @@ export class ClientPanelFormComponent implements OnInit {
     this.uploadProgress = 50;
 
     // Step 4: Upload to R2
-    await this.bicycleService.uploadToR2(uploadResponse.uploadUrl, compressedFile);
+    await this.bicycleService.uploadToR2(
+      uploadResponse.uploadUrl,
+      compressedFile,
+    );
     this.uploadProgress = 100;
   }
 }

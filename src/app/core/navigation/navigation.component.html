@@ -34,6 +34,13 @@
         </span>
       </button>
       <div class="navbar-menu" [class.mobile-open]="mobileMenuOpen">
+        <!-- Na stronie mapy "Lista serwisów" pokazuje już mapLink - tu tylko poza mapą, żeby nie było dubla -->
+        <ng-template #listLink>
+          @if (!isMapPage()) {
+            <a [routerLink]="clientListUrl$ | async" routerLinkActive="active" (click)="closeMobileMenu()">Lista serwisów</a>
+          }
+        </ng-template>
+
         <ng-template #mapLink>
           @if (!isMapPage()) {
             <a routerLink="/mapa-serwisow" routerLinkActive="active" (click)="closeMobileMenu()">Mapa</a>
@@ -62,6 +69,7 @@
           <!-- Menu dla zalogowanych klientów -->
           @if (authService.isClient() && !authService.hasAdminPrivileges()) {
             <ng-container *ngTemplateOutlet="mapLink"></ng-container>
+            <ng-container *ngTemplateOutlet="listLink"></ng-container>
             <a routerLink="/bicycles" routerLinkActive="active" (click)="closeMobileMenu()">Moje rowery</a>
           }
           <!-- Menu dla administratorów -->
@@ -73,6 +81,7 @@
           <!-- Menu dla moderatorów -->
           @if (authService.isModerator()) {
             <ng-container *ngTemplateOutlet="mapLink"></ng-container>
+            <ng-container *ngTemplateOutlet="listLink"></ng-container>
             <a routerLink="/bicycles" routerLinkActive="active" (click)="closeMobileMenu()">Moje rowery</a>
             <a routerLink="/mistrzauta" routerLinkActive="active" (click)="closeMobileMenu()">Zlecenia na dziś</a>
             <a routerLink="/admin-orders" routerLinkActive="active" (click)="closeMobileMenu()">Zamówienia</a>

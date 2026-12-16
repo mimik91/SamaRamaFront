@@ -35,13 +35,15 @@ import { BicycleFormData, BicycleData } from '../shared/models/bicycle.model';
 import { OfficeAddressDto } from '../shared/models/office-address.model';
 import { TRANSPORT_PRICING } from '../shared/constants/transport-pricing.constants';
 import { DiscountService } from '../shared/services/discount.service';
+import { BikeTypeFieldComponent } from '../shared/bike-type-field/bike-type-field.component';
+import { BikePhotoFieldComponent } from '../shared/bike-photo-field/bike-photo-field.component';
 
 type PickupType = 'ADDRESS' | 'OFFICE';
 
 @Component({
   selector: 'app-transport-order-form',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule],
+  imports: [CommonModule, ReactiveFormsModule, BikeTypeFieldComponent, BikePhotoFieldComponent],
   templateUrl: './transport-order-form.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./transport-order-form.component.css'],
@@ -591,6 +593,8 @@ export class TransportOrderFormComponent implements OnInit, OnDestroy {
       this.fb.group({
         brand: ['', [Validators.required]],
         model: [''],
+        type: [''],
+        photoToken: [null as string | null],
         description: [''],
       }),
     );
@@ -815,6 +819,8 @@ export class TransportOrderFormComponent implements OnInit, OnDestroy {
       bicycles: bicyclesData.map((bike) => ({
         brand: bike.brand,
         model: bike.model || '',
+        type: bike.type?.trim() || undefined,
+        photoToken: bike.photoToken || undefined,
         additionalInfo: bike.description || '',
       })),
       email: contactAndTransportData.clientEmail,

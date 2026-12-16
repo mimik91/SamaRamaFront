@@ -413,7 +413,7 @@
       "brand_label": "Marka roweru",
       "brand_placeholder": "-- Wybierz markę --",
       "brand_required": "Marka roweru jest wymagana",
-      "brand_hint": "Nie znasz marki? Możesz wpisać np. \"górski\", \"kolarzówka\" albo po prostu \"nie wiem\".",
+      "brand_hint": "Nie znasz marki? Wpisz \"nie wiem\".",
       "model_label": "Model roweru",
       "model_placeholder": "np. Talon, Marlin, Rockhopper",
       "model_min_length": "Model roweru musi mieć co najmniej 2 znaki",

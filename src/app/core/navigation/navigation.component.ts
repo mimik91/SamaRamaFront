@@ -6,6 +6,7 @@ import {
   ChangeDetectionStrategy,
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { HttpClient } from '@angular/common/http';
 import {
   Router,
   RouterLink,
@@ -17,7 +18,27 @@ import { NotificationService } from '../notification.service';
 import { MapStateService } from '../map-state.service';
 import { UserSettingsComponent } from '../user-settings/user-settings.component';
 import { CycloPickLogoComponent } from '../../shared/cyclopick-logo/cyclopick-logo.component';
-import { filter } from 'rxjs/operators';
+import { Observable, of } from 'rxjs';
+import {
+  catchError,
+  distinctUntilChanged,
+  filter,
+  map,
+  shareReplay,
+  startWith,
+  switchMap,
+} from 'rxjs/operators';
+import { environment } from '../../environments/environments';
+
+/** Lista serwisów miasta, jeśli mamy dla niego stronę (seoCities), w przeciwnym razie wszystkie. */
+function cityListUrl(city: string | null): string {
+  const normalize = (name: string) =>
+    name.trim().toLowerCase().replace(/ł/g, 'l').normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  const match = city
+    ? environment.settings.seoCities.find((c) => normalize(c.name) === normalize(city))
+    : undefined;
+  return match ? `/serwisy/${match.slug}` : '/serwisy';
+}
 
 @Component({
   selector: 'app-navigation',
@@ -39,6 +60,25 @@ export class NavigationComponent implements OnInit {
   notification = inject(NotificationService);
   private mapStateService = inject(MapStateService);
   readonly servicesListUrl$ = this.mapStateService.servicesListUrl$;
+  private http = inject(HttpClient);
+
+  /** „Lista serwisów” klienta: miasto serwisu, z którego ostatnio korzystał, a bez tego cała Polska. */
+  readonly clientListUrl$: Observable<string> = this.authService.currentUser$.pipe(
+    map((user) => (user?.role === 'CLIENT' ? user.email : null)),
+    distinctUntilChanged(),
+    switchMap((email) =>
+      email
+        ? this.http
+            .get<{ city: string | null }>(`${environment.apiUrl}/user/last-service-city`)
+            .pipe(
+              map(({ city }) => cityListUrl(city)),
+              catchError(() => of('/serwisy')),
+              startWith('/serwisy'),
+            )
+        : of('/serwisy'),
+    ),
+    shareReplay(1),
+  );
 
   mobileMenuOpen = false;
   currentUrl: string = '';

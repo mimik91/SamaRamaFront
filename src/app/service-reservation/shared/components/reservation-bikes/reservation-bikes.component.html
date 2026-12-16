@@ -36,6 +36,7 @@
         </select>
       </div>
     }
+    <p class="field-hint brand-hint">Nie znasz marki? Wpisz „nie wiem".</p>
     <div class="form-row">
       <div class="form-group brand-group">
         <label class="form-label" [for]="'rsv-brand-' + i">Marka roweru <span class="required">*</span></label>
@@ -78,7 +79,6 @@
           @if (isInvalid(i, 'brand')) {
             <span class="field-error">Marka roweru jest wymagana</span>
           }
-          <span class="field-hint">Nie znasz marki? Wpisz np. „górski", „kolarzówka" albo „nie wiem".</span>
         </div>
         <div class="form-group">
           <label class="form-label" [for]="'rsv-model-' + i">Model roweru <span class="optional-label">(opcjonalnie)</span></label>
@@ -91,6 +91,16 @@
             />
           </div>
         </div>
+        @if (!bikeGroup.get('selectedBicycleId')?.value) {
+          <div class="form-row">
+            <div class="form-group">
+              <app-bike-type-field [control]="bikeGroup.get('type')" [inputId]="'rsv-type-' + i" label="Typ roweru (opcjonalnie)" />
+            </div>
+            <div class="form-group photo-group">
+              <app-bike-photo-field [fullWidth]="true" [control]="bikeGroup.get('photoToken')" [inputId]="'rsv-photo-' + i" />
+            </div>
+          </div>
+        }
         <div class="form-group">
           <label class="form-label" [for]="'rsv-info-' + i">
             @if (store.config.additionalInfoRequired) {

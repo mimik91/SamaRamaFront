@@ -154,6 +154,8 @@ export class OrderDetailsModalComponent implements OnDestroy {
 
   // Local copy of order (will be updated with full data from API)
   fullOrder!: CalendarOrder;
+  /** Powiększone zdjęcie roweru (podgląd w nakładce). */
+  bikePhotoOpen = false;
 
   readonly hours: string[] = Array.from({ length: 24 }, (_, i) =>
     String(i).padStart(2, '0'),
@@ -551,6 +553,7 @@ export class OrderDetailsModalComponent implements OnDestroy {
         this.fullOrder.bicycleFrameNumber || data.bicycle.frameNumber || '';
       this.fullOrder.bicycleType = data.bicycle.type || '';
       this.fullOrder.bicycleFrameMaterial = data.bicycle.frameMaterial || '';
+      this.fullOrder.bicyclePhotoUrl = data.bicycle.photoUrl || undefined;
     }
     if (data.client) {
       this.fullOrder.clientId = this.fullOrder.clientId ?? data.client.id;

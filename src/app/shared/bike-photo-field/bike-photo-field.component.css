@@ -1,0 +1,172 @@
+.photo-field {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.photo-field--full {
+  align-items: stretch;
+}
+
+.photo-field--full .photo-hint {
+  display: none;
+}
+
+.photo-input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  overflow: hidden;
+}
+
+.photo-pick {
+  display: inline-block;
+  border: none;
+  font-family: inherit;
+  font-size: inherit;
+  padding: 12px 16px;
+  border-radius: 12px;
+  background: var(--color-primary);
+  color: var(--color-white);
+  font-weight: 600;
+  text-align: center;
+  cursor: pointer;
+  transition: background 0.2s, box-shadow 0.2s;
+}
+
+.photo-pick:hover {
+  background: var(--color-primary-dark);
+  box-shadow: 0 2px 8px var(--color-primary-alpha-30);
+}
+
+.photo-field:has(.photo-input:focus-visible) .photo-pick {
+  box-shadow: 0 0 0 3px var(--color-primary-alpha-30);
+}
+
+.photo-pick.busy {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+.photo-hint {
+  display: none;
+}
+
+.photo-input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  overflow: hidden;
+}
+
+.photo-pick {
+  display: inline-block;
+  padding: 12px 16px;
+  border-radius: 12px;
+  background: var(--color-primary);
+  color: var(--color-white);
+  font-weight: 600;
+  text-align: center;
+  cursor: pointer;
+  transition: background 0.2s, box-shadow 0.2s;
+}
+
+.photo-pick:hover {
+  background: var(--color-primary-dark);
+  box-shadow: 0 2px 8px var(--color-primary-alpha-30);
+}
+
+.photo-field:has(.photo-input:focus-visible) .photo-pick {
+  box-shadow: 0 0 0 3px var(--color-primary-alpha-30);
+}
+
+.photo-pick.busy {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+.photo-preview {
+  width: 140px;
+  height: 105px;
+  object-fit: cover;
+  border-radius: var(--radius-input);
+  border: 1px solid var(--border-color-gray);
+}
+
+.photo-remove {
+  background: none;
+  border: none;
+  padding: 0;
+  color: var(--color-danger);
+  cursor: pointer;
+  text-decoration: underline;
+}
+
+.photo-hint {
+  font-size: 13px;
+  color: var(--color-gray-500);
+}
+
+.photo-error {
+  font-size: 13px;
+  color: var(--color-danger);
+}
+
+.photo-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-index-modal);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: var(--overlay-dark);
+}
+
+.photo-dialog {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  max-width: min(92vw, 720px);
+  padding: 16px;
+  background: var(--color-white);
+  border-radius: var(--radius-card);
+}
+
+.photo-dialog-img {
+  display: block;
+  width: 100%;
+  max-height: 70vh;
+  object-fit: contain;
+  border-radius: var(--radius-input);
+}
+
+.photo-dialog-actions {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.photo-dialog-remove,
+.photo-dialog-close {
+  padding: 12px 16px;
+  border-radius: 12px;
+  font-family: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.photo-dialog-remove {
+  background: var(--color-white);
+  border: 2px solid var(--color-danger);
+  color: var(--color-danger);
+}
+
+.photo-dialog-close {
+  background: var(--color-primary);
+  border: none;
+  color: var(--color-white);
+}

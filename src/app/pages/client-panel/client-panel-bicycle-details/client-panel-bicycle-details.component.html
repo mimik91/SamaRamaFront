@@ -95,6 +95,7 @@
                 <span
                   class="status-pill"
                   [style.background]="serviceOrderStatusColor"
+                  [style.color]="statusTextColor(serviceOrderStatusColor)"
                   >{{ activeServiceOrder.statusDisplayName }}</span
                 >
               }
@@ -102,6 +103,7 @@
                 <span
                   class="status-pill"
                   [style.background]="transportOrderStatusColor"
+                  [style.color]="statusTextColor(transportOrderStatusColor)"
                   >{{
                     activeTransport?.transport?.statusDisplayName ||
                       activeTransport?.transport?.status
@@ -301,6 +303,7 @@
             <span
               class="status-pill"
               [style.background]="transportOrderStatusColor"
+              [style.color]="statusTextColor(transportOrderStatusColor)"
               >{{
                 activeTransport?.transport?.statusDisplayName ||
                   activeTransport?.transport?.status
@@ -401,6 +404,7 @@
             <span
               class="status-pill"
               [style.background]="serviceOrderStatusColor"
+              [style.color]="statusTextColor(serviceOrderStatusColor)"
               >{{ activeServiceOrder.statusDisplayName }}</span
             >
           </div>

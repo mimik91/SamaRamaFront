@@ -313,6 +313,8 @@ export interface CalendarOrder {
   bicycleFrameNumber?: string;
   bicycleType?: string;
   bicycleFrameMaterial?: string;
+  /** Tymczasowy (podpisany) adres głównego zdjęcia roweru. */
+  bicyclePhotoUrl?: string;
 
   // Dane zlecenia
   plannedDate: string; // YYYY-MM-DD

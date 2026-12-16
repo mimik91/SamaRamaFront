@@ -3,6 +3,8 @@ import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
 import { ReactiveFormsModule } from '@angular/forms';
 import { ReservationFormStore } from '../../reservation-form.store';
 import { bikesNoun } from '../../reservation-form.utils';
+import { BikeTypeFieldComponent } from '../../../../shared/bike-type-field/bike-type-field.component';
+import { BikePhotoFieldComponent } from '../../../../shared/bike-photo-field/bike-photo-field.component';
 
 interface BrandState {
   filtered: string[];
@@ -13,7 +15,7 @@ interface BrandState {
 @Component({
   selector: 'app-reservation-bikes',
   standalone: true,
-  imports: [ReactiveFormsModule],
+  imports: [ReactiveFormsModule, BikeTypeFieldComponent, BikePhotoFieldComponent],
   templateUrl: './reservation-bikes.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: [

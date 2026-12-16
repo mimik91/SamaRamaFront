@@ -47,7 +47,7 @@
                 }
               </div>
               @if (getBikeStatusBadge(bicycle.id); as badge) {
-                <span class="bicycle-status-badge bicycle-status-badge--overlay" [style.background]="badge.color">{{ badge.label }}</span>
+                <span class="bicycle-status-badge bicycle-status-badge--overlay" [style.background]="badge.color" [style.color]="textColorFor(badge.color)">{{ badge.label }}</span>
               }
               <div class="bicycle-body">
                 <div class="bicycle-title-row">
@@ -57,7 +57,7 @@
                       <span class="bicycle-type">{{ bicycle.type }}</span>
                     }
                     @if (getBikeStatusBadge(bicycle.id); as badge) {
-                      <span class="bicycle-status-badge bicycle-status-badge--inline" [style.background]="badge.color">{{ badge.label }}</span>
+                      <span class="bicycle-status-badge bicycle-status-badge--inline" [style.background]="badge.color" [style.color]="textColorFor(badge.color)">{{ badge.label }}</span>
                     }
                   </div>
                   <button type="button" class="menu-btn" aria-label="Więcej opcji" aria-haspopup="menu"
@@ -67,7 +67,7 @@
                   </button>
                 </div>
                 <div class="doc-chips">
-                  @if (hasReceipt(bicycle.id)) {
+                  @if (bicycle.hasReceipt) {
                     <span class="chip chip--ok">✓ Dowód zakupu</span>
                   } @else {
                     <a class="chip chip--missing" href="javascript:void(0)" (click)="goToDetails(bicycle.id, { sekcja: 'dokumenty' }, $event)">+ Dowód zakupu</a>

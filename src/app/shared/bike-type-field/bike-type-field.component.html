@@ -1,0 +1,28 @@
+<div class="type-field" [ngClass]="'type-field--' + variant">
+  @if (label) {
+    <label class="type-label" [class.type-label--floating]="floating" [class.type-label--focused]="focused" [for]="inputId">{{ label }}</label>
+  }
+  <input
+    type="text"
+    class="type-input"
+    [class.type-input--labelled]="!!label"
+    [id]="inputId"
+    [formControl]="formControl"
+    [placeholder]="label ? '' : placeholder"
+    autocomplete="off"
+    maxlength="100"
+    (input)="onInput()"
+    (focus)="onFocus()"
+    (blur)="onBlur()"
+  />
+  <button type="button" class="type-toggle" (mousedown)="toggle($event)" tabindex="-1" title="Pokaż wszystkie typy" aria-label="Pokaż wszystkie typy">
+    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+  </button>
+  @if (showDropdown) {
+    <div class="type-dropdown">
+      @for (type of filtered; track type) {
+        <div class="type-option" (mousedown)="select(type)">{{ type }}</div>
+      }
+    </div>
+  }
+</div>

@@ -12,6 +12,10 @@ export interface GuestBicycleDto {
   brand: string;
   model?: string;
   additionalInfo?: string;
+  /** Typ roweru (z listy albo wpisany); puste = zostanie ustalony automatycznie, jeśli się da. */
+  type?: string;
+  /** Token zdjęcia wgranego przez BikePhotoUploadService. */
+  photoToken?: string;
 }
 
 /**
@@ -249,7 +253,7 @@ export function transportOrderToRequestDto(order: TransportOrder): TransportOrde
     bicycles: [{
       brand: order.bicycleBrand || '',
       model: order.bicycleModel,
-      additionalInfo: order.bicycleType
+      type: order.bicycleType
     }],
     email: order.clientEmail || '',
     phone: order.clientPhone || '',

@@ -11,6 +11,7 @@ export interface Bicycle {
     mainPhotoUrl?: string | null;
     owner?: User;
     stolen?: boolean | null;
+    hasReceipt?: boolean;
 }
 
 export interface BicycleForm {
@@ -27,6 +28,7 @@ export interface BicycleFormData {
   brand: string;
   model: string;
   type: string;
+  photoToken?: string | null;
   frameMaterial?: string;
   description?: string;
 }

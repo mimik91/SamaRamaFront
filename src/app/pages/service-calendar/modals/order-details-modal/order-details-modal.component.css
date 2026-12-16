@@ -2224,3 +2224,49 @@
     min-height: 44px;
   }
 }
+
+.bike-photo-card {
+  display: block;
+  width: 100%;
+  padding: 0;
+  margin-bottom: 12px;
+  border: none;
+  background: none;
+  cursor: zoom-in;
+}
+
+.bike-photo-card img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: var(--radius-card);
+}
+
+.bike-photo-lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: calc(var(--z-index-modal) + 1);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--overlay-dark);
+  cursor: zoom-out;
+}
+
+.bike-photo-lightbox img {
+  max-width: 92vw;
+  max-height: 88vh;
+  border-radius: var(--radius-card);
+}
+
+.bike-photo-close {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  width: 40px;
+  height: 40px;
+  border: none;
+  border-radius: 50%;
+  background: var(--color-white);
+  cursor: pointer;
+}

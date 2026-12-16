@@ -63,7 +63,8 @@ export const environment = {
       expressAvailability: '/guest-orders/express-reservation/availability',
       expressReservationQuote: '/guest-orders/express-reservation/quote',
       expressPackages: '/guest-orders/express-packages',
-      access: '/guest-orders/access'
+      access: '/guest-orders/access',
+      bikePhotoUploadUrl: '/guest-orders/bike-photo/upload-url'
 
     },
 

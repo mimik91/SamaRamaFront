@@ -97,7 +97,7 @@ h1 { text-align: center; margin-bottom: var(--spacing-8); }
   justify-content: space-between;
   z-index: 1;
   transform: translateY(-25px);
-  padding: 0 25px;
+  padding: 0 24px;
 }
 
 .step-connector {
@@ -105,7 +105,7 @@ h1 { text-align: center; margin-bottom: var(--spacing-8); }
   height: 3px;
   background-color: var(--color-slate-200);
   transition: var(--transition-base);
-  margin: 0 35px;
+  margin: 0 32px;
 }
 
 .step-connector.completed { background-color: var(--color-success); }
@@ -785,14 +785,14 @@ input:focus, textarea:focus, select:focus { outline: none; border-color: var(--c
 .pickup-type-cards {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 14px;
+  gap: 16px;
 }
 
 .pickup-type-card {
   display: flex;
   align-items: center;
-  gap: 14px;
-  padding: 16px 18px;
+  gap: 16px;
+  padding: 16px 20px;
   background: white;
   border: 2px solid var(--border-color);
   border-radius: 12px;
@@ -858,7 +858,7 @@ input:focus, textarea:focus, select:focus { outline: none; border-color: var(--c
 .office-autocomplete-section h4 {
   font-size: 0.9rem;
   font-weight: 600;
-  margin: 0 0 10px 0;
+  margin: 0 0 12px 0;
   color: var(--text-primary);
 }
 
@@ -868,7 +868,7 @@ input:focus, textarea:focus, select:focus { outline: none; border-color: var(--c
 
 .form-input-office {
   width: 100%;
-  padding: 10px 14px;
+  padding: 12px 16px;
   border: 2px solid #d8b4fe;
   border-radius: 8px;
   font-size: 0.95rem;
@@ -947,7 +947,7 @@ input:focus, textarea:focus, select:focus { outline: none; border-color: var(--c
   display: flex;
   flex-direction: column;
   gap: 2px;
-  padding: 10px 14px;
+  padding: 12px 16px;
   cursor: pointer;
   transition: background 0.15s;
 }
@@ -1025,4 +1025,9 @@ input:focus, textarea:focus, select:focus { outline: none; border-color: var(--c
   .payment-info { flex-direction: column; text-align: center; }
   .pickup-type-cards { grid-template-columns: 1fr; }
   .pickup-type-card { padding: 14px; }
+}
+
+.model-photo {
+  display: block;
+  margin-top: var(--spacing-3);
 }

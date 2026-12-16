@@ -13,7 +13,6 @@ import {
   ActiveServiceOrderCard,
   ActiveTransportResponse,
   BicycleService,
-  GroupedImagesResponse,
 } from '../bicycle.service';
 import { Bicycle } from '../../../shared/models/bicycle.model';
 import { NotificationService } from '../../../core/notification.service';
@@ -22,6 +21,7 @@ import {
   CalendarOrderStatus,
   getStatusColor,
 } from '../../../shared/models/service-calendar.models';
+import { statusTextColor } from '../../../shared/status-text-color.util';
 import { getTransportStatusColor } from '../../../core/models/transport-order-status.util';
 import { StolenBikeAcknowledgmentModalComponent } from '../../../shared/stolen-bike-acknowledgment-modal/stolen-bike-acknowledgment-modal.component';
 import { BookServiceModalComponent } from '../modals/book-service-modal/book-service-modal.component';
@@ -71,7 +71,6 @@ export class ClientPanelListComponent implements OnInit {
     ActiveServiceOrderCard
   >();
   private activeTransportsByBikeId = new Map<number, ActiveTransportResponse>();
-  private receiptBikeIds = new Set<number>();
 
   /** Rower, którego menu „⋯” jest otwarte. */
   openMenuBikeId: number | null = null;
@@ -109,22 +108,6 @@ export class ClientPanelListComponent implements OnInit {
   private loadStatusBadges(bicycles: Bicycle[]): void {
     const activeBicycles = bicycles.filter((b) => !b.stolen);
     if (activeBicycles.length === 0) return;
-
-    forkJoin(
-      activeBicycles.map((b) =>
-        this.bicycleService.getAllBicycleImages(b.id).pipe(
-          map((resp: GroupedImagesResponse) => ({
-            bikeId: b.id,
-            hasReceipt: (resp.images?.RECEIPT?.length ?? 0) > 0,
-          })),
-          catchError(() => of({ bikeId: b.id, hasReceipt: false })),
-        ),
-      ),
-    ).subscribe((list) => {
-      this.receiptBikeIds = new Set(
-        list.filter((x) => x.hasReceipt).map((x) => x.bikeId),
-      );
-    });
 
     forkJoin({
       orders: this.bicycleService
@@ -164,6 +147,10 @@ export class ClientPanelListComponent implements OnInit {
     });
   }
 
+  textColorFor(background: string): string | null {
+    return statusTextColor(background);
+  }
+
   /** Priorytet: status zlecenia serwisowego > status transportu, gdy oba są aktywne. */
   getBikeStatusBadge(bicycleId: number): BikeStatusBadge | null {
     const order = this.activeServiceOrdersByBikeId.get(bicycleId);
@@ -183,10 +170,6 @@ export class ClientPanelListComponent implements OnInit {
     }
 
     return null;
-  }
-
-  hasReceipt(bicycleId: number): boolean {
-    return this.receiptBikeIds.has(bicycleId);
   }
 
   toggleMenu(bicycleId: number, event: Event): void {

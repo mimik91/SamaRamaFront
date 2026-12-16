@@ -405,9 +405,20 @@
                   </section>
                   <!-- Kolumna 3: Wiadomości + zdjęcia i notatka dla klienta -->
                   <div class="side-col" [class.is-active]="activeTab === 'messages'">
+                    @if (fullOrder?.bicyclePhotoUrl) {
+                      <button
+                        type="button"
+                        class="bike-photo-card"
+                        (click)="bikePhotoOpen = true"
+                        title="Powiększ zdjęcie roweru"
+                        aria-label="Powiększ zdjęcie roweru"
+                      >
+                        <img [src]="fullOrder.bicyclePhotoUrl" alt="Zdjęcie roweru" />
+                      </button>
+                    }
                     <section class="panel panel--messages">
                       <div class="panel-title-row">
-                        <h3 class="panel-title">Wiadomości z klientem</h3>
+                        <h3 class="panel-title">Konwersacja z klientem</h3>
                         @if (messagesUnreadCount > 0) {
                           <span class="unread-badge">{{ messagesUnreadCount }}</span>
                         }
@@ -882,6 +893,13 @@
 
                       </div>
                     </div>
+
+                    @if (bikePhotoOpen && fullOrder?.bicyclePhotoUrl) {
+                      <div class="bike-photo-lightbox" (click)="bikePhotoOpen = false">
+                        <img [src]="fullOrder.bicyclePhotoUrl" alt="Zdjęcie roweru" />
+                        <button type="button" class="bike-photo-close" (click)="bikePhotoOpen = false" aria-label="Zamknij">✕</button>
+                      </div>
+                    }
 
                     <!-- Lightbox / Galeria -->
                     @if (lightboxOpen && images.length > 0) {

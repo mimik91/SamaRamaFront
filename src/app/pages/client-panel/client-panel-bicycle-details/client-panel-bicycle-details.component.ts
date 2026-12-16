@@ -46,6 +46,7 @@ import {
   CalendarOrderStatus,
   getStatusColor,
 } from '../../../shared/models/service-calendar.models';
+import { statusTextColor } from '../../../shared/status-text-color.util';
 import { getTransportStatusColor } from '../../../core/models/transport-order-status.util';
 import { BookServiceModalComponent } from '../modals/book-service-modal/book-service-modal.component';
 import { StolenBikeAcknowledgmentModalComponent } from '../../../shared/stolen-bike-acknowledgment-modal/stolen-bike-acknowledgment-modal.component';
@@ -302,6 +303,8 @@ export class ClientPanelDetailsComponent implements OnInit {
       this.bicycleImages?.images?.RECEIPT?.length
     );
   }
+
+  readonly statusTextColor = statusTextColor;
 
   get serviceOrderStatusColor(): string {
     return getStatusColor(

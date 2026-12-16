@@ -221,6 +221,8 @@ export class ReservationFormStore {
       selectedBicycleId: [null as number | null],
       brand: ['', Validators.required],
       model: [''],
+      type: [''],
+      photoToken: [null as string | null],
       additionalInfo: ['', this.config.additionalInfoRequired ? Validators.required : []]
     });
   }
@@ -282,14 +284,17 @@ export class ReservationFormStore {
 
   /** Rowery do wysyłki: `emptyModel` — czym zastąpić pusty model (null dla rezerwacji, '' dla transportu). */
   bikesPayload(emptyModel: null | ''): {
-    brand: string; model: string | null; additionalInfo: string | null; bicycleId?: number
+    brand: string; model: string | null; additionalInfo: string | null; bicycleId?: number;
+    type?: string; photoToken?: string
   }[] {
     return this.bikesArray.getRawValue().map(
-      (b: { brand: string; model: string; additionalInfo: string; selectedBicycleId: number | null }) => ({
+      (b: { brand: string; model: string; additionalInfo: string; selectedBicycleId: number | null; type: string | null; photoToken: string | null }) => ({
         brand: b.brand.trim(),
         model: b.model?.trim() || emptyModel,
         additionalInfo: b.additionalInfo?.trim() || emptyModel,
-        bicycleId: b.selectedBicycleId ?? undefined
+        bicycleId: b.selectedBicycleId ?? undefined,
+        type: b.type?.trim() || undefined,
+        photoToken: b.photoToken || undefined
       })
     );
   }
@@ -613,10 +618,11 @@ export class ReservationFormStore {
       plannedDate: plannedDateToStr(rv.plannedDate),
       deliveryType: this.deliveryType,
       bikes: this.bikesArray.getRawValue().map(
-        (b: { selectedBicycleId: number | null; brand: string; model: string; additionalInfo: string }) => ({
+        (b: { selectedBicycleId: number | null; brand: string; model: string; additionalInfo: string; type: string | null }) => ({
           selectedBicycleId: b.selectedBicycleId ?? null,
           brand: b.brand ?? '',
           model: b.model ?? '',
+          type: b.type ?? '',
           additionalInfo: b.additionalInfo ?? ''
         })
       ),
@@ -668,7 +674,7 @@ export class ReservationFormStore {
       } else {
         group.patchValue({ brand: bike.brand, model: bike.model });
       }
-      group.patchValue({ additionalInfo: bike.additionalInfo });
+      group.patchValue({ additionalInfo: bike.additionalInfo, type: bike.type ?? '' });
     });
   }
 }

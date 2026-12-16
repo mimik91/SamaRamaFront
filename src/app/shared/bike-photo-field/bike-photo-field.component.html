@@ -1,0 +1,33 @@
+<div class="photo-field" [class.photo-field--full]="fullWidth">
+  @if (control?.value && previewUrl) {
+    <button type="button" class="photo-pick" (click)="openPreview()">Podgląd zdjęcia</button>
+  } @else {
+    <label class="photo-pick" [for]="inputId" [class.busy]="uploading">
+      {{ uploading ? 'Wysyłanie zdjęcia…' : 'Dodaj zdjęcie roweru' }}
+    </label>
+    <input
+      [id]="inputId"
+      class="photo-input"
+      type="file"
+      accept="image/jpeg,image/png,image/webp"
+      [disabled]="uploading"
+      (change)="onFileSelected($event)"
+    />
+  }
+  <span class="photo-hint">Zdjęcie pomoże serwisowi rozpoznać rower (opcjonalnie).</span>
+  @if (error) {
+    <span class="photo-error">{{ error }}</span>
+  }
+</div>
+
+@if (previewOpen && previewUrl) {
+<div class="photo-overlay" (click)="closePreview()">
+  <div class="photo-dialog" (click)="$event.stopPropagation()" role="dialog" aria-label="Podgląd zdjęcia roweru">
+    <img class="photo-dialog-img" [src]="previewUrl" alt="Zdjęcie roweru" />
+    <div class="photo-dialog-actions">
+      <button type="button" class="photo-dialog-remove" (click)="remove()">Usuń zdjęcie</button>
+      <button type="button" class="photo-dialog-close" (click)="closePreview()">Zamknij</button>
+    </div>
+  </div>
+</div>
+}

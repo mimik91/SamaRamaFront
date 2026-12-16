@@ -61,10 +61,10 @@
 .express-banner-chip {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
+  gap: 4px;
   font-size: var(--font-size-xs);
   font-weight: var(--font-weight-semibold);
-  padding: 5px 10px;
+  padding: 4px 12px;
   border-radius: var(--radius-full);
   border: 1px solid transparent;
   white-space: nowrap;
@@ -86,7 +86,7 @@
 .express-how-it-works-link {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
   margin: 0 0 var(--spacing-6);
   font-size: var(--font-size-sm);
   font-weight: var(--font-weight-semibold);

@@ -37,6 +37,7 @@ export interface ReservationDraftBike {
   brand: string;
   model: string;
   additionalInfo: string;
+  type?: string;
 }
 
 /**
